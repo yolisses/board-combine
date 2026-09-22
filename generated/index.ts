@@ -1,12 +1,12 @@
-import { BoardSpec, PanelizerConfig, PanelResult } from './types';
 import { packShelf } from './shelfPacker';
-import { validate } from './validate';
+import { BoardSpec, PanelizerConfig, PanelResult } from './types';
 import { mmToMils } from './units';
+import { validate } from './validate';
 
-export * from './types';
-export { validate } from './validate';
 export { packShelf } from './shelfPacker';
-export { mmToMils, inchesToMils } from './units';
+export * from './types';
+export { inchesToMils, mmToMils } from './units';
+export { validate } from './validate';
 
 /**
  * Packs boards into as many panels as needed. Greedy: fills one panel,
@@ -62,4 +62,6 @@ if (require.main === module) {
   console.log(`Cuts: ${panel.cutList.length}`);
   console.log(`Validation issues: ${issues.length}`);
   if (issues.length) console.log(issues);
+  console.log(panel);
+
 }
