@@ -2,7 +2,7 @@ import { BOARD_OUTLINE_LAYER } from ".";
 import { applyBoardPlacement } from "./applyBoardPlacement";
 import { packOutlines } from "./boardPacking";
 import { getPolylineBoundingRect } from "./getPolylineBoundingRect";
-import { BoardPrimitives } from "./moveBoardPrimitives";
+import { BoardPrimitives } from "./move/moveBoardPrimitives";
 
 
 export async function main(): Promise<void> {

@@ -1,6 +1,6 @@
 import { PlacedBoard } from "../pack/types";
 import { BoardOrigin } from "./boardPacking";
-import { BoardPrimitives, moveBoardPrimitives } from "./moveBoardPrimitives";
+import { BoardPrimitives, moveBoardPrimitives } from "./move/moveBoardPrimitives";
 import { Rect } from "./Rect";
 
 export async function applyBoardPlacement(

@@ -26,13 +26,18 @@
   "headerMenus": {
     "pcb": [
       {
-        "id": "menuId3",
+        "id": "main",
         "title": "Board Combine",
         "menuItems": [
           {
             "id": "main",
             "title": "Run",
             "registerFn": "main"
+          },
+          {
+            "id": "test",
+            "title": "Test",
+            "registerFn": "test"
           }
         ]
       }
