@@ -1,7 +1,7 @@
 {
 	"name": "board-combine",
-	"uuid": "",
-	"displayName": "填写你的扩展名称 / Your Extension Name",
+	"uuid": "42c0536a11704a9592426adfab27ca62",
+	"displayName": "BoardCombine",
 	"description": "",
 	"version": "1.0.0",
 	"publisher": "",
@@ -14,9 +14,7 @@
 		"url": ""
 	},
 	"categories": "Other",
-	"keywords": [
-		"Tool"
-	],
+	"keywords": ["Tool"],
 	"images": {
 		"logo": "./images/logo.png"
 	},
