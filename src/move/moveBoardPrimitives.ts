@@ -12,14 +12,14 @@ import { moveXYPrimitives } from "./moveXYPrimitives";
 
 export interface BoardPrimitives {
     components: IPCB_PrimitiveComponent[];
-    vias: IPCB_PrimitiveVia[];
+    dimensions: IPCB_PrimitiveDimension[];
+    fills: IPCB_PrimitiveFill[];
     lines: IPCB_PrimitiveLine[];
     polylines: IPCB_PrimitivePolyline[];
-    strings: IPCB_PrimitiveString[];
-    dimensions: IPCB_PrimitiveDimension[];
-    regions: IPCB_PrimitiveRegion[];
     pours: IPCB_PrimitivePour[];
-    fills: IPCB_PrimitiveFill[];
+    regions: IPCB_PrimitiveRegion[];
+    strings: IPCB_PrimitiveString[];
+    vias: IPCB_PrimitiveVia[];
 }
 
 export async function moveBoardPrimitives(
