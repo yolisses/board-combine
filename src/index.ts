@@ -17,23 +17,29 @@
  * https://prodocs.easyeda.com/en/api/guide/
  */
 
+import { getPolylineBoundingRect } from "./getPolylineBoundingRect";
+
 // eslint-disable-next-line unused-imports/no-unused-vars
-export function activate(status?: "onStartupFinished", arg?: string): void { }
+export function activate(status?: "onStartupFinished", arg?: string): void {}
 
 export async function main(): Promise<void> {
-	const boardOutlineLayer = 11;
-	const polylines = await eda.pcb_PrimitivePolyline.getAll();
-	const outlines = polylines.filter(
-		(polyline) => polyline.getState_Layer() === boardOutlineLayer,
-	);
-	console.log(outlines);
-	// eda.sys_Dialog.showInformationMessage(
-	// 	eda.sys_I18n.text(
-	// 		'EasyEDA extension SDK v',
-	// 		undefined,
-	// 		undefined,
-	// 		extensionConfig.version,
-	// 	),
-	// 	eda.sys_I18n.text('Board Combine'),
-	// );
+  const boardOutlineLayer = 11;
+  const polylines = await eda.pcb_PrimitivePolyline.getAll();
+  const outlines = polylines.filter(
+    (polyline) => polyline.getState_Layer() === boardOutlineLayer,
+  );
+  const boundingRects = await Promise.all(
+    outlines.map(getPolylineBoundingRect),
+  );
+  console.log(outlines);
+  console.log(boundingRects);
+  // eda.sys_Dialog.showInformationMessage(
+  // 	eda.sys_I18n.text(
+  // 		'EasyEDA extension SDK v',
+  // 		undefined,
+  // 		undefined,
+  // 		extensionConfig.version,
+  // 	),
+  // 	eda.sys_I18n.text('Board Combine'),
+  // );
 }
