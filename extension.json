@@ -1,5 +1,5 @@
 {
-	"name": "BoardCombine",
+	"name": "board-combine",
 	"uuid": "c031477c6c9b4607bc16276d4fa8bc40",
 	"displayName": "BoardCombine",
 	"description": "Combines multiple boards. Handles the boards placement, replaces the board outlines, draw cutting lines and handles descriptors duplication.",
