@@ -17,22 +17,95 @@
  * https://prodocs.easyeda.com/en/api/guide/
  */
 
+import { packShelf } from "../pack/shelfPacker";
+import { BoardSpec } from "../pack/types";
+import { mmToMils } from "../pack/units";
 import { getPolylineBoundingRect } from "./getPolylineBoundingRect";
 
+const BOARD_OUTLINE_LAYER = 11;
+const BOARD_MARGIN_MM = 1;
+const EDGE_MARGIN_MM = 1;
+const MILS_PER_MM = 1 / 0.0254;
+
 // eslint-disable-next-line unused-imports/no-unused-vars
-export function activate(status?: "onStartupFinished", arg?: string): void {}
+export function activate(status?: "onStartupFinished", arg?: string): void { }
 
 export async function main(): Promise<void> {
-  const boardOutlineLayer = 11;
   const polylines = await eda.pcb_PrimitivePolyline.getAll();
   const outlines = polylines.filter(
-    (polyline) => polyline.getState_Layer() === boardOutlineLayer,
+    (polyline) => polyline.getState_Layer() === BOARD_OUTLINE_LAYER,
   );
-  const boundingRects = await Promise.all(
-    outlines.map(getPolylineBoundingRect),
+
+  if (outlines.length === 0) {
+    eda.sys_Dialog.showInformationMessage(
+      "No board outlines found on the board outline layer.",
+      "Board Combine",
+    );
+    return;
+  }
+
+  const boundingRects = outlines.map(getPolylineBoundingRect);
+  const boards: BoardSpec[] = boundingRects.map((rect, index) => ({
+    id: String(index),
+    width: mmToMils(rect.size.x),
+    height: mmToMils(rect.size.y),
+    allowRotation: true,
+  }));
+  const boardMargin = mmToMils(BOARD_MARGIN_MM);
+  const edgeMargin = mmToMils(EDGE_MARGIN_MM);
+  const panelWidth =
+    boards.reduce((width, board) => width + board.width, 0) +
+    edgeMargin * 2 +
+    boardMargin * 2 * Math.max(boards.length - 1, 0);
+  const panelHeight =
+    Math.max(...boards.map((board) => Math.max(board.width, board.height))) +
+    edgeMargin * 2;
+  const result = packShelf(boards, {
+    panelWidth,
+    panelHeight,
+    edgeMargin,
+    boardMargin,
+  });
+
+  if (result.unplaced.length > 0) {
+    throw new Error(
+      `Unable to place ${result.unplaced.length} board outline(s).`,
+    );
+  }
+
+  const origin = boundingRects.reduce(
+    (current, rect) => ({
+      x: Math.min(current.x, rect.position.x),
+      y: Math.min(current.y, rect.position.y),
+    }),
+    { x: Number.POSITIVE_INFINITY, y: Number.POSITIVE_INFINITY },
   );
-  console.log(outlines);
-  console.log(boundingRects);
+
+  await Promise.all(
+    result.placed.map(async (placement) => {
+      const index = Number(placement.id);
+      const rect = boundingRects[index];
+      const width = placement.rotated ? rect.size.y : rect.size.x;
+      const height = placement.rotated ? rect.size.x : rect.size.y;
+      const polygon = eda.pcb_MathPolygon.createPolygon([
+        "R",
+        origin.x + placement.x / MILS_PER_MM,
+        origin.y + placement.y / MILS_PER_MM,
+        width,
+        height,
+        0,
+        0,
+      ]);
+
+      if (!polygon) {
+        throw new Error(`Unable to create outline polygon for board ${index}.`);
+      }
+
+      await eda.pcb_PrimitivePolyline.modify(outlines[index], { polygon });
+    }),
+  );
+
+  console.log(`Placed ${result.placed.length} board outline(s).`);
   // eda.sys_Dialog.showInformationMessage(
   // 	eda.sys_I18n.text(
   // 		'EasyEDA extension SDK v',
