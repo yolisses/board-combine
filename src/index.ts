@@ -18,13 +18,13 @@
  */
 
 // eslint-disable-next-line unused-imports/no-unused-vars
-export function activate(status?: 'onStartupFinished', arg?: string): void {}
+export function activate(status?: "onStartupFinished", arg?: string): void { }
 
 export async function main(): Promise<void> {
 	const boardOutlineLayer = 11;
 	const polylines = await eda.pcb_PrimitivePolyline.getAll();
 	const outlines = polylines.filter(
-		polyline => polyline.getState_Layer() === boardOutlineLayer,
+		(polyline) => polyline.getState_Layer() === boardOutlineLayer,
 	);
 	console.log(outlines);
 	// eda.sys_Dialog.showInformationMessage(
