@@ -1,13 +1,14 @@
+import { PolygonSnapshot } from "./snapshots";
 import { translatePolygon } from "./translatePolygon";
 
 export async function moveRegions(
-    regions: IPCB_PrimitiveRegion[],
+    regions: PolygonSnapshot<IPCB_PrimitiveRegion>[],
     offsetX: number,
     offsetY: number): Promise<void> {
-    await Promise.all(regions.map(async (region) => {
-        const asyncRegion = region.toAsync();
+    await Promise.all(regions.map(async ({ primitive, source }) => {
+        const asyncRegion = primitive.toAsync();
         asyncRegion.setState_ComplexPolygon(
-            translatePolygon(region.getState_ComplexPolygon(), offsetX, offsetY)
+            translatePolygon(source, offsetX, offsetY)
         );
         await asyncRegion.done();
     }));

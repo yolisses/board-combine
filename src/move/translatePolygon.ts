@@ -1,18 +1,19 @@
 export function translatePolygon(
-    polygon: IPCB_Polygon,
+    source: TPCB_PolygonSourceArray,
     offsetX: number,
     offsetY: number): IPCB_Polygon {
-    const source = polygon.getSource();
     const translatedSource = [...source];
     if (source[0] === "R" || source[0] === "CIRCLE") {
-        translatedSource[1] += offsetX;
-        translatedSource[2] += offsetY;
+        translatedSource[1] = (source[1] as number) + offsetX;
+        translatedSource[2] = (source[2] as number) + offsetY;
     } else {
         for (let index = 0; index < translatedSource.length; index++) {
             if (typeof translatedSource[index] !== "number") {
                 continue;
             }
-            translatedSource[index] += index % 2 === 1 ? offsetX : offsetY;
+            translatedSource[index] = translatedSource[index] + (
+                index % 2 === 1 ? offsetX : offsetY
+            );
         }
     }
 

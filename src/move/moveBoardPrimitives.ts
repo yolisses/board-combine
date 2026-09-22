@@ -9,6 +9,13 @@ import { movePolylines } from "./movePolylines";
 import { moveRegions } from "./moveRegions";
 import { moveStrings } from "./moveStrings";
 import { moveXYPrimitives } from "./moveXYPrimitives";
+import {
+    DimensionSnapshot,
+    LineSnapshot,
+    PolygonSnapshot,
+    StringSnapshot,
+    XYPrimitiveSnapshot,
+} from "./snapshots";
 
 export interface BoardPrimitives {
     components: IPCB_PrimitiveComponent[];
@@ -31,13 +38,56 @@ export async function moveBoardPrimitives(
 ): Promise<void> {
     const offsetX = targetX - source.position.x;
     const offsetY = targetY - source.position.y;
+    const components: XYPrimitiveSnapshot[] = primitives.components.map((primitive) => ({
+        primitive,
+        x: primitive.getState_X(),
+        y: primitive.getState_Y(),
+        rotation: primitive.getState_Rotation(),
+    }));
+    const vias: XYPrimitiveSnapshot[] = primitives.vias.map((primitive) => ({
+        primitive,
+        x: primitive.getState_X(),
+        y: primitive.getState_Y(),
+    }));
+    const lines: LineSnapshot[] = primitives.lines.map((primitive) => ({
+        primitive,
+        startX: primitive.getState_StartX(),
+        startY: primitive.getState_StartY(),
+        endX: primitive.getState_EndX(),
+        endY: primitive.getState_EndY(),
+    }));
+    const polylines: PolygonSnapshot<IPCB_PrimitivePolyline>[] = primitives.polylines.map((primitive) => ({
+        primitive,
+        source: [...primitive.getState_Polygon().getSource()],
+    }));
+    const strings: StringSnapshot[] = primitives.strings.map((primitive) => ({
+        primitive,
+        x: primitive.getState_X(),
+        y: primitive.getState_Y(),
+    }));
+    const dimensions: DimensionSnapshot[] = primitives.dimensions.map((primitive) => ({
+        primitive,
+        coordinates: [...primitive.getState_CoordinateSet()] as TPCB_PrimitiveDimensionCoordinateSet,
+    }));
+    const regions: PolygonSnapshot<IPCB_PrimitiveRegion>[] = primitives.regions.map((primitive) => ({
+        primitive,
+        source: [...primitive.getState_ComplexPolygon().getSource()],
+    }));
+    const pours: PolygonSnapshot<IPCB_PrimitivePour>[] = primitives.pours.map((primitive) => ({
+        primitive,
+        source: [...primitive.getState_ComplexPolygon().getSource()],
+    }));
+    const fills: PolygonSnapshot<IPCB_PrimitiveFill>[] = primitives.fills.map((primitive) => ({
+        primitive,
+        source: [...primitive.getState_ComplexPolygon().getSource()],
+    }));
 
     await Promise.all([
         moveXYPrimitives(
-            primitives.components.filter((primitive) => isInside(
+            components.filter(({ x, y }) => isInside(
                 source,
-                primitive.getState_X(),
-                primitive.getState_Y(),
+                x,
+                y,
             )),
             source,
             targetX,
@@ -45,10 +95,10 @@ export async function moveBoardPrimitives(
             rotated,
         ),
         moveXYPrimitives(
-            primitives.vias.filter((primitive) => isInside(
+            vias.filter(({ x, y }) => isInside(
                 source,
-                primitive.getState_X(),
-                primitive.getState_Y(),
+                x,
+                y,
             )),
             source,
             targetX,
@@ -56,45 +106,45 @@ export async function moveBoardPrimitives(
             false,
         ),
         moveLines(
-            primitives.lines.filter((line) => isInside(
+            lines.filter(({ startX, startY }) => isInside(
                 source,
-                line.getState_StartX(),
-                line.getState_StartY(),
+                startX,
+                startY,
             )),
             offsetX,
             offsetY,
         ),
         movePolylines(
-            primitives.polylines.filter((polyline) => isInsidePolygon(source, polyline.getState_Polygon())),
+            polylines.filter(({ source: polygonSource }) => isInsidePolygon(source, polygonSource)),
             offsetX,
             offsetY,
         ),
         moveStrings(
-            primitives.strings.filter((primitive) => isInside(
+            strings.filter(({ x, y }) => isInside(
                 source,
-                primitive.getState_X(),
-                primitive.getState_Y(),
+                x,
+                y,
             )),
             offsetX,
             offsetY,
         ),
         moveDimensions(
-            primitives.dimensions.filter((dimension) => isInsideCoordinates(source, dimension.getState_CoordinateSet())),
+            dimensions.filter(({ coordinates }) => isInsideCoordinates(source, coordinates)),
             offsetX,
             offsetY,
         ),
         moveRegions(
-            primitives.regions.filter((region) => isInsidePolygon(source, region.getState_ComplexPolygon())),
+            regions.filter(({ source: polygonSource }) => isInsidePolygon(source, polygonSource)),
             offsetX,
             offsetY,
         ),
         movePolygonPrimitives(
-            primitives.pours.filter((primitive) => isInsidePolygon(source, primitive.getState_ComplexPolygon())),
+            pours.filter(({ source: polygonSource }) => isInsidePolygon(source, polygonSource)),
             offsetX,
             offsetY,
         ),
         movePolygonPrimitives(
-            primitives.fills.filter((primitive) => isInsidePolygon(source, primitive.getState_ComplexPolygon())),
+            fills.filter(({ source: polygonSource }) => isInsidePolygon(source, polygonSource)),
             offsetX,
             offsetY,
         ),

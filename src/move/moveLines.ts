@@ -1,13 +1,15 @@
+import { LineSnapshot } from "./snapshots";
+
 export async function moveLines(
-    lines: IPCB_PrimitiveLine[],
+    lines: LineSnapshot[],
     offsetX: number,
     offsetY: number): Promise<void> {
-    await Promise.all(lines.map(async (line) => {
-        const asyncLine = line.toAsync();
-        asyncLine.setState_StartX(line.getState_StartX() + offsetX);
-        asyncLine.setState_StartY(line.getState_StartY() + offsetY);
-        asyncLine.setState_EndX(line.getState_EndX() + offsetX);
-        asyncLine.setState_EndY(line.getState_EndY() + offsetY);
+    await Promise.all(lines.map(async ({ primitive, startX, startY, endX, endY }) => {
+        const asyncLine = primitive.toAsync();
+        asyncLine.setState_StartX(startX + offsetX);
+        asyncLine.setState_StartY(startY + offsetY);
+        asyncLine.setState_EndX(endX + offsetX);
+        asyncLine.setState_EndY(endY + offsetY);
         await asyncLine.done();
     }));
 }
