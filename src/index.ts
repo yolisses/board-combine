@@ -45,6 +45,32 @@ export async function main(): Promise<void> {
   }
 
   const boundingRects = outlines.map(getPolylineBoundingRect);
+  const components = await eda.pcb_PrimitiveComponent.getAll();
+  const componentGroups = boundingRects.map((rect) => {
+    const groups = new Set<string>();
+    for (const component of components) {
+      const x = component.getState_X();
+      const y = component.getState_Y();
+      if (
+        x < rect.position.x ||
+        x > rect.position.x + rect.size.x ||
+        y < rect.position.y ||
+        y > rect.position.y + rect.size.y
+      ) {
+        continue;
+      }
+
+      const properties = component.getState_OtherProperty();
+      const groupId = properties?.["Group ID"];
+      const reuseBlock = properties?.["Reuse Block"];
+      if (typeof groupId === "string") {
+        groups.add(
+          `${typeof reuseBlock === "string" ? reuseBlock : ""}:${groupId}`,
+        );
+      }
+    }
+    return groups;
+  });
   const boards: BoardSpec[] = boundingRects.map((rect, index) => ({
     id: String(index),
     width: mmToMils(rect.size.x),
@@ -102,6 +128,38 @@ export async function main(): Promise<void> {
       }
 
       await eda.pcb_PrimitivePolyline.modify(outlines[index], { polygon });
+
+      const source = boundingRects[index];
+      const targetX = origin.x + placement.x / MILS_PER_MM;
+      const targetY = origin.y + placement.y / MILS_PER_MM;
+      const groups = componentGroups[index];
+      await Promise.all(
+        components
+          .filter((component) => {
+            const properties = component.getState_OtherProperty();
+            const groupId = properties?.["Group ID"];
+            const reuseBlock = properties?.["Reuse Block"];
+            return (
+              typeof groupId === "string" &&
+              groups.has(
+                `${typeof reuseBlock === "string" ? reuseBlock : ""}:${groupId}`,
+              )
+            );
+          })
+          .map(async (component) => {
+            const relativeX = component.getState_X() - source.position.x;
+            const relativeY = component.getState_Y() - source.position.y;
+            if (!placement.rotated) {
+              component.setState_X(targetX + relativeX);
+              component.setState_Y(targetY + relativeY);
+              return;
+            }
+
+            component.setState_X(targetX + source.size.y - relativeY);
+            component.setState_Y(targetY + relativeX);
+            component.setState_Rotation(component.getState_Rotation() + 90);
+          }),
+      );
     }),
   );
 
