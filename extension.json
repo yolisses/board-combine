@@ -24,41 +24,15 @@
 	"entry": "./dist/index",
 	"dependentExtensions": {},
 	"headerMenus": {
-		"home": [
-			{
-				"id": "menuId1",
-				"title": "Ext Menu",
-				"menuItems": [
-					{
-						"id": "About",
-						"title": "About...",
-						"registerFn": "about"
-					}
-				]
-			}
-		],
-		"sch": [
-			{
-				"id": "menuId2",
-				"title": "Ext Menu",
-				"menuItems": [
-					{
-						"id": "About",
-						"title": "About...",
-						"registerFn": "about"
-					}
-				]
-			}
-		],
 		"pcb": [
 			{
 				"id": "menuId3",
-				"title": "Ext Menu",
+				"title": "Board Combine",
 				"menuItems": [
 					{
-						"id": "About",
-						"title": "About...",
-						"registerFn": "about"
+						"id": "main",
+						"title": "Run",
+						"registerFn": "main"
 					}
 				]
 			}
