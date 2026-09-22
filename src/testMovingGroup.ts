@@ -7,8 +7,12 @@ export async function testMovingGroup(): Promise<void> {
         moveXYPrimitives(await eda.pcb_PrimitiveComponent.getAll(), offset),
         moveXYPrimitives(await eda.pcb_PrimitiveVia.getAll(), offset),
         moveLines(await eda.pcb_PrimitiveLine.getAll(), offset),
+        movePolylines(await eda.pcb_PrimitivePolyline.getAll(), offset),
+        moveStrings(await eda.pcb_PrimitiveString.getAll(), offset),
         moveDimensions(await eda.pcb_PrimitiveDimension.getAll(), offset),
         moveRegions(await eda.pcb_PrimitiveRegion.getAll(), offset),
+        movePolygonPrimitives(await eda.pcb_PrimitivePour.getAll(), offset),
+        movePolygonPrimitives(await eda.pcb_PrimitiveFill.getAll(), offset),
     ]);
 }
 
@@ -52,27 +56,76 @@ async function moveDimensions(
     }));
 }
 
+async function movePolylines(
+    polylines: IPCB_PrimitivePolyline[],
+    offset: number,
+): Promise<void> {
+    await Promise.all(polylines.map(async (polyline) => {
+        const asyncPolyline = polyline.toAsync();
+        asyncPolyline.setState_Polygon(
+            translatePolygon(polyline.getState_Polygon(), offset),
+        );
+        await asyncPolyline.done();
+    }));
+}
+
+async function moveStrings(
+    strings: IPCB_PrimitiveString[],
+    offset: number,
+): Promise<void> {
+    await Promise.all(strings.map(async (stringPrimitive) => {
+        const asyncString = stringPrimitive.toAsync();
+        asyncString.setState_X(stringPrimitive.getState_X() + offset);
+        asyncString.setState_Y(stringPrimitive.getState_Y() + offset);
+        await asyncString.done();
+    }));
+}
+
 async function moveRegions(
     regions: IPCB_PrimitiveRegion[],
     offset: number,
 ): Promise<void> {
     await Promise.all(regions.map(async (region) => {
-        const source = region.getState_ComplexPolygon().getSource();
-        if (source[0] !== "R") {
-            throw new Error(`Unsupported region polygon for ${region.getState_PrimitiveId()}.`);
-        }
-
-        const translatedSource = [...source];
-        translatedSource[1] += offset;
-        translatedSource[2] += offset;
-
         const asyncRegion = region.toAsync();
-        const polygon = eda.pcb_MathPolygon.createPolygon(translatedSource);
-        if (!polygon) {
-            throw new Error(`Unable to translate region ${region.getState_PrimitiveId()}.`);
-        }
-
-        asyncRegion.setState_ComplexPolygon(polygon);
+        asyncRegion.setState_ComplexPolygon(
+            translatePolygon(region.getState_ComplexPolygon(), offset),
+        );
         await asyncRegion.done();
     }));
+}
+
+async function movePolygonPrimitives(
+    primitives: Array<IPCB_PrimitivePour | IPCB_PrimitiveFill>,
+    offset: number,
+): Promise<void> {
+    await Promise.all(primitives.map(async (primitive) => {
+        const asyncPrimitive = primitive.toAsync();
+        asyncPrimitive.setState_ComplexPolygon(
+            translatePolygon(primitive.getState_ComplexPolygon(), offset),
+        );
+        await asyncPrimitive.done();
+    }));
+}
+
+function translatePolygon(polygon: IPCB_Polygon, offset: number): IPCB_Polygon {
+    const source = polygon.getSource();
+    const translatedSource = [...source];
+
+    if (source[0] === "R" || source[0] === "CIRCLE") {
+        translatedSource[1] += offset;
+        translatedSource[2] += offset;
+    } else {
+        for (let index = 0; index < translatedSource.length; index++) {
+            if (typeof translatedSource[index] !== "number") {
+                continue;
+            }
+            translatedSource[index] += offset;
+        }
+    }
+
+    const translatedPolygon = eda.pcb_MathPolygon.createPolygon(translatedSource);
+    if (!translatedPolygon) {
+        throw new Error("Unable to translate polygon primitive.");
+    }
+    return translatedPolygon;
 }
