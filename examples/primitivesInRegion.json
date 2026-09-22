@@ -1,0 +1,258 @@
+{
+  "blendedData": {
+    "primitive": ["TRACK", "DEVICE", "VIA", "TAGGING", "2DLINE", "TEXT"],
+    "unit": "mil",
+    "doctype": 3,
+    "tabid": "4e04cfd1a2a12257@3836454323f94ed98c13abddc2bca99f",
+    "status": {
+      "TRACK": true,
+      "DEVICE": true,
+      "VIA": true,
+      "TAGGING": true,
+      "2DLINE": true,
+      "TEXT": true
+    },
+    "combination": null,
+    "readonly": false,
+    "triggerFrom": "COMMON",
+    "triggerKeys": [],
+    "attrlist": {
+      "MULTI": {
+        "attr-locked": {
+          "title": "Locked",
+          "value": "no",
+          "options": [
+            { "text": "Yes", "value": "yes" },
+            { "text": "No", "value": "no" }
+          ]
+        },
+        "attr-id": {
+          "title": "ID",
+          "value": "<...>",
+          "sourceId": "480677234980bb6f"
+        },
+        "attr-combination": {
+          "title": "Combination",
+          "value": "<...>",
+          "options": [
+            { "text": "<...>", "value": "<...>", "disabled": true },
+            { "text": "LC_1", "value": "LC_1" },
+            { "text": "LEDs_1", "value": "LEDs_1" }
+          ],
+          "hasParent": false
+        }
+      }
+    },
+    "idListOfPrimitive": {
+      "TRACK": [
+        "2dc48252d253fc50",
+        "480677234980bb6f",
+        "f1bf330a8092dbf7",
+        "3a4dd92cfaa87c3a",
+        "eb3b47af36bd222a",
+        "8cfa5c51ece5c1de",
+        "68e5ddcb902a8aaa",
+        "7a6414251be9ae3b",
+        "bdf7b747a7d87eaa",
+        "24d4b4cb4efcf5c9"
+      ],
+      "DEVICE": [
+        "556f8f66078b387b",
+        "29ced955702de684",
+        "3630c68eebbb56e8",
+        "653b289ab9f77b0a",
+        "f80713aef02658a4",
+        "b752538e682d98ba",
+        "0eae6211b60350d3",
+        "e76fe43b86610676",
+        "d26025de339011fb",
+        "6e34ecd00b3f8b61"
+      ],
+      "VIA": ["c6fd743cea5235b1", "33cde1b0d3bb42da", "e3c113e31da6c9b4"],
+      "TAGGING": ["db67a4ed5b8f3b88"],
+      "2DLINE": [
+        "5901335ab835247d",
+        "c843f27b12a94db0",
+        "645402cebedbdedb",
+        "3d802a7441dbb161",
+        "4dca7a0e184692e9",
+        "00eb0c7663702d22",
+        "bf6ef40687618b25"
+      ],
+      "TEXT": ["e6457fb43d841e04"]
+    },
+    "selectNumberForId": 32,
+    "selectCount": 32,
+    "extra": {
+      "hasDefaultTextTypeface": true,
+      "attrIdMap": {
+        "Footprint": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "Designator": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "Supplier Footprint": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "Add into BOM": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "3D Model": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "3D Model Title": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "3D Model Transform": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "Value": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a"
+        ],
+        "Name": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "Description": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "Device": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "Unique ID": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ],
+        "FootprintId": [
+          "556f8f66078b387b",
+          "29ced955702de684",
+          "3630c68eebbb56e8",
+          "653b289ab9f77b0a",
+          "f80713aef02658a4",
+          "b752538e682d98ba",
+          "0eae6211b60350d3",
+          "e76fe43b86610676",
+          "d26025de339011fb",
+          "6e34ecd00b3f8b61"
+        ]
+      },
+      "isSignalLayer": false,
+      "pourNames": []
+    },
+    "isOnlySelectedDevices": false,
+    "notShowNetPrimitive": {},
+    "primitiveType": "MULTI",
+    "primitiveTitle": "",
+    "callScene": "ATTR_PANEL",
+    "isAllCombination": false
+  },
+  "primitiveTypeList": [
+    { "title": "TRACK", "value": "TRACK", "isChecked": true },
+    { "title": "DEVICE", "value": "DEVICE", "isChecked": true },
+    { "title": "VIA", "value": "VIA", "isChecked": true },
+    { "title": "TAGGING", "value": "TAGGING", "isChecked": true },
+    { "title": "2DLINE", "value": "2DLINE", "isChecked": true },
+    { "title": "TEXT", "value": "TEXT", "isChecked": true }
+  ]
+}

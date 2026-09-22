@@ -1,0 +1,679 @@
+[
+  {
+    "async": true,
+    "primitiveType": "Region",
+    "layer": 11,
+    "complexPolygon": { "polygon": ["R", -1600, -250, 1150, 1450, 0, 0] },
+    "ruleType": [2],
+    "regionName": "Line",
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "645402cebedbdedb"
+  },
+  {
+    "async": true,
+    "primitiveType": "Region",
+    "layer": 1,
+    "complexPolygon": { "polygon": ["R", -280, -726.9, 600, 300, 0, 0] },
+    "ruleType": [2],
+    "regionName": "Copper Region",
+    "lineWidth": 0.2,
+    "primitiveLock": false,
+    "primitiveId": "3d802a7441dbb161"
+  },
+  {
+    "async": true,
+    "primitiveType": "Region",
+    "layer": 1,
+    "complexPolygon": { "polygon": ["R", -100, 0, 450, 450, 0, 0] },
+    "ruleType": [2],
+    "regionName": "Copper Region",
+    "lineWidth": 0.2,
+    "primitiveLock": false,
+    "primitiveId": "4dca7a0e184692e9"
+  },
+  {
+    "async": true,
+    "primitiveType": "Region",
+    "layer": 2,
+    "complexPolygon": { "polygon": ["R", -280, -726.9, 600, 300, 0, 0] },
+    "ruleType": [2],
+    "regionName": "Copper Region",
+    "lineWidth": 0.2,
+    "primitiveLock": false,
+    "primitiveId": "00eb0c7663702d22"
+  },
+  {
+    "async": true,
+    "primitiveType": "Region",
+    "layer": 2,
+    "complexPolygon": { "polygon": ["R", -100, 0, 450, 450, 0, 0] },
+    "ruleType": [2],
+    "regionName": "Copper Region",
+    "lineWidth": 0.2,
+    "primitiveLock": false,
+    "primitiveId": "bf6ef40687618b25"
+  },
+  {
+    "async": true,
+    "primitiveType": "Region",
+    "layer": 6,
+    "complexPolygon": { "polygon": ["R", -280, -726.9, 600, 300, 0, 0] },
+    "ruleType": [2],
+    "regionName": "Line",
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "5901335ab835247d"
+  },
+  {
+    "async": true,
+    "primitiveType": "Region",
+    "layer": 4,
+    "complexPolygon": { "polygon": ["R", -100, 0, 450, 450, 0, 0] },
+    "ruleType": [2],
+    "regionName": "Line",
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "c843f27b12a94db0"
+  },
+  {
+    "async": true,
+    "primitiveType": "Component",
+    "layer": 1,
+    "x": 70,
+    "y": -926.8504,
+    "rotation": -90.00000000000001,
+    "primitiveLock": false,
+    "addIntoBom": "yes",
+    "component": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "fc5ad95c279d60e4"
+    },
+    "primitiveId": "653b289ab9f77b0a",
+    "footprint": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "a9f5822a0a9ac50b"
+    },
+    "model3D": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "c3e75c3d90204c70b153866ab54c789f"
+    },
+    "designator": "C1$CBB1",
+    "pads": [
+      { "num": "2", "net": "GND", "id": "e16" },
+      { "num": "1", "net": "$1I2\\OUT", "id": "e17" }
+    ],
+    "name": "={Value}",
+    "uniqueId": "gge2",
+    "otherProperty": {
+      "Footprint": "C0201",
+      "Supplier Footprint": "0201",
+      "3D Model": "c3e75c3d90204c70b153866ab54c789f|0819f05c4eef4c71ace90d822a990e87",
+      "3D Model Title": "C0201_L0.6-W0.3-H0.3",
+      "3D Model Transform": "23.622,11.811,0,0,0,0,0,0,0",
+      "Value": "100nF",
+      "Description": "",
+      "Device": "CAP_0201",
+      "Reuse Block": "LC",
+      "Group ID": "$1I2",
+      "Channel ID": "$1I3"
+    }
+  },
+  {
+    "async": true,
+    "primitiveType": "Component",
+    "layer": 1,
+    "x": 220,
+    "y": -876.8504,
+    "rotation": -90.00000000000001,
+    "primitiveLock": false,
+    "addIntoBom": "yes",
+    "component": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "78d28d5510a16ad1"
+    },
+    "primitiveId": "d26025de339011fb",
+    "footprint": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "9cd079dd62e90773"
+    },
+    "model3D": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "e506c2b6a89c4aacb020357246aab725"
+    },
+    "designator": "H1$CBB1",
+    "pads": [
+      { "num": "2", "net": "GND", "id": "e6" },
+      { "num": "1", "net": "$1I2\\OUT", "id": "e7" }
+    ],
+    "name": "",
+    "uniqueId": "gge3",
+    "otherProperty": {
+      "Footprint": "HDR-TH_2P-P2.54-V-M-1",
+      "Supplier Footprint": "Through",
+      "3D Model": "e506c2b6a89c4aacb020357246aab725|0819f05c4eef4c71ace90d822a990e87",
+      "3D Model Title": "HDR-M-2.54_1x2",
+      "3D Model Transform": "200,100,0,0,0,0,0,0,-118.11",
+      "Description": "",
+      "Device": "HDR-M_2.54_1x2P",
+      "Reuse Block": "LC",
+      "Group ID": "$1I2",
+      "Channel ID": "$1I4"
+    }
+  },
+  {
+    "async": true,
+    "primitiveType": "Component",
+    "layer": 1,
+    "x": -180,
+    "y": -876.8504,
+    "rotation": -90.00000000000001,
+    "primitiveLock": false,
+    "addIntoBom": "yes",
+    "component": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "78d28d5510a16ad1"
+    },
+    "primitiveId": "0eae6211b60350d3",
+    "footprint": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "9cd079dd62e90773"
+    },
+    "model3D": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "e506c2b6a89c4aacb020357246aab725"
+    },
+    "designator": "H2$CBB1",
+    "pads": [
+      { "num": "2", "net": "GND", "id": "e6" },
+      { "num": "1", "net": "$1I2\\IN", "id": "e7" }
+    ],
+    "name": "",
+    "uniqueId": "gge4",
+    "otherProperty": {
+      "Footprint": "HDR-TH_2P-P2.54-V-M-1",
+      "Supplier Footprint": "Through",
+      "3D Model": "e506c2b6a89c4aacb020357246aab725|0819f05c4eef4c71ace90d822a990e87",
+      "3D Model Title": "HDR-M-2.54_1x2",
+      "3D Model Transform": "200,100,0,0,0,0,0,0,-118.11",
+      "Description": "",
+      "Device": "HDR-M_2.54_1x2P",
+      "Reuse Block": "LC",
+      "Group ID": "$1I2",
+      "Channel ID": "$1I5"
+    }
+  },
+  {
+    "async": true,
+    "primitiveType": "Component",
+    "layer": 1,
+    "x": 20,
+    "y": -826.8504,
+    "rotation": 0,
+    "primitiveLock": false,
+    "addIntoBom": "yes",
+    "component": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "0adf3fc6780d1b06"
+    },
+    "primitiveId": "556f8f66078b387b",
+    "footprint": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "78ccee6834fee4ca"
+    },
+    "model3D": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "aef00b1603224fd68a96e37121ccc916"
+    },
+    "designator": "L1$CBB1",
+    "pads": [
+      { "num": "2", "net": "$1I2\\OUT", "id": "e5" },
+      { "num": "1", "net": "$1I2\\IN", "id": "e6" }
+    ],
+    "name": "={Value}",
+    "uniqueId": "gge1",
+    "otherProperty": {
+      "Footprint": "L0402",
+      "Supplier Footprint": "L0402",
+      "3D Model": "aef00b1603224fd68a96e37121ccc916|0819f05c4eef4c71ace90d822a990e87",
+      "3D Model Title": "L0402_L1.0-W0.5-H0.5_BEAD",
+      "3D Model Transform": "39.37,19.685,0,0,0,0,0,0.0005,0",
+      "Value": "10uH",
+      "Description": "",
+      "Device": "L_0402",
+      "Reuse Block": "LC",
+      "Group ID": "$1I2",
+      "Channel ID": "$1I2"
+    }
+  },
+  {
+    "async": true,
+    "primitiveType": "Component",
+    "layer": 1,
+    "x": 50,
+    "y": -350,
+    "rotation": 0,
+    "primitiveLock": false,
+    "addIntoBom": "yes",
+    "component": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "78d28d5510a16ad1"
+    },
+    "primitiveId": "e76fe43b86610676",
+    "footprint": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "9cd079dd62e90773"
+    },
+    "model3D": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "e506c2b6a89c4aacb020357246aab725"
+    },
+    "designator": "H1$CBB2",
+    "pads": [
+      { "num": "2", "net": "GND", "id": "e6" },
+      { "num": "1", "net": "$1I3\\VP", "id": "e7" }
+    ],
+    "name": "",
+    "uniqueId": "gge5",
+    "otherProperty": {
+      "Footprint": "HDR-TH_2P-P2.54-V-M-1",
+      "Supplier Footprint": "Through",
+      "3D Model": "e506c2b6a89c4aacb020357246aab725|0819f05c4eef4c71ace90d822a990e87",
+      "3D Model Title": "HDR-M-2.54_1x2",
+      "3D Model Transform": "200,100,0,0,0,0,0,0,-118.11",
+      "Description": "",
+      "Device": "HDR-M_2.54_1x2P",
+      "Reuse Block": "LEDs",
+      "Group ID": "$1I3",
+      "Channel ID": "$1I7"
+    }
+  },
+  {
+    "async": true,
+    "primitiveType": "Component",
+    "layer": 1,
+    "x": 250,
+    "y": -100,
+    "rotation": 0,
+    "primitiveLock": false,
+    "addIntoBom": "yes",
+    "component": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "4331de46411949ce"
+    },
+    "primitiveId": "b752538e682d98ba",
+    "footprint": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "8259cfa8237f80c9"
+    },
+    "model3D": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "8310098dd8ce4c639f83193eb655c2a5"
+    },
+    "designator": "LED1$CBB2",
+    "pads": [
+      { "num": "1", "net": "$1I3\\$1N1", "id": "e10" },
+      { "num": "2", "net": "GND", "id": "e11" }
+    ],
+    "name": "",
+    "uniqueId": "gge3_0",
+    "otherProperty": {
+      "Footprint": "LED0402-RD_YELLOW",
+      "Supplier Footprint": "0402",
+      "3D Model": "8310098dd8ce4c639f83193eb655c2a5|0819f05c4eef4c71ace90d822a990e87",
+      "3D Model Title": "LED0402-RD_YELLOW",
+      "3D Model Transform": "40.1574,19.685,0,0,0,0,0,0,0",
+      "Description": "",
+      "Device": "LED_0402-R",
+      "Reuse Block": "LEDs",
+      "Group ID": "$1I3",
+      "Channel ID": "$1I4"
+    }
+  },
+  {
+    "async": true,
+    "primitiveType": "Component",
+    "layer": 1,
+    "x": 250,
+    "y": -200,
+    "rotation": 0,
+    "primitiveLock": false,
+    "addIntoBom": "yes",
+    "component": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "4331de46411949ce"
+    },
+    "primitiveId": "f80713aef02658a4",
+    "footprint": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "8259cfa8237f80c9"
+    },
+    "model3D": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "8310098dd8ce4c639f83193eb655c2a5"
+    },
+    "designator": "LED2$CBB2",
+    "pads": [
+      { "num": "1", "net": "$1I3\\$1N2", "id": "e10" },
+      { "num": "2", "net": "GND", "id": "e11" }
+    ],
+    "name": "",
+    "uniqueId": "gge4_0",
+    "otherProperty": {
+      "Footprint": "LED0402-RD_YELLOW",
+      "Supplier Footprint": "0402",
+      "3D Model": "8310098dd8ce4c639f83193eb655c2a5|0819f05c4eef4c71ace90d822a990e87",
+      "3D Model Title": "LED0402-RD_YELLOW",
+      "3D Model Transform": "40.1574,19.685,0,0,0,0,0,0,0",
+      "Description": "",
+      "Device": "LED_0402-R",
+      "Reuse Block": "LEDs",
+      "Group ID": "$1I3",
+      "Channel ID": "$1I5"
+    }
+  },
+  {
+    "async": true,
+    "primitiveType": "Component",
+    "layer": 1,
+    "x": 50,
+    "y": -100,
+    "rotation": 0,
+    "primitiveLock": false,
+    "addIntoBom": "yes",
+    "component": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "ad634f6e52f18eb1"
+    },
+    "primitiveId": "3630c68eebbb56e8",
+    "footprint": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "368b3321566528ef"
+    },
+    "model3D": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "112863783b5b41f1b5254f87eedc7932"
+    },
+    "designator": "R1",
+    "pads": [
+      { "num": "2", "net": "$1I3\\$1N1", "id": "e7" },
+      { "num": "1", "net": "$1I3\\VP", "id": "e8" }
+    ],
+    "name": "={Value}",
+    "uniqueId": "gge1_0",
+    "otherProperty": {
+      "Footprint": "R0603",
+      "Supplier Footprint": "0603",
+      "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+      "3D Model Title": "R0603",
+      "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+      "Value": "10K",
+      "Description": "",
+      "Device": "Res_0603",
+      "Reuse Block": "LEDs",
+      "Group ID": "$1I3",
+      "Channel ID": "$1I2"
+    }
+  },
+  {
+    "async": true,
+    "primitiveType": "Component",
+    "layer": 1,
+    "x": 50,
+    "y": -200,
+    "rotation": 0,
+    "primitiveLock": false,
+    "addIntoBom": "yes",
+    "component": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "ad634f6e52f18eb1"
+    },
+    "primitiveId": "29ced955702de684",
+    "footprint": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "368b3321566528ef"
+    },
+    "model3D": {
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "uuid": "112863783b5b41f1b5254f87eedc7932"
+    },
+    "designator": "R2$CBB2",
+    "pads": [
+      { "num": "2", "net": "$1I3\\$1N2", "id": "e7" },
+      { "num": "1", "net": "$1I3\\VP", "id": "e8" }
+    ],
+    "name": "={Value}",
+    "uniqueId": "gge2_0",
+    "otherProperty": {
+      "Footprint": "R0603",
+      "Supplier Footprint": "0603",
+      "3D Model": "112863783b5b41f1b5254f87eedc7932|0819f05c4eef4c71ace90d822a990e87",
+      "3D Model Title": "R0603",
+      "3D Model Transform": "31.8897,63.7794,0,90,0,0,0,0,0",
+      "Value": "10K",
+      "Description": "",
+      "Device": "Res_0603",
+      "Reuse Block": "LEDs",
+      "Group ID": "$1I3",
+      "Channel ID": "$1I3"
+    }
+  },
+  {
+    "async": true,
+    "primitiveType": "Component",
+    "layer": 1,
+    "x": 250,
+    "y": -350,
+    "rotation": 0,
+    "primitiveLock": false,
+    "addIntoBom": "yes",
+    "component": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "dfd046f1c4f57325"
+    },
+    "primitiveId": "6e34ecd00b3f8b61",
+    "footprint": {
+      "libraryUuid": "3836454323f94ed98c13abddc2bca99f",
+      "uuid": "66efdfac1764c43b"
+    },
+    "model3D": { "libraryUuid": "0819f05c4eef4c71ace90d822a990e87" },
+    "designator": "SCREW1$CBB2",
+    "pads": [{ "num": "1", "net": "GND", "id": "e1" }],
+    "name": "",
+    "uniqueId": "gge6",
+    "otherProperty": {
+      "Footprint": "Screw-Hole-M2",
+      "Supplier Footprint": "插件",
+      "Description": "",
+      "Device": "Screw-Hole-M2",
+      "Reuse Block": "LEDs",
+      "Group ID": "$1I3",
+      "Channel ID": "$1I8"
+    }
+  },
+  {
+    "async": true,
+    "primitiveType": "Line",
+    "net": "$1I2\\IN",
+    "layer": 1,
+    "startX": 0,
+    "startY": -826.9,
+    "endX": -180,
+    "endY": -826.9,
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "2dc48252d253fc50"
+  },
+  {
+    "async": true,
+    "primitiveType": "Line",
+    "net": "$1I2\\OUT",
+    "layer": 1,
+    "startX": 70,
+    "startY": -916.9,
+    "endX": 70,
+    "endY": -826.9,
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "68e5ddcb902a8aaa"
+  },
+  {
+    "async": true,
+    "primitiveType": "Line",
+    "net": "$1I2\\OUT",
+    "layer": 1,
+    "startX": 40,
+    "startY": -826.9,
+    "endX": 70,
+    "endY": -826.9,
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "8cfa5c51ece5c1de"
+  },
+  {
+    "async": true,
+    "primitiveType": "Line",
+    "net": "$1I2\\OUT",
+    "layer": 1,
+    "startX": 70,
+    "startY": -826.9,
+    "endX": 220,
+    "endY": -826.9,
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "7a6414251be9ae3b"
+  },
+  {
+    "async": true,
+    "primitiveType": "Line",
+    "net": "$1I3\\VP",
+    "layer": 1,
+    "startX": 0,
+    "startY": -220,
+    "endX": 20,
+    "endY": -200,
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "eb3b47af36bd222a"
+  },
+  {
+    "async": true,
+    "primitiveType": "Line",
+    "net": "$1I3\\VP",
+    "layer": 1,
+    "startX": 0,
+    "startY": -120,
+    "endX": 20,
+    "endY": -100,
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "3a4dd92cfaa87c3a"
+  },
+  {
+    "async": true,
+    "primitiveType": "Line",
+    "net": "$1I3\\VP",
+    "layer": 1,
+    "startX": 0,
+    "startY": -350,
+    "endX": 0,
+    "endY": -220,
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "f1bf330a8092dbf7"
+  },
+  {
+    "async": true,
+    "primitiveType": "Line",
+    "net": "$1I3\\VP",
+    "layer": 1,
+    "startX": 0,
+    "startY": -220,
+    "endX": 0,
+    "endY": -120,
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "480677234980bb6f"
+  },
+  {
+    "async": true,
+    "primitiveType": "Line",
+    "net": "$1I3\\$1N1",
+    "layer": 1,
+    "startX": 80,
+    "startY": -100,
+    "endX": 230,
+    "endY": -100,
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "bdf7b747a7d87eaa"
+  },
+  {
+    "async": true,
+    "primitiveType": "Line",
+    "net": "$1I3\\$1N2",
+    "layer": 1,
+    "startX": 80,
+    "startY": -200,
+    "endX": 230,
+    "endY": -200,
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "24d4b4cb4efcf5c9"
+  },
+  {
+    "async": true,
+    "primitiveType": "Via",
+    "net": "GND",
+    "x": 150,
+    "y": -250,
+    "holeDiameter": 12,
+    "diameter": 24,
+    "viaType": 0,
+    "designRuleBlindViaName": "",
+    "solderMaskExpansion": null,
+    "primitiveLock": false,
+    "primitiveId": "c6fd743cea5235b1"
+  },
+  {
+    "async": true,
+    "primitiveType": "Via",
+    "net": "GND",
+    "x": 150,
+    "y": -150,
+    "holeDiameter": 12,
+    "diameter": 24,
+    "viaType": 0,
+    "designRuleBlindViaName": "",
+    "solderMaskExpansion": null,
+    "primitiveLock": false,
+    "primitiveId": "33cde1b0d3bb42da"
+  },
+  {
+    "async": true,
+    "primitiveType": "Via",
+    "net": "GND",
+    "x": 150,
+    "y": -50,
+    "holeDiameter": 12,
+    "diameter": 24,
+    "viaType": 0,
+    "designRuleBlindViaName": "",
+    "solderMaskExpansion": null,
+    "primitiveLock": false,
+    "primitiveId": "e3c113e31da6c9b4"
+  },
+  {
+    "async": true,
+    "primitiveType": "Dimension",
+    "dimensionType": "Length Dimension",
+    "coordinateSet": [550, 0, 750, 0, 750, -450, 550, -450],
+    "layer": 13,
+    "unit": "mil",
+    "lineWidth": 6,
+    "precision": 1,
+    "primitiveLock": false,
+    "primitiveId": "db67a4ed5b8f3b88",
+    "textFollow": 1
+  }
+]
