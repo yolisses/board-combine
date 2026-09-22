@@ -17,6 +17,7 @@
  * https://prodocs.easyeda.com/en/api/guide/
  */
 
+import { main } from "./main";
 import { testMovingGroup } from "./testMovingGroup";
 
 export const BOARD_OUTLINE_LAYER = 11;
@@ -24,5 +25,6 @@ export const BOARD_OUTLINE_LAYER = 11;
 // eslint-disable-next-line unused-imports/no-unused-vars
 export function activate(status?: "onStartupFinished", arg?: string): void { }
 
-export const main = testMovingGroup;
+export const test = testMovingGroup;
+export { main };
 

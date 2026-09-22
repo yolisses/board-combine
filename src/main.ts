@@ -1,8 +1,8 @@
 import { BOARD_OUTLINE_LAYER } from ".";
 import { applyBoardPlacement } from "./applyBoardPlacement";
 import { packOutlines } from "./boardPacking";
-import { findComponentGroups } from "./componentGroups";
 import { getPolylineBoundingRect } from "./getPolylineBoundingRect";
+import { BoardPrimitives } from "./moveBoardPrimitives";
 
 
 export async function main(): Promise<void> {
@@ -20,8 +20,17 @@ export async function main(): Promise<void> {
     }
 
     const boundingRects = outlines.map(getPolylineBoundingRect);
-    const components = await eda.pcb_PrimitiveComponent.getAll();
-    const componentGroups = findComponentGroups(boundingRects, components);
+    const primitives: BoardPrimitives = {
+        components: await eda.pcb_PrimitiveComponent.getAll(),
+        vias: await eda.pcb_PrimitiveVia.getAll(),
+        lines: await eda.pcb_PrimitiveLine.getAll(),
+        polylines: polylines.filter((polyline) => polyline.getState_Layer() !== BOARD_OUTLINE_LAYER),
+        strings: await eda.pcb_PrimitiveString.getAll(),
+        dimensions: await eda.pcb_PrimitiveDimension.getAll(),
+        regions: await eda.pcb_PrimitiveRegion.getAll(),
+        pours: await eda.pcb_PrimitivePour.getAll(),
+        fills: await eda.pcb_PrimitiveFill.getAll(),
+    };
     const { origin, result } = packOutlines(boundingRects);
 
     await Promise.all(
@@ -30,8 +39,7 @@ export async function main(): Promise<void> {
             await applyBoardPlacement(
                 outlines[index],
                 boundingRects[index],
-                components,
-                componentGroups[index],
+                primitives,
                 placement,
                 origin
             );
