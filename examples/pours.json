@@ -1,0 +1,58 @@
+[
+  {
+    "async": true,
+    "primitiveType": "Pour",
+    "net": "GND",
+    "layer": 1,
+    "complexPolygon": { "polygon": ["R", -280, -726.8504, 600, 300, 0, 0] },
+    "pourFillMethod": "solid",
+    "preserveSilos": false,
+    "pourName": "POUR1",
+    "pourPriority": 1,
+    "lineWidth": 0.2,
+    "primitiveLock": false,
+    "primitiveId": "3d802a7441dbb161"
+  },
+  {
+    "async": true,
+    "primitiveType": "Pour",
+    "net": "GND",
+    "layer": 2,
+    "complexPolygon": { "polygon": ["R", -280, -726.8504, 600, 300, 0, 0] },
+    "pourFillMethod": "solid",
+    "preserveSilos": false,
+    "pourName": "POUR2",
+    "pourPriority": 1,
+    "lineWidth": 0.2,
+    "primitiveLock": false,
+    "primitiveId": "00eb0c7663702d22"
+  },
+  {
+    "async": true,
+    "primitiveType": "Pour",
+    "net": "GND",
+    "layer": 1,
+    "complexPolygon": { "polygon": ["R", 0, 0, 450, 450, 0, 0] },
+    "pourFillMethod": "solid",
+    "preserveSilos": false,
+    "pourName": "POUR3",
+    "pourPriority": 2,
+    "lineWidth": 0.2,
+    "primitiveLock": false,
+    "primitiveId": "4dca7a0e184692e9"
+  },
+  {
+    "async": true,
+    "primitiveType": "Pour",
+    "net": "GND",
+    "layer": 2,
+    "complexPolygon": { "polygon": ["R", 0, 0, 450, 450, 0, 0] },
+    "pourFillMethod": "solid",
+    "preserveSilos": false,
+    "pourName": "POUR4",
+    "pourPriority": 2,
+    "lineWidth": 0.2,
+    "primitiveLock": false,
+    "primitiveId": "bf6ef40687618b25"
+  }
+]

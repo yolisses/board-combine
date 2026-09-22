@@ -1,0 +1,20 @@
+[
+  {
+    "async": true,
+    "primitiveType": "Polyline",
+    "layer": 11,
+    "polygon": { "polygon": ["R", -280, -726.8504, 600, 300, 0, 0] },
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "5901335ab835247d"
+  },
+  {
+    "async": true,
+    "primitiveType": "Polyline",
+    "layer": 11,
+    "polygon": { "polygon": ["R", 0, 0, 450, 450, 0, 0] },
+    "lineWidth": 10,
+    "primitiveLock": false,
+    "primitiveId": "c843f27b12a94db0"
+  }
+]
