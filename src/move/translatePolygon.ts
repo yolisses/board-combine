@@ -8,10 +8,11 @@ export function translatePolygon(
         translatedSource[2] = (source[2] as number) + offsetY;
     } else {
         for (let index = 0; index < translatedSource.length; index++) {
-            if (typeof translatedSource[index] !== "number") {
+            const value = translatedSource[index];
+            if (typeof value !== "number") {
                 continue;
             }
-            translatedSource[index] = translatedSource[index] + (
+            translatedSource[index] = value + (
                 index % 2 === 1 ? offsetX : offsetY
             );
         }

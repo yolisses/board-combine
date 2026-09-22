@@ -2,7 +2,7 @@ import { BOARD_OUTLINE_LAYER } from ".";
 import { applyBoardPlacement } from "./applyBoardPlacement";
 import { packOutlines } from "./boardPacking";
 import { getPolylineBoundingRect } from "./getPolylineBoundingRect";
-import { BoardPrimitives } from "./move/moveBoardPrimitives";
+import { Board, BoardPrimitives } from "./move/board";
 
 
 export async function main(): Promise<void> {
@@ -37,9 +37,7 @@ export async function main(): Promise<void> {
         result.placed.map(async (placement) => {
             const index = Number(placement.id);
             await applyBoardPlacement(
-                outlines[index],
-                boundingRects[index],
-                primitives,
+                Board.fromPrimitives(boundingRects[index], outlines[index], primitives),
                 placement,
                 origin
             );
