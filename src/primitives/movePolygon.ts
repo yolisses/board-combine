@@ -10,8 +10,9 @@ function moveCoordinatePair(
   if (typeof source[index] === "number") {
     source[index] += offset.x;
   }
-  if (typeof source[index + 1] === "number") {
-    source[index + 1] += offset.y;
+  const y = source[index + 1];
+  if (typeof y === "number") {
+    source[index + 1] = y + offset.y;
   }
 }
 
@@ -84,7 +85,11 @@ export function movePolygon(
     index = movePolygonCommand(command, source, index + 1, offset);
   }
 
-  return new IPCB_Polygon(source);
+  const movedPolygon = eda.pcb_MathPolygon.createPolygon(source);
+  if (!movedPolygon) {
+    throw new Error("Failed to create moved polygon");
+  }
+  return movedPolygon;
 }
 
 function movePolygonCommand(
