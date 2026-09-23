@@ -1,14 +1,54 @@
+import { Arc } from "../primitives/Arc";
+import { Attribute } from "../primitives/Attribute";
+import { Component } from "../primitives/Component";
+import { Dimension } from "../primitives/Dimension";
+import { Fill } from "../primitives/Fill";
+import { Image } from "../primitives/Image";
+import { Line } from "../primitives/Line";
+import { ObjectPrimitive } from "../primitives/Object";
+import { Pad } from "../primitives/Pad";
+import { Polyline } from "../primitives/Polyline";
+import { Pour } from "../primitives/Pour";
 import { Primitive } from "../primitives/Primitive";
 import { RawPrimitive } from "../primitives/RawPrimitive";
+import { Region } from "../primitives/Region";
+import { StringPrimitive } from "../primitives/String";
 import { UnknownPrimitive } from "../primitives/UnknownPrimitive";
 import { Via } from "../primitives/Via";
 
 export function createPrimitive(rawPrimitive: RawPrimitive): Primitive {
-  console.log(rawPrimitive);
   const type = rawPrimitive.getState_PrimitiveType();
-  if (type === EPCB_PrimitiveType.VIA) {
-    return new Via(rawPrimitive);
-  } else {
-    return new UnknownPrimitive(rawPrimitive);
+  switch (type) {
+    case EPCB_PrimitiveType.ARC:
+      return new Arc(rawPrimitive as IPCB_PrimitiveArc);
+    case EPCB_PrimitiveType.ATTRIBUTE:
+      return new Attribute(rawPrimitive as IPCB_PrimitiveAttribute);
+    case EPCB_PrimitiveType.COMPONENT:
+      return new Component(rawPrimitive as IPCB_PrimitiveComponent);
+    case EPCB_PrimitiveType.DIMENSION:
+      return new Dimension(rawPrimitive as IPCB_PrimitiveDimension);
+    case EPCB_PrimitiveType.FILL:
+      return new Fill(rawPrimitive as IPCB_PrimitiveFill);
+    case EPCB_PrimitiveType.IMAGE:
+      return new Image(rawPrimitive as IPCB_PrimitiveImage);
+    case EPCB_PrimitiveType.LINE:
+      return new Line(rawPrimitive as IPCB_PrimitiveLine);
+    case EPCB_PrimitiveType.OBJECT:
+      return new ObjectPrimitive(rawPrimitive as IPCB_PrimitiveObject);
+    case EPCB_PrimitiveType.PAD:
+    case EPCB_PrimitiveType.COMPONENT_PAD:
+      return new Pad(rawPrimitive as IPCB_PrimitivePad);
+    case EPCB_PrimitiveType.POLYLINE:
+      return new Polyline(rawPrimitive as IPCB_PrimitivePolyline);
+    case EPCB_PrimitiveType.POUR:
+      return new Pour(rawPrimitive as IPCB_PrimitivePour);
+    case EPCB_PrimitiveType.REGION:
+      return new Region(rawPrimitive as IPCB_PrimitiveRegion);
+    case EPCB_PrimitiveType.STRING:
+      return new StringPrimitive(rawPrimitive as IPCB_PrimitiveString);
+    case EPCB_PrimitiveType.VIA:
+      return new Via(rawPrimitive as IPCB_PrimitiveVia);
+    default:
+      return new UnknownPrimitive(rawPrimitive);
   }
 }
