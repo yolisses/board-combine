@@ -17,9 +17,9 @@
  * https://prodocs.easyeda.com/en/api/guide/
  */
 
-import { main } from './main';
+import { main } from "./main";
 
 // eslint-disable-next-line unused-imports/no-unused-vars
-export function activate(status?: 'onStartupFinished', arg?: string): void { }
+export function activate(status?: "onStartupFinished", arg?: string): void {}
 
 export { main };

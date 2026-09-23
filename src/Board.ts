@@ -1,8 +1,8 @@
-import type { Primitive } from './Primitive';
-import type { Rect } from './Rect';
+import type { Primitive } from "./Primitive";
+import type { Rect } from "./Rect";
 
 export class Board {
-	primitives: Primitive[] = [];
+  primitives: Primitive[] = [];
 
-	constructor(public rect: Rect) { }
+  constructor(public rect: Rect) {}
 }
