@@ -6,7 +6,18 @@ export function getOutlineBoundingRect(outline: Outline): Rect {
   const source = polygon.getSource();
 
   if (source[0] === "R") {
-    const [_, x, y, width, height] = source;
+    const [, rawX, rawY, rawWidth, rawHeight] = source;
+    const x = Number(rawX);
+    const y = Number(rawY);
+    const width = Number(rawWidth);
+    const height = Number(rawHeight);
+
+    if (![x, y, width, height].every(Number.isFinite)) {
+      throw new Error("Board outline has invalid rectangle coordinates", {
+        cause: source,
+      });
+    }
+
     console.log(source);
     return new Rect({ x, y }, { x: width, y: height });
   }

@@ -1,4 +1,5 @@
 import { Component } from "../primitives/Component";
+import { Polyline } from "../primitives/Polyline";
 import { Primitive } from "../primitives/Primitive";
 import { RawPrimitive } from "../primitives/RawPrimitive";
 import { UnknownPrimitive } from "../primitives/UnknownPrimitive";
@@ -26,8 +27,8 @@ export function createPrimitive(rawPrimitive: RawPrimitive): Primitive {
     // case EPCB_PrimitiveType.PAD:
     // case EPCB_PrimitiveType.COMPONENT_PAD:
     //   return new Pad(rawPrimitive as IPCB_PrimitivePad);
-    // case EPCB_PrimitiveType.POLYLINE:
-    //   return new Polyline(rawPrimitive as IPCB_PrimitivePolyline);
+    case EPCB_PrimitiveType.POLYLINE:
+      return new Polyline(rawPrimitive as IPCB_PrimitivePolyline);
     // case EPCB_PrimitiveType.POUR:
     //   return new Pour(rawPrimitive as IPCB_PrimitivePour);
     // case EPCB_PrimitiveType.REGION:
