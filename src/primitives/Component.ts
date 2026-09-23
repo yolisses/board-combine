@@ -2,14 +2,19 @@ import { Vector2 } from "../geometry/Vector2";
 import { Primitive } from "./Primitive";
 
 export class Component extends Primitive {
-  constructor(public raw: IPCB_PrimitiveComponent) {
+  constructor(public readonly primitiveId: string) {
     super();
   }
 
   async move(offset: Vector2): Promise<void> {
-    await eda.pcb_PrimitiveComponent.modify(this.raw.getState_PrimitiveId(), {
-      x: this.raw.getState_X() + offset.x,
-      y: this.raw.getState_Y() + offset.y,
+    const current = await eda.pcb_PrimitiveComponent.get(this.primitiveId);
+    if (!current) {
+      return;
+    }
+
+    await eda.pcb_PrimitiveComponent.modify(this.primitiveId, {
+      x: current.getState_X() + offset.x,
+      y: current.getState_Y() + offset.y,
     });
   }
 }
