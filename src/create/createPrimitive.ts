@@ -36,7 +36,7 @@ export function createPrimitive(rawPrimitive: RawPrimitive): Primitive {
     case EPCB_PrimitiveType.OBJECT:
       return new ObjectPrimitive(rawPrimitive as IPCB_PrimitiveObject);
     case EPCB_PrimitiveType.PAD:
-    case EPCB_PrimitiveType.COMPONENT_PAD:
+      // case EPCB_PrimitiveType.COMPONENT_PAD:
       return new Pad(rawPrimitive as IPCB_PrimitivePad);
     case EPCB_PrimitiveType.POLYLINE:
       return new Polyline(rawPrimitive as IPCB_PrimitivePolyline);
