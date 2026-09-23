@@ -1,6 +1,6 @@
+import { Rect } from "./geometry/Rect";
 import { Vector2 } from "./geometry/Vector2";
 import { Primitive } from "./primitives/Primitive";
-import { Rect } from "./Rect";
 
 export class Board {
   constructor(
