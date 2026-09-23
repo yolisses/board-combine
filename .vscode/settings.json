@@ -5,6 +5,7 @@
     "source.fixAll.eslint": "never",
     "source.organizeImports": "always"
   },
+  "eslint.enable": false,
   "cSpell.words": [
     "easyeda",
     "edaignore",
