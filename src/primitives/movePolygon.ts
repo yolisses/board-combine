@@ -1,31 +1,109 @@
 import { Vector2 } from "../geometry/Vector2";
 
+type PolygonCommand = Exclude<TPCB_PolygonSourceArray[number], number>;
+
+function moveCoordinatePair(
+  source: TPCB_PolygonSourceArray,
+  index: number,
+  offset: Vector2,
+): void {
+  if (typeof source[index] === "number") {
+    source[index] += offset.x;
+  }
+  if (typeof source[index + 1] === "number") {
+    source[index + 1] += offset.y;
+  }
+}
+
+function moveLine(
+  source: TPCB_PolygonSourceArray,
+  index: number,
+  offset: Vector2,
+): number {
+  while (typeof source[index] === "number") {
+    moveCoordinatePair(source, index, offset);
+    index += 2;
+  }
+  return index;
+}
+
+function moveArc(
+  source: TPCB_PolygonSourceArray,
+  index: number,
+  offset: Vector2,
+): number {
+  moveCoordinatePair(source, index + 1, offset);
+  return index + 3;
+}
+
+function moveBezier(
+  source: TPCB_PolygonSourceArray,
+  index: number,
+  offset: Vector2,
+): number {
+  return moveLine(source, index, offset);
+}
+
+function moveRectangle(
+  source: TPCB_PolygonSourceArray,
+  index: number,
+  offset: Vector2,
+): number {
+  moveCoordinatePair(source, index, offset);
+  return index + 6;
+}
+
+function moveCircle(
+  source: TPCB_PolygonSourceArray,
+  index: number,
+  offset: Vector2,
+): number {
+  moveCoordinatePair(source, index, offset);
+  return index + 3;
+}
+
 export function movePolygon(
   polygon: IPCB_Polygon,
   offset: Vector2,
 ): IPCB_Polygon {
-  let command: "ARC" | "CARC" | "C" | "R" | "CIRCLE" | "L" | undefined;
-  let commandIndex = 0;
-  const source = polygon.getSource().map((value) => {
-    if (typeof value === "string") {
-      command = value;
-      commandIndex = 0;
-      return value;
+  const source = [...polygon.getSource()];
+  let index = 0;
+
+  if (typeof source[0] === "number") {
+    moveCoordinatePair(source, 0, offset);
+    index = 2;
+  }
+
+  while (index < source.length) {
+    const command = source[index];
+    if (typeof command !== "string") {
+      index += 1;
+      continue;
     }
 
-    const shouldMove =
-      command === undefined ||
-      command === "L" ||
-      command === "C" ||
-      (command === "R" && commandIndex < 2) ||
-      (command === "CIRCLE" && commandIndex < 2) ||
-      ((command === "ARC" || command === "CARC") &&
-        (commandIndex < 2 || commandIndex >= 3));
-    const moved = shouldMove
-      ? value + (commandIndex % 2 === 0 ? offset.x : offset.y)
-      : value;
-    commandIndex += 1;
-    return moved;
-  });
+    index = movePolygonCommand(command, source, index + 1, offset);
+  }
+
   return new IPCB_Polygon(source);
+}
+
+function movePolygonCommand(
+  command: PolygonCommand,
+  source: TPCB_PolygonSourceArray,
+  index: number,
+  offset: Vector2,
+): number {
+  switch (command) {
+    case "L":
+      return moveLine(source, index, offset);
+    case "ARC":
+    case "CARC":
+      return moveArc(source, index, offset);
+    case "C":
+      return moveBezier(source, index, offset);
+    case "R":
+      return moveRectangle(source, index, offset);
+    case "CIRCLE":
+      return moveCircle(source, index, offset);
+  }
 }
