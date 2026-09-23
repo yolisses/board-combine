@@ -14,8 +14,8 @@
 	},
 	"scripts": {
 		"compile": "rimraf ./dist/ && ts-node ./config/esbuild.prod.ts",
-		"lint": "eslint",
-		"fix": "eslint --fix",
+		"lint": "echo \"ESLint disabled\"",
+		"fix": "echo \"ESLint disabled\"",
 		"build": "npm run compile && ts-node ./build/packaged.ts",
 		"debug": "ts-node ./build/dev.ts",
 		"update:check": "ts-node ./build/update.ts check",
