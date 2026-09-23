@@ -2,16 +2,16 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   width="8"
-   height="8"
-   viewBox="0 0 8 8"
+   width="10"
+   height="10"
+   viewBox="0 0 10 10"
    version="1.1"
    id="svg1"
    inkscape:version="1.4.4 (1:1.4.4+202605061435+dcaf3e7d9e)"
    sodipodi:docname="logo.svg"
    inkscape:export-filename="logo.png"
-   inkscape:export-xdpi="12288"
-   inkscape:export-ydpi="12288"
+   inkscape:export-xdpi="9600"
+   inkscape:export-ydpi="9600"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -27,9 +27,9 @@
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
      showgrid="true"
-     inkscape:zoom="27.435743"
-     inkscape:cx="3.9546951"
-     inkscape:cy="4.7930176"
+     inkscape:zoom="10.040916"
+     inkscape:cx="2.4898127"
+     inkscape:cy="2.738794"
      inkscape:window-width="1366"
      inkscape:window-height="699"
      inkscape:window-x="0"
@@ -47,7 +47,7 @@
        empopacity="0.30196078"
        color="#0099e5"
        opacity="0.14901961"
-       empspacing="4"
+       empspacing="5"
        enabled="true"
        visible="true" />
   </sodipodi:namedview>
@@ -58,35 +58,28 @@
      inkscape:groupmode="layer"
      id="layer1">
     <rect
-       style="fill:#15803d;fill-opacity:1;stroke:none;stroke-width:0.5"
+       style="fill:#15803d;stroke:none;stroke-width:0.5"
        id="rect1"
-       width="8"
-       height="8"
+       width="10"
+       height="10"
        x="0"
        y="0" />
     <path
-       style="fill:#15803d;fill-opacity:1;stroke:#fed7aa;stroke-width:0.5;stroke-opacity:1"
-       d="M 0,4 H 8"
-       id="path7" />
+       style="fill:#15803d;stroke:#fed7aa;stroke-width:0.5"
+       d="M 2,10 V 0"
+       id="path1"
+       sodipodi:nodetypes="cc" />
     <path
-       style="fill:#15803d;fill-opacity:1;stroke:#fed7aa;stroke-width:0.5;stroke-opacity:1"
-       d="M 4,8 V 4"
-       id="path8" />
+       style="fill:#15803d;stroke:#fed7aa;stroke-width:0.5;stroke-opacity:1"
+       d="M 0,2 H 2"
+       id="path2" />
     <path
-       style="fill:#15803d;fill-opacity:1;stroke:#fed7aa;stroke-width:0.5;stroke-opacity:1"
-       d="M 0,2 H 4"
-       id="path9" />
+       style="fill:#15803d;stroke:#fed7aa;stroke-width:0.5;stroke-opacity:1"
+       d="m 2,6 h 8"
+       id="path3" />
     <path
-       style="fill:#15803d;fill-opacity:1;stroke:#fed7aa;stroke-width:0.5;stroke-opacity:1"
-       d="M 4,0 V 4"
-       id="path10" />
-    <path
-       style="fill:#15803d;fill-opacity:1;stroke:#fed7aa;stroke-width:0.5;stroke-opacity:1"
-       d="M 6,0 V 4"
-       id="path11" />
-    <path
-       style="fill:#15803d;fill-opacity:1;stroke:#fed7aa;stroke-width:0.5;stroke-opacity:1"
-       d="M 4,2 H 8"
-       id="path12" />
+       style="fill:#15803d;stroke:#fed7aa;stroke-width:0.5;stroke-opacity:1"
+       d="m 6,6 v 4"
+       id="path4" />
   </g>
 </svg>
