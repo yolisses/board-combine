@@ -4,5 +4,6 @@ export async function main() {
   console.log(eda);
   const boards = await createBoards();
   console.log(boards);
-  await boards[0].move({ x: 100, y: 0 });
+  const offset = { x: 100, y: 0 };
+  await Promise.all(boards.map((board) => board.move(offset)));
 }

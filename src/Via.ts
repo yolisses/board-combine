@@ -9,9 +9,9 @@ export class Via extends Primitive {
   async move(offset: Vector2): Promise<void> {
     const x = this.raw.getState_X();
     const y = this.raw.getState_Y();
-    const raw = this.raw.toAsync();
-    raw.setState_X(x + offset.x);
-    raw.setState_Y(y + offset.y);
-    await raw.done();
+    await eda.pcb_PrimitiveVia.modify(this.raw.getState_PrimitiveId(), {
+      x: x + offset.x,
+      y: y + offset.y,
+    });
   }
 }
