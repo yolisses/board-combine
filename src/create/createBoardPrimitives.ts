@@ -1,5 +1,5 @@
+import { Rect } from "../geometry/Rect";
 import { Primitive } from "../primitives/Primitive";
-import { Rect } from "../Rect";
 import { createPrimitive } from "./createPrimitive";
 
 type Region = [number, number, number, number];
