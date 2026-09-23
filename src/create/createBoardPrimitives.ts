@@ -10,7 +10,9 @@ export async function createBoardPrimitives(rect: Rect): Promise<Primitive[]> {
   const rawPrimitives = (
     await Promise.all([
       eda.pcb_PrimitiveComponent.getAll(),
+      eda.pcb_PrimitiveLine.getAll(),
       eda.pcb_PrimitivePolyline.getAll(),
+      eda.pcb_PrimitivePour.getAll(),
       eda.pcb_PrimitiveVia.getAll(),
     ])
   ).flat();
