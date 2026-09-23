@@ -3,6 +3,7 @@ import { Attribute } from "../primitives/Attribute";
 import { Component } from "../primitives/Component";
 import { Dimension } from "../primitives/Dimension";
 import { Fill } from "../primitives/Fill";
+import { Image } from "../primitives/Image";
 import { Line } from "../primitives/Line";
 import { ObjectPrimitive } from "../primitives/Object";
 import { Pad } from "../primitives/Pad";
@@ -28,8 +29,8 @@ export function createPrimitive(rawPrimitive: RawPrimitive): Primitive {
       return new Dimension(rawPrimitive as IPCB_PrimitiveDimension);
     case EPCB_PrimitiveType.FILL:
       return new Fill(rawPrimitive as IPCB_PrimitiveFill);
-    // case EPCB_PrimitiveType.IMAGE:
-    //   return new Image(rawPrimitive as IPCB_PrimitiveImage);
+    case EPCB_PrimitiveType.IMAGE:
+      return new Image(rawPrimitive as IPCB_PrimitiveImage);
     case EPCB_PrimitiveType.LINE:
       return new Line(rawPrimitive as IPCB_PrimitiveLine);
     case EPCB_PrimitiveType.OBJECT:
