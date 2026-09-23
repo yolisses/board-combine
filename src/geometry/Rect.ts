@@ -1,4 +1,4 @@
-import type { Vector2 } from "./Vector2";
+import type { Vector2 } from "./geometry/Vector2";
 
 export class Rect {
   constructor(

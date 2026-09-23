@@ -1,5 +1,5 @@
+import { Vector2 } from "../geometry/Vector2";
 import { Primitive } from "./Primitive";
-import type { Vector2 } from "./Vector2";
 
 export class Via extends Primitive {
   constructor(public raw: IPCB_PrimitiveVia) {

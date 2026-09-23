@@ -1,5 +1,5 @@
-import type { Outline } from "./Outline";
-import { Rect } from "./Rect";
+import { Rect } from "../geometry/Rect";
+import { Outline } from "./Outline";
 
 export function getOutlineBoundingRect(outline: Outline): Rect {
   const polygon = outline.getState_Polygon();

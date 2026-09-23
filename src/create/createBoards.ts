@@ -1,4 +1,4 @@
-import { Board } from "./Board";
+import { Board } from "../Board";
 import { createBoardPrimitives } from "./createBoardPrimitives";
 import { getBoardOutlines } from "./getBoardOutlines";
 import { getOutlineBoundingRect } from "./getOutlineBoundingRect";

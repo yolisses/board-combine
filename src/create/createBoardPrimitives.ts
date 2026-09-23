@@ -1,6 +1,6 @@
+import { Primitive } from "../primitives/Primitive";
+import { Rect } from "../Rect";
 import { createPrimitive } from "./createPrimitive";
-import { Primitive } from "./Primitive";
-import { Rect } from "./Rect";
 
 type Region = [number, number, number, number];
 

@@ -1,7 +1,7 @@
-import { Primitive } from "./Primitive";
-import { RawPrimitive } from "./RawPrimitive";
-import { UnknownPrimitive } from "./UnknownPrimitive";
-import { Via } from "./Via";
+import { Primitive } from "../primitives/Primitive";
+import { RawPrimitive } from "../primitives/RawPrimitive";
+import { UnknownPrimitive } from "../primitives/UnknownPrimitive";
+import { Via } from "../primitives/Via";
 
 export function createPrimitive(rawPrimitive: RawPrimitive): Primitive {
   console.log(rawPrimitive);

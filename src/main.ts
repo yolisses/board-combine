@@ -1,4 +1,4 @@
-import { createBoards } from "./createBoards";
+import { createBoards } from "./create/createBoards";
 
 export async function main() {
   console.log(eda);
