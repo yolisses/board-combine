@@ -13,9 +13,13 @@ export class Board {
     this.rect.position.y += offset.y;
 
     await Promise.all(
-      this.primitives.map((primitive) => {
-        return primitive.move(offset);
-      }),
+      this.primitives.map((primitive) => primitive.prepareMove(this.rect)),
+    );
+    await Promise.all(
+      this.primitives.map((primitive) => primitive.move(offset)),
+    );
+    await Promise.all(
+      this.primitives.map((primitive) => primitive.completeMove(offset)),
     );
   }
 }
