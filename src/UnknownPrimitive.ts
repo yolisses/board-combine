@@ -7,7 +7,7 @@ export class UnknownPrimitive extends Primitive {
     super();
   }
 
-  move(offset: Vector2): Promise<void> {
-    throw new Error("Method not implemented.");
+  async move(offset: Vector2): Promise<void> {
+    console.log("Method not implemented.");
   }
 }

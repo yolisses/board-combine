@@ -8,12 +8,14 @@ export class Board {
     public primitives: Primitive[],
   ) {}
 
-  move(offset: Vector2) {
+  async move(offset: Vector2): Promise<void> {
     this.rect.position.x += offset.x;
     this.rect.position.y += offset.y;
 
-    this.primitives.forEach((primitive) => {
-      primitive.move(offset);
-    });
+    await Promise.all(
+      this.primitives.map((primitive) => {
+        return primitive.move(offset);
+      }),
+    );
   }
 }
