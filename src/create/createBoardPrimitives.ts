@@ -7,6 +7,8 @@ type Region = [number, number, number, number];
 export async function createBoardPrimitives(rect: Rect): Promise<Primitive[]> {
   const { position, size } = rect;
 
+  // This is a weird way of declaring the rectangle.
+  // It works nevertheless.
   const region: Region = [
     position.x,
     position.x + size.x,
