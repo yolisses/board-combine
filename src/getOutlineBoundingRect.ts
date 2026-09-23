@@ -7,6 +7,7 @@ export function getOutlineBoundingRect(outline: Outline): Rect {
 
   if (source[0] === "R") {
     const [_, x, y, width, height] = source;
+    console.log(source);
     return new Rect({ x, y }, { x: width, y: height });
   }
 
