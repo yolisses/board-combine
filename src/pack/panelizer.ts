@@ -270,7 +270,7 @@ export function fitness(panel: Panel): number {
   const tier = Math.max(tierOf(panel.width), tierOf(panel.height));
   const area = panel.width * panel.height;
   // Tier dominates; area (normalized small) only breaks ties within a tier.
-  return tier * 1e8 + area;
+  return tier * 1e10 + area;
 }
 
 // ---------------------------------------------------------------------------

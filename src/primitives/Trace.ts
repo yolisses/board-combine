@@ -12,7 +12,7 @@ export abstract class Trace extends Primitive {
 
   async prepareMove(rect: Rect): Promise<void> {
     const stagingDistance =
-      Math.max(Math.abs(rect.size.x), Math.abs(rect.size.y), 1000) + 1000;
+      Math.max(Math.abs(rect.size.x), Math.abs(rect.size.y), 1000) + 100000;
     await this.moveDirect({ x: stagingDistance, y: stagingDistance });
   }
 
