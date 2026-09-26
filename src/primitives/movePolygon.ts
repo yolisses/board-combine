@@ -57,12 +57,27 @@ function moveRectangle(
   offset: Vector2,
   transformPoint?: (point: Vector2) => Vector2,
 ): number {
-  moveCoordinatePair(source, index, offset, transformPoint);
   if (transformPoint) {
+    const x = source[index];
+    const y = source[index + 1];
+    const width = source[index + 2];
+    const height = source[index + 3];
+    if (
+      typeof x === "number" &&
+      typeof y === "number" &&
+      typeof width === "number" &&
+      typeof height === "number"
+    ) {
+      const topLeft = transformPoint({ x, y: y - height });
+      source[index] = topLeft.x;
+      source[index + 1] = topLeft.y;
+    }
     [source[index + 2], source[index + 3]] = [
       source[index + 3],
       source[index + 2],
     ];
+  } else {
+    moveCoordinatePair(source, index, offset);
   }
   return index + 6;
 }
