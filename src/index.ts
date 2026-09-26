@@ -18,8 +18,9 @@
  */
 
 import { main } from "./main";
+import { test } from "./move/test";
 
 // eslint-disable-next-line unused-imports/no-unused-vars
 export function activate(status?: "onStartupFinished", arg?: string): void {}
 
-export { main };
+export { main, test };
