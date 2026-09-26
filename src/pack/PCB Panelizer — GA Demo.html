@@ -1,342 +1,722 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PCB Panelizer — GA demo</title>
-<style>
-  :root {
-    --bg: #12171a;
-    --surface: #1a2126;
-    --line: #2a3339;
-    --text: #e7ecee;
-    --muted: #8b9aa3;
-    --mask: #2f6b4f;
-    --mask-light: #4a8f6c;
-    --copper: #c98a4b;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  html, body { height: 100%; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  h1 {
-    font-size: 1.05rem;
-    font-weight: 600;
-    margin: 0 0 4px;
-    letter-spacing: 0.2px;
-  }
-  .sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 20px; }
-  main {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 20px;
-    padding: 20px;
-    max-width: 1100px;
-    margin: 0 auto;
-    box-sizing: border-box;
-  }
-  @media (max-width: 760px) {
-    main { grid-template-columns: 1fr; }
-  }
-  .panel-box {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 14px;
-  }
-  label { display: block; font-size: 0.75rem; color: var(--muted); margin: 10px 0 4px; }
-  label:first-child { margin-top: 0; }
-  input[type=number] {
-    width: 100%; box-sizing: border-box;
-    background: var(--bg); border: 1px solid var(--line); color: var(--text);
-    border-radius: 4px; padding: 6px 8px; font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 0.85rem;
-  }
-  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-family: ui-monospace, monospace; }
-  th { text-align: left; color: var(--muted); font-weight: 500; padding: 4px 4px; border-bottom: 1px solid var(--line); }
-  td { padding: 3px 4px; }
-  td input { width: 100%; box-sizing: border-box; background: transparent; border: none; color: var(--text); font-family: inherit; font-size: inherit; padding: 2px; }
-  td input:focus { outline: 1px solid var(--mask-light); border-radius: 2px; }
-  .row-del { color: var(--muted); cursor: pointer; background: none; border: none; font-size: 0.9rem; padding: 0 4px; }
-  .row-del:hover { color: #d9756b; }
-  button.action {
-    background: var(--mask); color: #fff; border: none; border-radius: 4px;
-    padding: 8px 14px; font-size: 0.85rem; cursor: pointer; font-weight: 600;
-  }
-  button.action:hover { background: var(--mask-light); }
-  button.ghost {
-    background: none; border: 1px solid var(--line); color: var(--text);
-    border-radius: 4px; padding: 5px 10px; font-size: 0.78rem; cursor: pointer;
-  }
-  button.ghost:hover { border-color: var(--mask-light); }
-  .actions { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
-  #stats { font-family: ui-monospace, monospace; font-size: 0.85rem; color: var(--muted); margin-top: 12px; line-height: 1.6; }
-  #stats b { color: var(--text); }
-  svg { display: block; max-width: 100%; height: auto; background: #0d1113; border-radius: 4px; }
-  .board-rect { stroke: var(--copper); stroke-width: 1; fill: var(--mask); fill-opacity: 0.85; }
-  .board-label { fill: #f2e9db; font-family: ui-monospace, monospace; font-size: 9px; pointer-events: none; }
-  .tier-line { stroke: #d9756b; stroke-dasharray: 4 3; stroke-width: 1; }
-  .footnote { color: var(--muted); font-size: 0.72rem; margin-top: 14px; }
-</style>
-</head>
-<body>
-<main>
-  <div>
-    <h1>PCB panelizer — GA demo</h1>
-    <p class="sub">Permutation-encoded GA over a guillotine-safe packer. Edit boards, hit run.</p>
-
-    <div class="panel-box">
-      <table id="board-table">
-        <thead><tr><th>id</th><th>w(mm)</th><th>h(mm)</th><th></th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <button class="ghost" id="add-board" style="margin-top:8px;">+ add board</button>
-    </div>
-
-    <div class="panel-box" style="margin-top:14px;">
-      <label>Population size</label>
-      <input type="number" id="pop" value="60" min="10" max="400">
-      <label>Generations</label>
-      <input type="number" id="gens" value="150" min="5" max="2000">
-      <label>Mutation rate</label>
-      <input type="number" id="mut" value="0.15" min="0" max="1" step="0.05">
-      <div class="actions">
-        <button class="action" id="run">Run GA</button>
-      </div>
-    </div>
-    <p class="footnote">Fitness prioritizes landing in a cheaper fab price tier (dashed red lines at common breakpoints), then minimal area within that tier.</p>
-  </div>
-
-  <div>
-    <div class="panel-box">
-      <svg id="canvas" viewBox="0 0 600 600"></svg>
-      <div id="stats">Run the GA to see a panel.</div>
-    </div>
-  </div>
-</main>
-
-<script>
-// ---------------------------------------------------------------------------
-// Same algorithm as panelizer.ts, ported to plain JS for in-browser demo.
-// ---------------------------------------------------------------------------
-const PRICE_TIERS = [100, 150, 200, 300, 400, Infinity];
-function tierOf(dim) { return PRICE_TIERS.findIndex(max => dim <= max); }
-
-const BIN = 1e6;
-
-function decode(chromosome, boards) {
-  let freeRects = [{ x: 0, y: 0, w: BIN, h: BIN }];
-  const placed = [];
-  for (const idx of chromosome) {
-    const board = boards[idx];
-    const best = pickBestFreeRect(freeRects, board.w, board.h);
-    if (!best) throw new Error('no free rect for ' + board.id);
-    const rect = freeRects[best.rectIndex];
-    placed.push({ ...board, x: rect.x, y: rect.y, w: best.w, h: best.h, rotated: best.rotated });
-    freeRects.splice(best.rectIndex, 1);
-    freeRects.push(...splitGuillotine(rect, best.w, best.h));
-    freeRects = pruneRedundant(freeRects);
-  }
-  const width = Math.max(...placed.map(b => b.x + b.w));
-  const height = Math.max(...placed.map(b => b.y + b.h));
-  return { width, height, boards: placed };
-}
-
-function pickBestFreeRect(freeRects, w, h) {
-  let best = null;
-  for (let i = 0; i < freeRects.length; i++) {
-    const r = freeRects[i];
-    for (const rotated of [false, true]) {
-      const bw = rotated ? h : w, bh = rotated ? w : h;
-      if (bw <= r.w && bh <= r.h) {
-        const score = Math.min(r.w - bw, r.h - bh);
-        if (!best || score < best.score) best = { rectIndex: i, rotated, w: bw, h: bh, score };
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1,
+    viewport-fit=cover"
+    />
+    <title>PCB Panelizer — GA demo</title>
+    <style>
+      :root {
+        --bg: #12171a;
+        --surface: #1a2126;
+        --line: #2a3339;
+        --text: #e7ecee;
+        --muted: #8b9aa3;
+        --mask: #2f6b4f;
+        --mask-light: #4a8f6c;
+        --copper: #c98a4b;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
       }
-    }
-  }
-  return best;
-}
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      h1 {
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin: 0 0 4px;
+        letter-spacing: 0.2px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin: 0 0 20px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 20px;
+        padding: 20px;
+        max-width: 1100px;
+        margin: 0 auto;
+        box-sizing: border-box;
+      }
+      @media (max-width: 760px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel-box {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 14px;
+      }
+      label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin: 10px 0 4px;
+      }
+      label:first-child {
+        margin-top: 0;
+      }
+      input[type="number"] {
+        width: 100%;
+        box-sizing: border-box;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        color: var(--text);
+        border-radius: 4px;
+        padding: 6px 8px;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 0.85rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+        font-family: ui-monospace, monospace;
+      }
+      th {
+        text-align: left;
+        color: var(--muted);
+        font-weight: 500;
+        padding: 4px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      td {
+        padding: 3px 4px;
+      }
+      td input {
+        width: 100%;
+        box-sizing: border-box;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        font-family: inherit;
+        font-size: inherit;
+        padding: 2px;
+      }
+      td input:focus {
+        outline: 1px solid var(--mask-light);
+        border-radius: 2px;
+      }
+      .row-del {
+        color: var(--muted);
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-size: 0.9rem;
+        padding: 0 4px;
+      }
+      .row-del:hover {
+        color: #d9756b;
+      }
+      button.action {
+        background: var(--mask);
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        padding: 8px 14px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button.action:hover {
+        background: var(--mask-light);
+      }
+      button.ghost {
+        background: none;
+        border: 1px solid var(--line);
+        color: var(--text);
+        border-radius: 4px;
+        padding: 5px 10px;
+        font-size: 0.78rem;
+        cursor: pointer;
+      }
+      button.ghost:hover {
+        border-color: var(--mask-light);
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+        align-items: center;
+      }
+      #stats {
+        font-family: ui-monospace, monospace;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 12px;
+        line-height: 1.6;
+      }
+      #stats b {
+        color: var(--text);
+      }
+      svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        background: #0d1113;
+        border-radius: 4px;
+      }
+      .board-rect {
+        stroke: var(--copper);
+        stroke-width: 1;
+        fill: var(--mask);
+        fill-opacity: 0.85;
+      }
+      .board-label {
+        fill: #f2e9db;
+        font-family: ui-monospace, monospace;
+        font-size: 9px;
+        pointer-events: none;
+      }
+      .cut-line {
+        stroke: #f2e9db;
+        stroke-dasharray: 5 4;
+        stroke-width: 1;
+        opacity: 0.8;
+      }
+      .footnote {
+        color: var(--muted);
+        font-size: 0.72rem;
+        margin-top: 14px;
+      }
+      #cut-list {
+        font-family: ui-monospace, monospace;
+        font-size: 0.75rem;
+        color: var(--muted);
+        max-height: 160px;
+        overflow-y: auto;
+        line-height: 1.7;
+      }
+      #cut-list b {
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div>
+        <h1>PCB panelizer — GA demo</h1>
+        <p class="sub">
+          Permutation-encoded GA over a guillotine-safe packer. Edit boards, hit
+          run.
+        </p>
 
-function splitGuillotine(rect, w, h) {
-  const rightW = rect.w - w, bottomH = rect.h - h;
-  const out = [];
-  if (rightW <= 0 && bottomH <= 0) return out;
-  const splitHorizontally = rightW < bottomH;
-  if (splitHorizontally) {
-    if (bottomH > 0) out.push({ x: rect.x, y: rect.y + h, w: rect.w, h: bottomH });
-    if (rightW > 0) out.push({ x: rect.x + w, y: rect.y, w: rightW, h: h });
-  } else {
-    if (rightW > 0) out.push({ x: rect.x + w, y: rect.y, w: rightW, h: rect.h });
-    if (bottomH > 0) out.push({ x: rect.x, y: rect.y + h, w: w, h: bottomH });
-  }
-  return out;
-}
+        <div class="panel-box">
+          <table id="board-table">
+            <thead>
+              <tr>
+                <th>id</th>
+                <th>w(mm)</th>
+                <th>h(mm)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <button class="ghost" id="add-board" style="margin-top: 8px">
+            + add board
+          </button>
+        </div>
 
-function pruneRedundant(rects) {
-  return rects.filter((a, i) => !rects.some((b, j) => i !== j && contains(b, a)));
-}
-function contains(outer, inner) {
-  return inner.x >= outer.x && inner.y >= outer.y &&
-    inner.x + inner.w <= outer.x + outer.w && inner.y + inner.h <= outer.y + outer.h;
-}
+        <div class="panel-box" style="margin-top: 14px">
+          <label>Population size</label>
+          <input type="number" id="pop" value="60" min="10" max="400" />
+          <label>Generations</label>
+          <input type="number" id="gens" value="150" min="5" max="2000" />
+          <label>Mutation rate</label>
+          <input
+            type="number"
+            id="mut"
+            value="0.15"
+            min="0"
+            max="1"
+            step="0.05"
+          />
+          <label>Kerf / cut spacing (mm)</label>
+          <input
+            type="number"
+            id="kerf"
+            value="2"
+            min="0"
+            max="20"
+            step="0.5"
+          />
+          <div class="actions">
+            <button class="action" id="run">Run GA</button>
+            <button class="ghost" id="reset-search">Restart search</button>
+          </div>
+          <p class="footnote" id="warm-status" style="margin-top: 8px">
+            First run: starting from scratch.
+          </p>
+        </div>
+        <p class="footnote">
+          Fitness prioritizes a cheaper fab price tier first, then minimal area.
+          Dashed white lines are the marked cut list.
+        </p>
 
-function fitness(panel) {
-  const tier = Math.max(tierOf(panel.width), tierOf(panel.height));
-  return tier * 1e8 + panel.width * panel.height;
-}
+        <div class="panel-box" style="margin-top: 14px">
+          <label style="margin: 0 0 6px">Cut list (for marking)</label>
+          <div id="cut-list"></div>
+        </div>
+      </div>
 
-function randomChromosome(n) {
-  const arr = Array.from({ length: n }, (_, i) => i);
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
+      <div>
+        <div class="panel-box">
+          <svg id="canvas" viewBox="0 0 600 600"></svg>
+          <div id="stats">Run the GA to see a panel.</div>
+        </div>
+      </div>
+    </main>
 
-function orderCrossover(a, b) {
-  const n = a.length;
-  const start = Math.floor(Math.random() * n);
-  const end = start + Math.floor(Math.random() * (n - start));
-  const child = new Array(n).fill(null);
-  for (let i = start; i <= end; i++) child[i] = a[i];
-  let fillPos = (end + 1) % n;
-  for (let i = 0; i < n; i++) {
-    const gene = b[(end + 1 + i) % n];
-    if (!child.includes(gene)) { child[fillPos] = gene; fillPos = (fillPos + 1) % n; }
-  }
-  return child;
-}
+    <script>
+      // ---------------------------------------------------------------------------
+      // Same algorithm as panelizer.ts, ported to plain JS for in-browser demo.
+      // ---------------------------------------------------------------------------
+      const PRICE_TIERS = [100, 150, 200, 300, 400, Infinity];
+      function tierOf(dim) {
+        return PRICE_TIERS.findIndex((max) => dim <= max);
+      }
 
-function mutate(chromosome, rate) {
-  const out = [...chromosome];
-  if (Math.random() < rate) {
-    const i = Math.floor(Math.random() * out.length);
-    const j = Math.floor(Math.random() * out.length);
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
+      const BIN = 1e6;
 
-function tournamentSelect(population, scores, size) {
-  let best = Math.floor(Math.random() * population.length);
-  for (let i = 1; i < size; i++) {
-    const c = Math.floor(Math.random() * population.length);
-    if (scores[c] < scores[best]) best = c;
-  }
-  return population[best];
-}
+      function decode(chromosome, boards, kerf) {
+        let freeRects = [{ x: 0, y: 0, w: BIN, h: BIN }];
+        const placed = [];
+        const cuts = [];
+        for (const idx of chromosome) {
+          const board = boards[idx];
+          const best = pickBestFreeRect(freeRects, board.w, board.h, kerf);
+          if (!best) throw new Error("no free rect for " + board.id);
+          const rect = freeRects[best.rectIndex];
+          placed.push({
+            ...board,
+            x: rect.x,
+            y: rect.y,
+            w: best.w,
+            h: best.h,
+            rotated: best.rotated,
+          });
+          freeRects.splice(best.rectIndex, 1);
+          const split = splitGuillotine(rect, best.w, best.h, kerf);
+          freeRects.push(...split.freeRects);
+          cuts.push(...split.cuts);
+          freeRects = pruneRedundant(freeRects);
+        }
+        const width = Math.max(...placed.map((b) => b.x + b.w));
+        const height = Math.max(...placed.map((b) => b.y + b.h));
+        return {
+          width,
+          height,
+          boards: placed,
+          cuts: clipCutsToPanel(cuts, width, height),
+        };
+      }
 
-function runGA(boards, opts) {
-  const n = boards.length;
-  let population = Array.from({ length: opts.populationSize }, () => randomChromosome(n));
-  const history = [];
-  let bestChromosome = population[0], bestScore = Infinity;
-  for (let gen = 0; gen < opts.generations; gen++) {
-    const scores = population.map(c => fitness(decode(c, boards)));
-    for (let i = 0; i < population.length; i++) {
-      if (scores[i] < bestScore) { bestScore = scores[i]; bestChromosome = population[i]; }
-    }
-    history.push(bestScore);
-    const ranked = population.map((c, i) => ({ c, s: scores[i] })).sort((x, y) => x.s - y.s);
-    const next = ranked.slice(0, opts.eliteCount).map(r => r.c);
-    while (next.length < opts.populationSize) {
-      const pa = tournamentSelect(population, scores, opts.tournamentSize);
-      const pb = tournamentSelect(population, scores, opts.tournamentSize);
-      next.push(mutate(orderCrossover(pa, pb), opts.mutationRate));
-    }
-    population = next;
-  }
-  return { panel: decode(bestChromosome, boards), fitnessHistory: history };
-}
+      function pickBestFreeRect(freeRects, w, h, kerf) {
+        let best = null;
+        for (let i = 0; i < freeRects.length; i++) {
+          const r = freeRects[i];
+          for (const rotated of [false, true]) {
+            const bw = rotated ? h : w,
+              bh = rotated ? w : h;
+            if (bw + kerf <= r.w && bh + kerf <= r.h) {
+              const score = Math.min(r.w - (bw + kerf), r.h - (bh + kerf));
+              if (!best || score < best.score)
+                best = { rectIndex: i, rotated, w: bw, h: bh, score };
+            }
+          }
+        }
+        return best;
+      }
 
-// ---------------------------------------------------------------------------
-// UI wiring
-// ---------------------------------------------------------------------------
-const defaultBoards = [
-  { id: 'sensor-hub', w: 24, h: 18 }, { id: 'motor-drv', w: 32, h: 20 },
-  { id: 'usb-c-pd', w: 18, h: 18 }, { id: 'ble-radio', w: 15, h: 22 },
-  { id: 'ldo-bank', w: 12, h: 12 }, { id: 'imu-brk', w: 14, h: 14 },
-  { id: 'display-if', w: 28, h: 16 }, { id: 'sd-slot', w: 20, h: 12 },
-  { id: 'audio-amp', w: 22, h: 20 }, { id: 'io-expander', w: 16, h: 16 },
-];
+      // Splits a free rect after placing a (w x h) board in its corner,
+      // reserving `kerf` extra space beyond the board for the blade, and
+      // records the physical straight cuts (marked through the middle of that
+      // gap) needed to actually separate the board from its leftovers.
+      function splitGuillotine(rect, w, h, kerf) {
+        const weff = w + kerf,
+          heff = h + kerf;
+        const rightW = rect.w - weff,
+          bottomH = rect.h - heff;
+        const freeRects = [],
+          cuts = [];
+        if (rightW <= 0 && bottomH <= 0) return { freeRects, cuts };
+        const splitHorizontally = rightW < bottomH;
+        if (splitHorizontally) {
+          const cutY = rect.y + h + kerf / 2;
+          cuts.push({ x1: rect.x, y1: cutY, x2: rect.x + rect.w, y2: cutY });
+          if (bottomH > 0)
+            freeRects.push({
+              x: rect.x,
+              y: rect.y + heff,
+              w: rect.w,
+              h: bottomH,
+            });
+          if (rightW > 0) {
+            const cutX = rect.x + w + kerf / 2;
+            cuts.push({ x1: cutX, y1: rect.y, x2: cutX, y2: rect.y + heff });
+            freeRects.push({ x: rect.x + weff, y: rect.y, w: rightW, h: heff });
+          }
+        } else {
+          const cutX = rect.x + w + kerf / 2;
+          cuts.push({ x1: cutX, y1: rect.y, x2: cutX, y2: rect.y + rect.h });
+          if (rightW > 0)
+            freeRects.push({
+              x: rect.x + weff,
+              y: rect.y,
+              w: rightW,
+              h: rect.h,
+            });
+          if (bottomH > 0) {
+            const cutY = rect.y + h + kerf / 2;
+            cuts.push({ x1: rect.x, y1: cutY, x2: rect.x + weff, y2: cutY });
+            freeRects.push({
+              x: rect.x,
+              y: rect.y + heff,
+              w: weff,
+              h: bottomH,
+            });
+          }
+        }
+        return { freeRects, cuts };
+      }
 
-const tbody = document.querySelector('#board-table tbody');
-function addRow(b) {
-  const tr = document.createElement('tr');
-  tr.innerHTML = `<td><input class="f-id" value="${b.id}"></td>
+      // Drops cut segments outside the final panel bounding box (they only
+      // separated boards from unused scrap in the effectively-infinite starting
+      // sheet) and drops cuts sitting exactly on the panel edge.
+      function clipCutsToPanel(cuts, width, height) {
+        const out = [];
+        for (const c of cuts) {
+          if (c.x1 === c.x2) {
+            const x = c.x1;
+            if (x <= 0 || x >= width) continue;
+            const y1 = Math.max(0, Math.min(c.y1, height)),
+              y2 = Math.max(0, Math.min(c.y2, height));
+            if (y2 - y1 > 0) out.push({ x1: x, y1, x2: x, y2 });
+          } else {
+            const y = c.y1;
+            if (y <= 0 || y >= height) continue;
+            const x1 = Math.max(0, Math.min(c.x1, width)),
+              x2 = Math.max(0, Math.min(c.x2, width));
+            if (x2 - x1 > 0) out.push({ x1, y1: y, x2, y2: y });
+          }
+        }
+        return out;
+      }
+
+      function pruneRedundant(rects) {
+        return rects.filter(
+          (a, i) => !rects.some((b, j) => i !== j && contains(b, a)),
+        );
+      }
+      function contains(outer, inner) {
+        return (
+          inner.x >= outer.x &&
+          inner.y >= outer.y &&
+          inner.x + inner.w <= outer.x + outer.w &&
+          inner.y + inner.h <= outer.y + outer.h
+        );
+      }
+
+      function fitness(panel) {
+        const tier = Math.max(tierOf(panel.width), tierOf(panel.height));
+        return tier * 1e8 + panel.width * panel.height;
+      }
+
+      function randomChromosome(n) {
+        const arr = Array.from({ length: n }, (_, i) => i);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function orderCrossover(a, b) {
+        const n = a.length;
+        const start = Math.floor(Math.random() * n);
+        const end = start + Math.floor(Math.random() * (n - start));
+        const child = new Array(n).fill(null);
+        for (let i = start; i <= end; i++) child[i] = a[i];
+        let fillPos = (end + 1) % n;
+        for (let i = 0; i < n; i++) {
+          const gene = b[(end + 1 + i) % n];
+          if (!child.includes(gene)) {
+            child[fillPos] = gene;
+            fillPos = (fillPos + 1) % n;
+          }
+        }
+        return child;
+      }
+
+      function mutate(chromosome, rate) {
+        const out = [...chromosome];
+        if (Math.random() < rate) {
+          const i = Math.floor(Math.random() * out.length);
+          const j = Math.floor(Math.random() * out.length);
+          [out[i], out[j]] = [out[j], out[i]];
+        }
+        return out;
+      }
+
+      function tournamentSelect(population, scores, size) {
+        let best = Math.floor(Math.random() * population.length);
+        for (let i = 1; i < size; i++) {
+          const c = Math.floor(Math.random() * population.length);
+          if (scores[c] < scores[best]) best = c;
+        }
+        return population[best];
+      }
+
+      function runGA(boards, opts, seed) {
+        const n = boards.length;
+        let population;
+        if (seed && seed.length === n) {
+          population = [seed];
+          const seededCount = Math.max(
+            2,
+            Math.floor(opts.populationSize * 0.3),
+          );
+          while (population.length < seededCount)
+            population.push(mutate(seed, 0.3));
+          while (population.length < opts.populationSize)
+            population.push(randomChromosome(n));
+        } else {
+          population = Array.from({ length: opts.populationSize }, () =>
+            randomChromosome(n),
+          );
+        }
+        const history = [];
+        let bestChromosome = population[0],
+          bestScore = Infinity;
+        for (let gen = 0; gen < opts.generations; gen++) {
+          const scores = population.map((c) =>
+            fitness(decode(c, boards, opts.kerf)),
+          );
+          for (let i = 0; i < population.length; i++) {
+            if (scores[i] < bestScore) {
+              bestScore = scores[i];
+              bestChromosome = population[i];
+            }
+          }
+          history.push(bestScore);
+          const ranked = population
+            .map((c, i) => ({ c, s: scores[i] }))
+            .sort((x, y) => x.s - y.s);
+          const next = ranked.slice(0, opts.eliteCount).map((r) => r.c);
+          while (next.length < opts.populationSize) {
+            const pa = tournamentSelect(
+              population,
+              scores,
+              opts.tournamentSize,
+            );
+            const pb = tournamentSelect(
+              population,
+              scores,
+              opts.tournamentSize,
+            );
+            next.push(mutate(orderCrossover(pa, pb), opts.mutationRate));
+          }
+          population = next;
+        }
+        return {
+          panel: decode(bestChromosome, boards, opts.kerf),
+          fitnessHistory: history,
+          bestChromosome,
+        };
+      }
+
+      // ---------------------------------------------------------------------------
+      // UI wiring
+      // ---------------------------------------------------------------------------
+      const defaultBoards = [
+        { id: "sensor-hub", w: 24, h: 18 },
+        { id: "motor-drv", w: 32, h: 20 },
+        { id: "usb-c-pd", w: 18, h: 18 },
+        { id: "ble-radio", w: 15, h: 22 },
+        { id: "ldo-bank", w: 12, h: 12 },
+        { id: "imu-brk", w: 14, h: 14 },
+        { id: "display-if", w: 28, h: 16 },
+        { id: "sd-slot", w: 20, h: 12 },
+        { id: "audio-amp", w: 22, h: 20 },
+        { id: "io-expander", w: 16, h: 16 },
+      ];
+
+      const tbody = document.querySelector("#board-table tbody");
+      function addRow(b) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><input class="f-id" value="${b.id}"></td>
     <td><input class="f-w" type="number" min="1" value="${b.w}"></td>
     <td><input class="f-h" type="number" min="1" value="${b.h}"></td>
     <td><button class="row-del" title="remove">✕</button></td>`;
-  tr.querySelector('.row-del').onclick = () => tr.remove();
-  tbody.appendChild(tr);
-}
-defaultBoards.forEach(addRow);
-document.getElementById('add-board').onclick = () =>
-  addRow({ id: 'board-' + (tbody.children.length + 1), w: 20, h: 20 });
+        tr.querySelector(".row-del").onclick = () => tr.remove();
+        tbody.appendChild(tr);
+      }
+      defaultBoards.forEach(addRow);
+      document.getElementById("add-board").onclick = () =>
+        addRow({ id: "board-" + (tbody.children.length + 1), w: 20, h: 20 });
 
-function readBoards() {
-  return [...tbody.children].map(tr => ({
-    id: tr.querySelector('.f-id').value.trim() || 'board',
-    w: Math.max(1, parseFloat(tr.querySelector('.f-w').value) || 1),
-    h: Math.max(1, parseFloat(tr.querySelector('.f-h').value) || 1),
-  }));
-}
+      function readBoards() {
+        return [...tbody.children].map((tr) => ({
+          id: tr.querySelector(".f-id").value.trim() || "board",
+          w: Math.max(1, parseFloat(tr.querySelector(".f-w").value) || 1),
+          h: Math.max(1, parseFloat(tr.querySelector(".f-h").value) || 1),
+        }));
+      }
 
-const palette = ['#4a8f6c', '#c98a4b', '#5b8fb5', '#a06bc9', '#c96b8a', '#8ab04a', '#b5985b', '#6b8ac9'];
+      const palette = [
+        "#4a8f6c",
+        "#c98a4b",
+        "#5b8fb5",
+        "#a06bc9",
+        "#c96b8a",
+        "#8ab04a",
+        "#b5985b",
+        "#6b8ac9",
+      ];
 
-function render(panel, history) {
-  const svg = document.getElementById('canvas');
-  const pad = 20;
-  const scale = Math.min(560 / panel.width, 560 / panel.height, 12);
-  const vbW = panel.width * scale + pad * 2;
-  const vbH = panel.height * scale + pad * 2;
-  svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+      function render(panel, history) {
+        const svg = document.getElementById("canvas");
+        const pad = 20;
+        const scale = Math.min(560 / panel.width, 560 / panel.height, 12);
+        const vbW = panel.width * scale + pad * 2;
+        const vbH = panel.height * scale + pad * 2;
+        svg.setAttribute("viewBox", `0 0 ${vbW} ${vbH}`);
 
-  let svgContent = `<rect x="${pad}" y="${pad}" width="${panel.width * scale}" height="${panel.height * scale}"
+        let svgContent = `<rect x="${pad}" y="${pad}" width="${panel.width * scale}" height="${panel.height * scale}"
     fill="none" stroke="#3a444b" stroke-width="1.5" />`;
 
-  panel.boards.forEach((b, i) => {
-    const x = pad + b.x * scale, y = pad + b.y * scale, w = b.w * scale, h = b.h * scale;
-    const color = palette[i % palette.length];
-    svgContent += `<rect class="board-rect" x="${x}" y="${y}" width="${w}" height="${h}" style="fill:${color}" />`;
-    if (w > 28 && h > 14) {
-      svgContent += `<text class="board-label" x="${x + 4}" y="${y + 12}">${b.id}${b.rotated ? ' ↻' : ''}</text>`;
-    }
-  });
+        panel.boards.forEach((b, i) => {
+          const x = pad + b.x * scale,
+            y = pad + b.y * scale,
+            w = b.w * scale,
+            h = b.h * scale;
+          const color = palette[i % palette.length];
+          svgContent += `<rect class="board-rect" x="${x}" y="${y}" width="${w}" height="${h}" style="fill:${color}" />`;
+          if (w > 28 && h > 14) {
+            svgContent += `<text class="board-label" x="${x + 4}" y="${y + 12}">${b.id}${b.rotated ? " ↻" : ""}</text>`;
+          }
+        });
 
-  svg.innerHTML = svgContent;
+        // Cut lines are drawn last, on top, since they're what the person
+        // marks.
+        panel.cuts.forEach((c) => {
+          svgContent += `<line class="cut-line" x1="${pad + c.x1 * scale}" y1="${pad + c.y1 * scale}"
+      x2="${pad + c.x2 * scale}" y2="${pad + c.y2 * scale}" />`;
+        });
 
-  const tier = Math.max(tierOf(panel.width), tierOf(panel.height));
-  const tierMax = PRICE_TIERS[tier];
-  document.getElementById('stats').innerHTML =
-    `panel: <b>${panel.width.toFixed(1)} × ${panel.height.toFixed(1)} mm</b><br>` +
-    `boards placed: <b>${panel.boards.length}</b><br>` +
-    `price tier: <b>≤ ${tierMax === Infinity ? '400+' : tierMax} mm</b><br>` +
-    `best fitness: gen 0 → ${history[0].toFixed(0)}, gen ${history.length - 1} → ${history[history.length - 1].toFixed(0)}`;
-}
+        svg.innerHTML = svgContent;
 
-document.getElementById('run').onclick = () => {
-  const boards = readBoards();
-  if (boards.length < 2) { alert('add at least 2 boards'); return; }
-  const opts = {
-    populationSize: Math.max(4, parseInt(document.getElementById('pop').value) || 60),
-    generations: Math.max(1, parseInt(document.getElementById('gens').value) || 150),
-    mutationRate: parseFloat(document.getElementById('mut').value) || 0.15,
-    tournamentSize: 4,
-    eliteCount: 2,
-  };
-  const { panel, fitnessHistory } = runGA(boards, opts);
-  render(panel, fitnessHistory);
-};
+        const tier = Math.max(tierOf(panel.width), tierOf(panel.height));
+        const tierMax = PRICE_TIERS[tier];
+        document.getElementById("stats").innerHTML =
+          `panel: <b>${panel.width.toFixed(1)} × ${panel.height.toFixed(1)} mm</b><br>` +
+          `boards placed: <b>${panel.boards.length}</b><br>` +
+          `price tier: <b>≤ ${tierMax === Infinity ? "400+" : tierMax} mm</b><br>` +
+          `cuts to make: <b>${panel.cuts.length}</b><br>` +
+          `best fitness: gen 0 → ${history[0].toFixed(0)}, gen ${history.length - 1} → ${history[history.length - 1].toFixed(0)}`;
 
-// run once on load with the defaults
-document.getElementById('run').click();
-</script>
-</body>
+        const cutList = document.getElementById("cut-list");
+        if (panel.cuts.length === 0) {
+          cutList.innerHTML = "<em>no internal cuts needed</em>";
+        } else {
+          cutList.innerHTML = panel.cuts
+            .map((c, i) => {
+              const vertical = c.x1 === c.x2;
+              const kind = vertical ? "V" : "H";
+              const at = (vertical ? c.x1 : c.y1).toFixed(1);
+              const from = (vertical ? c.y1 : c.x1).toFixed(1);
+              const to = (vertical ? c.y2 : c.x2).toFixed(1);
+              return `#${i + 1} <b>${kind}</b> @ ${at}mm, span ${from}–${to}mm`;
+            })
+            .join("<br>");
+        }
+      }
+
+      // Warm-start state: kept across "Run GA" clicks so a second run improves
+      // on the first instead of gambling on a fresh random population. Cleared
+      // whenever the board list itself changes, since the chromosome no longer
+      // lines up with a different set of boards.
+      let lastChromosome = null;
+      let lastBoardsKey = null;
+      let runCount = 0;
+
+      function boardsKey(boards) {
+        return JSON.stringify(boards.map((b) => [b.id, b.w, b.h]));
+      }
+
+      document.getElementById("run").onclick = () => {
+        const boards = readBoards();
+        if (boards.length < 2) {
+          alert("add at least 2 boards");
+          return;
+        }
+        const key = boardsKey(boards);
+        const seed = key === lastBoardsKey ? lastChromosome : null;
+        if (key !== lastBoardsKey) runCount = 0;
+
+        const opts = {
+          populationSize: Math.max(
+            4,
+            parseInt(document.getElementById("pop").value) || 60,
+          ),
+          generations: Math.max(
+            1,
+            parseInt(document.getElementById("gens").value) || 150,
+          ),
+          mutationRate:
+            parseFloat(document.getElementById("mut").value) || 0.15,
+          kerf: Math.max(
+            0,
+            parseFloat(document.getElementById("kerf").value) || 0,
+          ),
+          tournamentSize: 4,
+          eliteCount: 2,
+        };
+        const { panel, fitnessHistory, bestChromosome } = runGA(
+          boards,
+          opts,
+          seed,
+        );
+        render(panel, fitnessHistory);
+
+        lastChromosome = bestChromosome;
+        lastBoardsKey = key;
+        runCount += 1;
+        document.getElementById("warm-status").textContent = seed
+          ? `Run #${runCount}: warm-started from the previous best.`
+          : `Run #${runCount}: starting from scratch.`;
+      };
+
+      document.getElementById("reset-search").onclick = () => {
+        lastChromosome = null;
+        lastBoardsKey = null;
+        runCount = 0;
+        document.getElementById("warm-status").textContent =
+          "Search reset. Next run starts from scratch.";
+      };
+
+      // run once on load with the defaults
+      document.getElementById("run").click();
+    </script>
+  </body>
 </html>
