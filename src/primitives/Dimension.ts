@@ -15,13 +15,17 @@ export class Dimension extends Primitive {
   }
 
   async move(): Promise<void> {
-    const offset = this.getBoardOffset();
-    const coordinates = this.initialCoordinateSet.map(
-      (coordinate, index) =>
-        coordinate + (index % 2 === 0 ? offset.x : offset.y),
-    ) as TPCB_PrimitiveDimensionCoordinateSet;
+    const coordinates = [...this.initialCoordinateSet];
+    for (let index = 0; index < coordinates.length; index += 2) {
+      const point = this.transformBoardPoint({
+        x: coordinates[index],
+        y: coordinates[index + 1],
+      });
+      coordinates[index] = point.x;
+      coordinates[index + 1] = point.y;
+    }
     await eda.pcb_PrimitiveDimension.modify(this.raw.getState_PrimitiveId(), {
-      coordinateSet: coordinates,
+      coordinateSet: coordinates as TPCB_PrimitiveDimensionCoordinateSet,
     });
   }
 }

@@ -17,7 +17,10 @@ export class Polyline extends Primitive {
     await eda.pcb_PrimitivePolyline.modify(this.raw.getState_PrimitiveId(), {
       polygon: movePolygonSource(
         this.initialPolygonSource,
-        this.getBoardOffset(),
+        this.boardRect.rotated ? { x: 0, y: 0 } : this.getBoardOffset(),
+        this.boardRect.rotated
+          ? (point) => this.transformBoardPoint(point)
+          : undefined,
       ),
     });
   }

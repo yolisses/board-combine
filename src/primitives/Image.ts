@@ -4,6 +4,7 @@ import { Primitive } from "./Primitive";
 
 export class Image extends Primitive {
   private readonly initialPosition: Vector2;
+  private readonly initialRotation: number;
 
   constructor(
     public raw: IPCB_PrimitiveImage,
@@ -11,13 +12,15 @@ export class Image extends Primitive {
   ) {
     super(boardRect);
     this.initialPosition = { x: raw.getState_X(), y: raw.getState_Y() };
+    this.initialRotation = raw.getState_Rotation();
   }
 
   async move(): Promise<void> {
-    const offset = this.getBoardOffset();
+    const position = this.transformBoardPoint(this.initialPosition);
     await eda.pcb_PrimitiveImage.modify(this.raw.getState_PrimitiveId(), {
-      x: this.initialPosition.x + offset.x,
-      y: this.initialPosition.y + offset.y,
+      x: position.x,
+      y: position.y,
+      rotation: this.getBoardRotation(this.initialRotation),
     });
   }
 }

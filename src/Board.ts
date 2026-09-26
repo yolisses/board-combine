@@ -4,15 +4,21 @@ import { Primitive } from "./primitives/Primitive";
 
 export class Board {
   id = crypto.randomUUID();
+  private readonly initialSize: Vector2;
 
   constructor(
     public rect: Rect,
     public primitives: Primitive[],
-  ) {}
+  ) {
+    this.initialSize = { ...rect.size };
+  }
 
-  async move(offset: Vector2): Promise<void> {
+  async move(offset: Vector2, rotated = false): Promise<void> {
     this.rect.position.x += offset.x;
     this.rect.position.y += offset.y;
+    this.rect.rotated = rotated;
+    this.rect.size.x = rotated ? this.initialSize.y : this.initialSize.x;
+    this.rect.size.y = rotated ? this.initialSize.x : this.initialSize.y;
 
     await Promise.all(
       this.primitives.map((primitive) => primitive.prepareMove()),

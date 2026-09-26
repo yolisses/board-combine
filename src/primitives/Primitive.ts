@@ -20,6 +20,27 @@ export abstract class Primitive {
     };
   }
 
+  protected transformBoardPoint(point: Vector2): Vector2 {
+    const relativeX = point.x - this.initialBoardPosition.x;
+    const relativeY = point.y - this.initialBoardPosition.y;
+
+    if (this.boardRect.rotated) {
+      return {
+        x: this.boardRect.position.x + this.boardRect.size.x + relativeY,
+        y: this.boardRect.position.y - relativeX,
+      };
+    }
+
+    return {
+      x: this.boardRect.position.x + relativeX,
+      y: this.boardRect.position.y + relativeY,
+    };
+  }
+
+  protected getBoardRotation(initialRotation = 0): number {
+    return (initialRotation + (this.boardRect.rotated ? 270 : 0)) % 360;
+  }
+
   async completeMove(): Promise<void> {}
 
   async prepareMove(): Promise<void> {}

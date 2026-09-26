@@ -18,12 +18,33 @@ export class Arc extends Trace {
     ];
   }
 
-  protected async moveDirect(offset: Vector2): Promise<void> {
+  protected async moveDirect(
+    offset: Vector2,
+    toBoardPosition = false,
+  ): Promise<void> {
+    const start = toBoardPosition
+      ? this.transformBoardPoint({
+          x: this.initialCoordinates[0],
+          y: this.initialCoordinates[1],
+        })
+      : {
+          x: this.initialCoordinates[0] + offset.x,
+          y: this.initialCoordinates[1] + offset.y,
+        };
+    const end = toBoardPosition
+      ? this.transformBoardPoint({
+          x: this.initialCoordinates[2],
+          y: this.initialCoordinates[3],
+        })
+      : {
+          x: this.initialCoordinates[2] + offset.x,
+          y: this.initialCoordinates[3] + offset.y,
+        };
     await eda.pcb_PrimitiveArc.modify(this.raw.getState_PrimitiveId(), {
-      startX: this.initialCoordinates[0] + offset.x,
-      startY: this.initialCoordinates[1] + offset.y,
-      endX: this.initialCoordinates[2] + offset.x,
-      endY: this.initialCoordinates[3] + offset.y,
+      startX: start.x,
+      startY: start.y,
+      endX: end.x,
+      endY: end.y,
     });
   }
 }

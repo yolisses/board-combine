@@ -46,7 +46,7 @@ export async function main() {
         x: placedGaBoard.x - board.rect.position.x,
         y: -placedGaBoard.y - board.rect.position.y,
       };
-      return board.move(offset);
+      return board.move(offset, placedGaBoard.rotated);
     }),
   );
 }

@@ -17,7 +17,10 @@ export class Region extends Primitive {
     await eda.pcb_PrimitiveRegion.modify(this.raw.getState_PrimitiveId(), {
       complexPolygon: movePolygonSource(
         this.initialPolygonSource,
-        this.getBoardOffset(),
+        this.boardRect.rotated ? { x: 0, y: 0 } : this.getBoardOffset(),
+        this.boardRect.rotated
+          ? (point) => this.transformBoardPoint(point)
+          : undefined,
       ),
     });
   }

@@ -2,6 +2,7 @@ import { Rect } from "../geometry/Rect";
 import { Primitive } from "./Primitive";
 
 export class ObjectPrimitive extends Primitive {
+  private readonly initialRotation: number;
   private readonly initialPosition: {
     x: number | undefined;
     y: number | undefined;
@@ -12,6 +13,7 @@ export class ObjectPrimitive extends Primitive {
     boardRect: Rect,
   ) {
     super(boardRect);
+    this.initialRotation = raw.getState_Rotation();
     this.initialPosition = {
       x: raw.getState_TopLeftX(),
       y: raw.getState_TopLeftY(),
@@ -19,16 +21,14 @@ export class ObjectPrimitive extends Primitive {
   }
 
   async move(): Promise<void> {
-    const offset = this.getBoardOffset();
+    const position = this.transformBoardPoint({
+      x: this.initialPosition.x ?? this.initialBoardPosition.x,
+      y: this.initialPosition.y ?? this.initialBoardPosition.y,
+    });
     await eda.pcb_PrimitiveObject.modify(this.raw.getState_PrimitiveId(), {
-      topLeftX:
-        this.initialPosition.x === undefined
-          ? undefined
-          : this.initialPosition.x + offset.x,
-      topLeftY:
-        this.initialPosition.y === undefined
-          ? undefined
-          : this.initialPosition.y + offset.y,
+      topLeftX: this.initialPosition.x === undefined ? undefined : position.x,
+      topLeftY: this.initialPosition.y === undefined ? undefined : position.y,
+      rotation: this.getBoardRotation(this.initialRotation),
     });
   }
 }

@@ -6,13 +6,16 @@ function moveCoordinatePair(
   source: TPCB_PolygonSourceArray,
   index: number,
   offset: Vector2,
+  transformPoint?: (point: Vector2) => Vector2,
 ): void {
-  if (typeof source[index] === "number") {
-    source[index] += offset.x;
-  }
+  const x = source[index];
   const y = source[index + 1];
-  if (typeof y === "number") {
-    source[index + 1] = y + offset.y;
+  if (typeof x === "number" && typeof y === "number") {
+    const point = transformPoint
+      ? transformPoint({ x, y })
+      : { x: x + offset.x, y: y + offset.y };
+    source[index] = point.x;
+    source[index + 1] = point.y;
   }
 }
 
@@ -20,9 +23,10 @@ function moveLine(
   source: TPCB_PolygonSourceArray,
   index: number,
   offset: Vector2,
+  transformPoint?: (point: Vector2) => Vector2,
 ): number {
   while (typeof source[index] === "number") {
-    moveCoordinatePair(source, index, offset);
+    moveCoordinatePair(source, index, offset, transformPoint);
     index += 2;
   }
   return index;
@@ -32,8 +36,9 @@ function moveArc(
   source: TPCB_PolygonSourceArray,
   index: number,
   offset: Vector2,
+  transformPoint?: (point: Vector2) => Vector2,
 ): number {
-  moveCoordinatePair(source, index + 1, offset);
+  moveCoordinatePair(source, index + 1, offset, transformPoint);
   return index + 3;
 }
 
@@ -41,16 +46,24 @@ function moveBezier(
   source: TPCB_PolygonSourceArray,
   index: number,
   offset: Vector2,
+  transformPoint?: (point: Vector2) => Vector2,
 ): number {
-  return moveLine(source, index, offset);
+  return moveLine(source, index, offset, transformPoint);
 }
 
 function moveRectangle(
   source: TPCB_PolygonSourceArray,
   index: number,
   offset: Vector2,
+  transformPoint?: (point: Vector2) => Vector2,
 ): number {
-  moveCoordinatePair(source, index, offset);
+  moveCoordinatePair(source, index, offset, transformPoint);
+  if (transformPoint) {
+    [source[index + 2], source[index + 3]] = [
+      source[index + 3],
+      source[index + 2],
+    ];
+  }
   return index + 6;
 }
 
@@ -58,8 +71,9 @@ function moveCircle(
   source: TPCB_PolygonSourceArray,
   index: number,
   offset: Vector2,
+  transformPoint?: (point: Vector2) => Vector2,
 ): number {
-  moveCoordinatePair(source, index, offset);
+  moveCoordinatePair(source, index, offset, transformPoint);
   return index + 3;
 }
 
@@ -73,12 +87,13 @@ export function movePolygon(
 export function movePolygonSource(
   initialSource: TPCB_PolygonSourceArray,
   offset: Vector2,
+  transformPoint?: (point: Vector2) => Vector2,
 ): IPCB_Polygon {
   const source = [...initialSource];
   let index = 0;
 
   if (typeof source[0] === "number") {
-    moveCoordinatePair(source, 0, offset);
+    moveCoordinatePair(source, 0, offset, transformPoint);
     index = 2;
   }
 
@@ -89,7 +104,13 @@ export function movePolygonSource(
       continue;
     }
 
-    index = movePolygonCommand(command, source, index + 1, offset);
+    index = movePolygonCommand(
+      command,
+      source,
+      index + 1,
+      offset,
+      transformPoint,
+    );
   }
 
   const movedPolygon = eda.pcb_MathPolygon.createPolygon(source);
@@ -104,18 +125,19 @@ function movePolygonCommand(
   source: TPCB_PolygonSourceArray,
   index: number,
   offset: Vector2,
+  transformPoint?: (point: Vector2) => Vector2,
 ): number {
   switch (command) {
     case "L":
-      return moveLine(source, index, offset);
+      return moveLine(source, index, offset, transformPoint);
     case "ARC":
     case "CARC":
-      return moveArc(source, index, offset);
+      return moveArc(source, index, offset, transformPoint);
     case "C":
-      return moveBezier(source, index, offset);
+      return moveBezier(source, index, offset, transformPoint);
     case "R":
-      return moveRectangle(source, index, offset);
+      return moveRectangle(source, index, offset, transformPoint);
     case "CIRCLE":
-      return moveCircle(source, index, offset);
+      return moveCircle(source, index, offset, transformPoint);
   }
 }

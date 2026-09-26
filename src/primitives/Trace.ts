@@ -12,7 +12,10 @@ export abstract class Trace extends Primitive {
     super(boardRect);
   }
 
-  protected abstract moveDirect(offset: Vector2): Promise<void>;
+  protected abstract moveDirect(
+    offset: Vector2,
+    toBoardPosition?: boolean,
+  ): Promise<void>;
 
   async prepareMove(): Promise<void> {
     const stagingDistance =
@@ -27,6 +30,6 @@ export abstract class Trace extends Primitive {
   async move(): Promise<void> {}
 
   async completeMove(): Promise<void> {
-    await this.moveDirect(this.getBoardOffset());
+    await this.moveDirect({ x: 0, y: 0 }, true);
   }
 }

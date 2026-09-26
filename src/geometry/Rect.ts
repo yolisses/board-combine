@@ -1,6 +1,8 @@
-import type { Vector2 } from "./geometry/Vector2";
+import type { Vector2 } from "./Vector2";
 
 export class Rect {
+  rotated = false;
+
   constructor(
     public position: Vector2,
     public size: Vector2,

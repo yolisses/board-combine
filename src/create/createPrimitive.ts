@@ -33,6 +33,7 @@ export function createPrimitive(
           x: (rawPrimitive as IPCB_PrimitiveComponent).getState_X(),
           y: (rawPrimitive as IPCB_PrimitiveComponent).getState_Y(),
         },
+        (rawPrimitive as IPCB_PrimitiveComponent).getState_Rotation(),
         boardRect,
       );
     case EPCB_PrimitiveType.DIMENSION:
