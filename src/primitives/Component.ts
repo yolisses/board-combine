@@ -8,9 +8,9 @@ export class Component extends Primitive {
   constructor(
     public readonly primitiveId: string,
     initialPosition: Vector2,
-    private readonly boardRect: Rect,
+    boardRect: Rect,
   ) {
-    super();
+    super(boardRect);
 
     this.relativePosition = {
       x: initialPosition.x - boardRect.position.x,
@@ -18,7 +18,7 @@ export class Component extends Primitive {
     };
   }
 
-  async move(_offset: Vector2): Promise<void> {
+  async move(): Promise<void> {
     await eda.pcb_PrimitiveComponent.modify(this.primitiveId, {
       x: this.boardRect.position.x + this.relativePosition.x,
       y: this.boardRect.position.y + this.relativePosition.y,

@@ -5,9 +5,22 @@ import { Vector2 } from "../geometry/Vector2";
 moving a board, so for each possible primitive there should be a concrete class
 with it's own moving. */
 export abstract class Primitive {
-  abstract move(offset: Vector2): Promise<void>;
+  protected readonly initialBoardPosition: Vector2;
 
-  async completeMove(_offset: Vector2): Promise<void> {}
+  constructor(protected readonly boardRect: Rect) {
+    this.initialBoardPosition = { ...boardRect.position };
+  }
 
-  async prepareMove(_rect: Rect): Promise<void> {}
+  abstract move(): Promise<void>;
+
+  protected getBoardOffset(): Vector2 {
+    return {
+      x: this.boardRect.position.x - this.initialBoardPosition.x,
+      y: this.boardRect.position.y - this.initialBoardPosition.y,
+    };
+  }
+
+  async completeMove(): Promise<void> {}
+
+  async prepareMove(): Promise<void> {}
 }

@@ -14,7 +14,6 @@ import { Primitive } from "../primitives/Primitive";
 import { RawPrimitive } from "../primitives/RawPrimitive";
 import { Region } from "../primitives/Region";
 import { StringPrimitive } from "../primitives/String";
-import { UnknownPrimitive } from "../primitives/UnknownPrimitive";
 import { Via } from "../primitives/Via";
 
 export function createPrimitive(
@@ -24,9 +23,9 @@ export function createPrimitive(
   const type = rawPrimitive.getState_PrimitiveType();
   switch (type) {
     case EPCB_PrimitiveType.ARC:
-      return new Arc(rawPrimitive as IPCB_PrimitiveArc);
+      return new Arc(rawPrimitive as IPCB_PrimitiveArc, boardRect);
     case EPCB_PrimitiveType.ATTRIBUTE:
-      return new Attribute(rawPrimitive as IPCB_PrimitiveAttribute);
+      return new Attribute(rawPrimitive as IPCB_PrimitiveAttribute, boardRect);
     case EPCB_PrimitiveType.COMPONENT:
       return new Component(
         rawPrimitive.getState_PrimitiveId(),
@@ -37,29 +36,35 @@ export function createPrimitive(
         boardRect,
       );
     case EPCB_PrimitiveType.DIMENSION:
-      return new Dimension(rawPrimitive as IPCB_PrimitiveDimension);
+      return new Dimension(rawPrimitive as IPCB_PrimitiveDimension, boardRect);
     case EPCB_PrimitiveType.FILL:
-      return new Fill(rawPrimitive as IPCB_PrimitiveFill);
+      return new Fill(rawPrimitive as IPCB_PrimitiveFill, boardRect);
     case EPCB_PrimitiveType.IMAGE:
-      return new Image(rawPrimitive as IPCB_PrimitiveImage);
+      return new Image(rawPrimitive as IPCB_PrimitiveImage, boardRect);
     case EPCB_PrimitiveType.LINE:
-      return new Line(rawPrimitive as IPCB_PrimitiveLine);
+      return new Line(rawPrimitive as IPCB_PrimitiveLine, boardRect);
     case EPCB_PrimitiveType.OBJECT:
-      return new ObjectPrimitive(rawPrimitive as IPCB_PrimitiveObject);
+      return new ObjectPrimitive(
+        rawPrimitive as IPCB_PrimitiveObject,
+        boardRect,
+      );
     case EPCB_PrimitiveType.PAD:
       // case EPCB_PrimitiveType.COMPONENT_PAD:
-      return new Pad(rawPrimitive as IPCB_PrimitivePad);
+      return new Pad(rawPrimitive as IPCB_PrimitivePad, boardRect);
     case EPCB_PrimitiveType.POLYLINE:
-      return new Polyline(rawPrimitive as IPCB_PrimitivePolyline);
+      return new Polyline(rawPrimitive as IPCB_PrimitivePolyline, boardRect);
     case EPCB_PrimitiveType.POUR:
-      return new Pour(rawPrimitive as IPCB_PrimitivePour);
+      return new Pour(rawPrimitive as IPCB_PrimitivePour, boardRect);
     case EPCB_PrimitiveType.REGION:
-      return new Region(rawPrimitive as IPCB_PrimitiveRegion);
+      return new Region(rawPrimitive as IPCB_PrimitiveRegion, boardRect);
     case EPCB_PrimitiveType.STRING:
-      return new StringPrimitive(rawPrimitive as IPCB_PrimitiveString);
+      return new StringPrimitive(
+        rawPrimitive as IPCB_PrimitiveString,
+        boardRect,
+      );
     case EPCB_PrimitiveType.VIA:
-      return new Via(rawPrimitive as IPCB_PrimitiveVia);
+      return new Via(rawPrimitive as IPCB_PrimitiveVia, boardRect);
     default:
-      return new UnknownPrimitive(rawPrimitive);
+      throw new Error(`Unsupported primitive type: ${type}`);
   }
 }

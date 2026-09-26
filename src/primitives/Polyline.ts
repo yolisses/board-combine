@@ -1,15 +1,24 @@
-import { Vector2 } from "../geometry/Vector2";
+import { Rect } from "../geometry/Rect";
 import { Primitive } from "./Primitive";
-import { movePolygon } from "./movePolygon";
+import { movePolygonSource } from "./movePolygon";
 
 export class Polyline extends Primitive {
-  constructor(public raw: IPCB_PrimitivePolyline) {
-    super();
+  private readonly initialPolygonSource: TPCB_PolygonSourceArray;
+
+  constructor(
+    public raw: IPCB_PrimitivePolyline,
+    boardRect: Rect,
+  ) {
+    super(boardRect);
+    this.initialPolygonSource = [...raw.getState_Polygon().getSource()];
   }
 
-  async move(offset: Vector2): Promise<void> {
+  async move(): Promise<void> {
     await eda.pcb_PrimitivePolyline.modify(this.raw.getState_PrimitiveId(), {
-      polygon: movePolygon(this.raw.getState_Polygon(), offset),
+      polygon: movePolygonSource(
+        this.initialPolygonSource,
+        this.getBoardOffset(),
+      ),
     });
   }
 }

@@ -8,17 +8,25 @@ To bypass this, the trace is moved away before moving other elements, and only
    moved to the target position after them all.
  */
 export abstract class Trace extends Primitive {
+  constructor(boardRect: Rect) {
+    super(boardRect);
+  }
+
   protected abstract moveDirect(offset: Vector2): Promise<void>;
 
-  async prepareMove(rect: Rect): Promise<void> {
+  async prepareMove(): Promise<void> {
     const stagingDistance =
-      Math.max(Math.abs(rect.size.x), Math.abs(rect.size.y), 1000) + 100000;
+      Math.max(
+        Math.abs(this.boardRect.size.x),
+        Math.abs(this.boardRect.size.y),
+        1000,
+      ) + 100000;
     await this.moveDirect({ x: stagingDistance, y: stagingDistance });
   }
 
-  async move(_offset: Vector2): Promise<void> {}
+  async move(): Promise<void> {}
 
-  async completeMove(offset: Vector2): Promise<void> {
-    await this.moveDirect(offset);
+  async completeMove(): Promise<void> {
+    await this.moveDirect(this.getBoardOffset());
   }
 }

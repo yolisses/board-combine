@@ -1,17 +1,31 @@
-import { Vector2 } from "../geometry/Vector2";
+import { Rect } from "../geometry/Rect";
 import { Primitive } from "./Primitive";
 
 export class Attribute extends Primitive {
-  constructor(public raw: IPCB_PrimitiveAttribute) {
-    super();
+  private readonly initialPosition: { x: number | null; y: number | null };
+
+  constructor(
+    public raw: IPCB_PrimitiveAttribute,
+    boardRect: Rect,
+  ) {
+    super(boardRect);
+    this.initialPosition = {
+      x: raw.getState_X(),
+      y: raw.getState_Y(),
+    };
   }
 
-  async move(offset: Vector2): Promise<void> {
-    const x = this.raw.getState_X();
-    const y = this.raw.getState_Y();
+  async move(): Promise<void> {
+    const offset = this.getBoardOffset();
     await eda.pcb_PrimitiveAttribute.modify(this.raw.getState_PrimitiveId(), {
-      x: x === null ? null : x + offset.x,
-      y: y === null ? null : y + offset.y,
+      x:
+        this.initialPosition.x === null
+          ? undefined
+          : this.initialPosition.x + offset.x,
+      y:
+        this.initialPosition.y === null
+          ? undefined
+          : this.initialPosition.y + offset.y,
     });
   }
 }

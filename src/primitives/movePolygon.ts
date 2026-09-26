@@ -67,7 +67,14 @@ export function movePolygon(
   polygon: IPCB_Polygon,
   offset: Vector2,
 ): IPCB_Polygon {
-  const source = [...polygon.getSource()];
+  return movePolygonSource(polygon.getSource(), offset);
+}
+
+export function movePolygonSource(
+  initialSource: TPCB_PolygonSourceArray,
+  offset: Vector2,
+): IPCB_Polygon {
+  const source = [...initialSource];
   let index = 0;
 
   if (typeof source[0] === "number") {
