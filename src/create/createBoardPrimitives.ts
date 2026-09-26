@@ -53,7 +53,7 @@ export async function createBoardPrimitives(rect: Rect): Promise<Primitive[]> {
   return primitivesInRegion
     .filter((rawPrimitive) => rawPrimitive !== undefined)
     .map((rawPrimitive) => {
-      const primitive = createPrimitive(rawPrimitive);
+      const primitive = createPrimitive(rawPrimitive, rect);
       return primitive;
     });
 }

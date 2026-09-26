@@ -8,6 +8,9 @@ export async function test() {
     await positionedComponent.done();
   });
 
+  const wires = await eda.sch_PrimitiveWire.getAll();
+  wires.forEach((wire) => {});
+
   const lines = await eda.pcb_PrimitivePolyline.getAll();
   console.log(lines);
   lines.forEach(async (line) => {

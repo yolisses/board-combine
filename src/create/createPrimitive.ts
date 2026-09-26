@@ -1,3 +1,4 @@
+import { Rect } from "../geometry/Rect";
 import { Arc } from "../primitives/Arc";
 import { Attribute } from "../primitives/Attribute";
 import { Component } from "../primitives/Component";
@@ -16,7 +17,10 @@ import { StringPrimitive } from "../primitives/String";
 import { UnknownPrimitive } from "../primitives/UnknownPrimitive";
 import { Via } from "../primitives/Via";
 
-export function createPrimitive(rawPrimitive: RawPrimitive): Primitive {
+export function createPrimitive(
+  rawPrimitive: RawPrimitive,
+  boardRect: Rect,
+): Primitive {
   const type = rawPrimitive.getState_PrimitiveType();
   switch (type) {
     case EPCB_PrimitiveType.ARC:
@@ -24,7 +28,14 @@ export function createPrimitive(rawPrimitive: RawPrimitive): Primitive {
     case EPCB_PrimitiveType.ATTRIBUTE:
       return new Attribute(rawPrimitive as IPCB_PrimitiveAttribute);
     case EPCB_PrimitiveType.COMPONENT:
-      return new Component(rawPrimitive.getState_PrimitiveId());
+      return new Component(
+        rawPrimitive.getState_PrimitiveId(),
+        {
+          x: (rawPrimitive as IPCB_PrimitiveComponent).getState_X(),
+          y: (rawPrimitive as IPCB_PrimitiveComponent).getState_Y(),
+        },
+        boardRect,
+      );
     case EPCB_PrimitiveType.DIMENSION:
       return new Dimension(rawPrimitive as IPCB_PrimitiveDimension);
     case EPCB_PrimitiveType.FILL:
