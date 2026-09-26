@@ -31,7 +31,7 @@ export async function main() {
     boardsById.set(board.id, board);
   });
 
-  const result = runGA(gaBoards, { kerf: 0 });
+  const result = runGA(gaBoards, { kerf: 60 });
   console.log(result);
 
   await Promise.all(
