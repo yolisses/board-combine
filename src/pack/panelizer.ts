@@ -4,14 +4,14 @@
  * Assumptions (per the prototyping use case):
  *  - All boards are rectangular.
  *  - The end user cuts side-to-side (guillotine cuts), recursively.
- *  - Goal: pack N boards onto one panel as small as possible, using only
- *    cuts a person can make with a shear / score-and-snap.
+ *  - Goal: pack N boards onto one panel as small as possible, using only cuts a
+ *    person can make with a shear / score-and-snap.
  *
  * Approach: permutation-encoded chromosome (board order + rotation choice)
- * decoded by a "guillotine free-rectangle" placer. The placer guarantees
- * every decoded layout is guillotine-cuttable and non-overlapping by
- * construction, so the GA never has to reason about geometry -- only
- * about which order/rotation produces a good result.
+ * decoded by a "guillotine free-rectangle" placer. The placer guarantees every
+ * decoded layout is guillotine-cuttable and non-overlapping by construction, so
+ * the GA never has to reason about geometry -- only about which order/rotation
+ * produces a good result.
  */
 
 // ---------------------------------------------------------------------------
@@ -33,7 +33,8 @@ export interface PlacedBoard extends Board {
   rotated: boolean;
 }
 
-/** A single straight guillotine cut, in panel coordinates (mm). Always axis-aligned. */
+/** A single straight guillotine cut, in panel coordinates (mm). Always
+ * axis-aligned. */
 export interface CutLine {
   x1: number;
   y1: number;
@@ -45,7 +46,8 @@ export interface Panel {
   width: number;
   height: number;
   boards: PlacedBoard[];
-  /** Ordered cut list: each cut only ever depends on cuts earlier in this array. */
+  /** Ordered cut list: each cut only ever depends on cuts earlier in this
+   * array. */
   cuts: CutLine[];
 }
 
@@ -56,9 +58,9 @@ interface FreeRect {
   h: number;
 }
 
-// A gene is just "which board, in this order". Rotation is decided greedily
-// by the decoder (try both orientations, keep the tighter fit), which keeps
-// the chromosome small and avoids a second gene that mostly duplicates effort.
+// A gene is just "which board, in this order". Rotation is decided greedily by
+// the decoder (try both orientations, keep the tighter fit), which keeps the
+// chromosome small and avoids a second gene that mostly duplicates effort.
 type Chromosome = number[]; // permutation of board indices
 
 // ---------------------------------------------------------------------------
@@ -70,11 +72,10 @@ const BIN_MARGIN = 1e6; // effectively unbounded starting free rectangle
 /**
  * Places boards, in chromosome order, into the best-fitting free rectangle
  * available at that point (Best Short Side Fit), then splits the used free
- * rectangle with a guillotine cut. This is the classic
- * "guillotine free rectangle" packer (see Jylanki, "A Thousand Ways to Pack
- * the Bin", 2010) -- every split is a single straight cut across the
- * rectangle being divided, so the whole panel remains cuttable with a
- * sequence of edge-to-edge cuts.
+ * rectangle with a guillotine cut. This is the classic "guillotine free
+ * rectangle" packer (see Jylanki, "A Thousand Ways to Pack the Bin", 2010) --
+ * every split is a single straight cut across the rectangle being divided, so
+ * the whole panel remains cuttable with a sequence of edge-to-edge cuts.
  */
 export function decode(
   chromosome: Chromosome,
@@ -89,8 +90,8 @@ export function decode(
     const board = boards[boardIdx];
     const candidates = pickBestFreeRect(freeRects, board.w, board.h, kerf);
     if (!candidates) {
-      // Should not happen given the effectively unbounded starting rect,
-      // but fail loudly rather than silently dropping a board.
+      // Should not happen given the effectively unbounded starting rect, but
+      // fail loudly rather than silently dropping a board.
       throw new Error(`No free rectangle could fit board ${board.id}`);
     }
     const { rectIndex, rotated, w, h } = candidates;
@@ -134,12 +135,12 @@ function pickBestFreeRect(
     for (const rotated of [false, true]) {
       const bw = rotated ? h : w;
       const bh = rotated ? w : h;
-      // The board must fit along with its trailing kerf allowance, so the
-      // next board (to the right / below) never lands closer than one
-      // blade-width away.
+      // The board must fit along with its trailing kerf allowance, so the next
+      // board (to the right / below) never lands closer than one blade-width
+      // away.
       if (bw + kerf <= r.w && bh + kerf <= r.h) {
-        // Best Short Side Fit: prefer the free rect that leaves the
-        // smallest leftover on its shorter side (keeps offcuts usable).
+        // Best Short Side Fit: prefer the free rect that leaves the smallest
+        // leftover on its shorter side (keeps offcuts usable).
         const leftoverW = r.w - (bw + kerf);
         const leftoverH = r.h - (bh + kerf);
         const score = Math.min(leftoverW, leftoverH);
@@ -155,11 +156,11 @@ function pickBestFreeRect(
 /**
  * Splits a free rectangle after placing a (w x h) board in its corner,
  * reserving `kerf` extra space beyond the board on the right/bottom so the
- * blade has room, and records the physical straight cuts a person would
- * make to actually separate the board from its leftovers. The cut
- * direction (which axis is cut first) follows the "shorter leftover axis"
- * rule: whichever leftover is currently smaller gets peeled off first,
- * which tends to keep the remaining offcut usable for later boards.
+ * blade has room, and records the physical straight cuts a person would make to
+ * actually separate the board from its leftovers. The cut direction (which axis
+ * is cut first) follows the "shorter leftover axis" rule: whichever leftover is
+ * currently smaller gets peeled off first, which tends to keep the remaining
+ * offcut usable for later boards.
  */
 function splitGuillotine(
   rect: FreeRect,
@@ -204,10 +205,10 @@ function splitGuillotine(
 }
 
 /**
- * Drops the parts of recorded cuts that fall outside the panel's final
- * bounding box (they were only needed to separate a board from unused
- * scrap in the effectively-infinite starting sheet) and drops cuts that
- * land exactly on the panel edge, since those aren't internal cuts at all.
+ * Drops the parts of recorded cuts that fall outside the panel's final bounding
+ * box (they were only needed to separate a board from unused scrap in the
+ * effectively-infinite starting sheet) and drops cuts that land exactly on the
+ * panel edge, since those aren't internal cuts at all.
  */
 function clipCutsToPanel(
   cuts: CutLine[],
@@ -233,7 +234,8 @@ function clipCutsToPanel(
   return out;
 }
 
-/** Drops free rectangles that are fully contained in another (keeps the list small). */
+/** Drops free rectangles that are fully contained in another (keeps the list
+ * small). */
 function pruneRedundant(rects: FreeRect[]): FreeRect[] {
   return rects.filter(
     (a, i) => !rects.some((b, j) => i !== j && contains(b, a)),
@@ -254,9 +256,9 @@ function contains(outer: FreeRect, inner: FreeRect): boolean {
 // ---------------------------------------------------------------------------
 
 /**
- * Common prototyping-fab price breakpoints (mm). Landing inside a cheaper
- * tier matters far more to a hobbyist's bill than shaving a few mm^2 of
- * scrap, so tier is the primary signal and raw area is only a tiebreaker.
+ * Common prototyping-fab price breakpoints (mm). Landing inside a cheaper tier
+ * matters far more to a hobbyist's bill than shaving a few mm^2 of scrap, so
+ * tier is the primary signal and raw area is only a tiebreaker.
  */
 const PRICE_TIERS = [100, 150, 200, 300, 400, Infinity];
 
@@ -281,7 +283,8 @@ export interface GAOptions {
   tournamentSize: number;
   mutationRate: number;
   eliteCount: number;
-  /** mm reserved between adjacent boards (and from the panel edge) for the cutting tool. */
+  /** mm reserved between adjacent boards (and from the panel edge) for the
+   * cutting tool. */
   kerf: number;
 }
 
@@ -349,16 +352,17 @@ function tournamentSelect(
 export interface GAResult {
   panel: Panel;
   fitnessHistory: number[]; // best fitness per generation
-  /** Feed this back into `seed` on the next call to keep improving instead of restarting. */
+  /** Feed this back into `seed` on the next call to keep improving instead of
+   * restarting. */
   bestChromosome: Chromosome;
 }
 
 /**
  * Runs the GA. Pass `seed` (a previous run's `bestChromosome`, same board
- * set/order) to warm-start the population around a known-good solution
- * instead of starting from scratch every time -- otherwise a second,
- * fully-random run can regress below what the first run already found.
- * A fraction of the population still stays random for diversity.
+ * set/order) to warm-start the population around a known-good solution instead
+ * of starting from scratch every time -- otherwise a second, fully-random run
+ * can regress below what the first run already found. A fraction of the
+ * population still stays random for diversity.
  */
 export function runGA(
   boards: Board[],
