@@ -80,7 +80,7 @@ const BIN_MARGIN = 1e6; // effectively unbounded starting free rectangle
 export function decode(
   chromosome: Chromosome,
   boards: Board[],
-  kerf = 0,
+  kerf: number,
 ): Panel {
   let freeRects: FreeRect[] = [{ x: 0, y: 0, w: BIN_MARGIN, h: BIN_MARGIN }];
   const placed: PlacedBoard[] = [];
@@ -294,7 +294,7 @@ export const DEFAULT_GA_OPTIONS: GAOptions = {
   tournamentSize: 4,
   mutationRate: 0.15,
   eliteCount: 2,
-  kerf: 2,
+  kerf: 0,
 };
 
 function randomChromosome(n: number): Chromosome {

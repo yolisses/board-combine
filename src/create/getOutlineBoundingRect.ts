@@ -1,7 +1,6 @@
 import { Rect } from "../geometry/Rect";
-import { Outline } from "./Outline";
 
-export function getOutlineBoundingRect(outline: Outline): Rect {
+export function getOutlineBoundingRect(outline: IPCB_PrimitivePolyline): Rect {
   const polygon = outline.getState_Polygon();
   const source = polygon.getSource();
 
