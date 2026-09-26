@@ -20,7 +20,8 @@ export class Image extends Primitive {
     await eda.pcb_PrimitiveImage.modify(this.raw.getState_PrimitiveId(), {
       x: position.x,
       y: position.y,
-      rotation: this.getBoardRotation(this.initialRotation),
+      rotation:
+        (this.initialRotation + (this.boardRect.rotated ? 90 : 0)) % 360,
     });
   }
 }
