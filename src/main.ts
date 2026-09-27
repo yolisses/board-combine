@@ -33,7 +33,7 @@ export async function main() {
     boardsById.set(board.id, board);
   });
 
-  const result = runGA(gaBoards, { kerf: 60 });
+  const result = runGA(gaBoards, { kerf: 60, generations: 500 });
   console.log(result);
 
   const boardMoves = result.panel.boards.map((placedGaBoard) => {

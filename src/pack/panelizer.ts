@@ -58,37 +58,52 @@ interface FreeRect {
   h: number;
 }
 
-// A gene is just "which board, in this order". Rotation is decided greedily by
-// the decoder (try both orientations, keep the tighter fit), which keeps the
-// chromosome small and avoids a second gene that mostly duplicates effort.
-type Chromosome = number[]; // permutation of board indices
-
-// ---------------------------------------------------------------------------
-// Decoder: permutation -> guillotine-safe placement
-// ---------------------------------------------------------------------------
+// A chromosome is a permutation (placement order) plus, for each board (indexed
+// by its original board index, not its position in the order), a gene choosing
+// which free-rectangle scoring rule to use when THAT board gets placed:
+//  - false: Best Short Side Fit -- minimize the smaller leftover dimension.
+//    Good general-purpose default.
+//  - true:  Best Long Side Fit -- minimize the larger leftover dimension. Tends
+//    to win for whichever boards end up placed against the leftover scraps near
+//    the end of a run, where BSSF's slivers hurt most. No single rule dominates
+//    in general (see Jylanki, "A Thousand Ways to Pack the Bin"), so rather
+//    than hardcoding when to switch, the GA is left to evolve, per board, which
+//    rule helps -- it can learn "board X wants long-side-fit" without us ever
+//    deciding which board that is.
+export interface Chromosome {
+  order: number[]; // permutation of board indices
+  longSideFit: boolean[]; // length == boards.length, indexed by board index
+}
 
 const BIN_MARGIN = 1e6; // effectively unbounded starting free rectangle
 
 /**
  * Places boards, in chromosome order, into the best-fitting free rectangle
- * available at that point (Best Short Side Fit), then splits the used free
- * rectangle with a guillotine cut. This is the classic "guillotine free
- * rectangle" packer (see Jylanki, "A Thousand Ways to Pack the Bin", 2010) --
- * every split is a single straight cut across the rectangle being divided, so
- * the whole panel remains cuttable with a sequence of edge-to-edge cuts.
+ * available at that point, then splits the used free rectangle with a
+ * guillotine cut. This is the classic "guillotine free rectangle" packer (see
+ * Jylanki, "A Thousand Ways to Pack the Bin", 2010) -- every split is a single
+ * straight cut across the rectangle being divided, so the whole panel remains
+ * cuttable with a sequence of edge-to-edge cuts.
  */
 export function decode(
   chromosome: Chromosome,
   boards: Board[],
-  kerf: number,
+  kerf = 0,
 ): Panel {
   let freeRects: FreeRect[] = [{ x: 0, y: 0, w: BIN_MARGIN, h: BIN_MARGIN }];
   const placed: PlacedBoard[] = [];
   const cuts: CutLine[] = [];
 
-  for (const boardIdx of chromosome) {
+  for (const boardIdx of chromosome.order) {
     const board = boards[boardIdx];
-    const candidates = pickBestFreeRect(freeRects, board.w, board.h, kerf);
+    const preferLongSide = chromosome.longSideFit[boardIdx];
+    const candidates = pickBestFreeRect(
+      freeRects,
+      board.w,
+      board.h,
+      kerf,
+      preferLongSide,
+    );
     if (!candidates) {
       // Should not happen given the effectively unbounded starting rect, but
       // fail loudly rather than silently dropping a board.
@@ -121,6 +136,7 @@ function pickBestFreeRect(
   w: number,
   h: number,
   kerf: number,
+  preferLongSide: boolean,
 ): { rectIndex: number; rotated: boolean; w: number; h: number } | null {
   let best: {
     rectIndex: number;
@@ -139,11 +155,15 @@ function pickBestFreeRect(
       // board (to the right / below) never lands closer than one blade-width
       // away.
       if (bw + kerf <= r.w && bh + kerf <= r.h) {
-        // Best Short Side Fit: prefer the free rect that leaves the smallest
-        // leftover on its shorter side (keeps offcuts usable).
         const leftoverW = r.w - (bw + kerf);
         const leftoverH = r.h - (bh + kerf);
-        const score = Math.min(leftoverW, leftoverH);
+        // Short Side Fit: prefer the free rect leaving the smallest leftover on
+        // its shorter side. Long Side Fit: prefer the free rect leaving the
+        // smallest leftover on its LONGER side instead -- better near the end
+        // of a run when only awkward scraps remain.
+        const score = preferLongSide
+          ? Math.max(leftoverW, leftoverH)
+          : Math.min(leftoverW, leftoverH);
         if (!best || score < best.score) {
           best = { rectIndex: i, rotated, w: bw, h: bh, score };
         }
@@ -256,21 +276,30 @@ function contains(outer: FreeRect, inner: FreeRect): boolean {
 // ---------------------------------------------------------------------------
 
 /**
- * Common prototyping-fab price breakpoints (mm). Landing inside a cheaper tier
- * matters far more to a hobbyist's bill than shaving a few mm^2 of scrap, so
- * tier is the primary signal and raw area is only a tiebreaker.
+ * Common prototyping-fab price breakpoints (mm), exposed for reporting/UI
+ * purposes only -- fitness below is fully custom now, this is just handy for
+ * showing "which price tier did this land in" without recomputing it.
  */
-const PRICE_TIERS = [100, 150, 200, 300, 400, Infinity];
+export const PRICE_TIERS = [100, 150, 200, 300, 400, Infinity];
 
-function tierOf(dim: number): number {
+export function tierOf(dim: number): number {
   return PRICE_TIERS.findIndex((max) => dim <= max);
 }
 
 export function fitness(panel: Panel): number {
-  const tier = Math.max(tierOf(panel.width), tierOf(panel.height));
-  const area = panel.width * panel.height;
-  // Tier dominates; area (normalized small) only breaks ties within a tier.
-  return tier * 1e10 + area;
+  let result = 0;
+
+  result += panel.width * panel.width;
+  result += panel.height * panel.height;
+
+  const maxSide = Math.max(panel.width, panel.height);
+  if (maxSide > 100) {
+    result += 1e10;
+  }
+
+  result += (panel.width * panel.height) / 1e4;
+
+  return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -294,46 +323,57 @@ export const DEFAULT_GA_OPTIONS: GAOptions = {
   tournamentSize: 4,
   mutationRate: 0.15,
   eliteCount: 2,
-  kerf: 0,
+  kerf: 2,
 };
 
 function randomChromosome(n: number): Chromosome {
-  const arr = Array.from({ length: n }, (_, i) => i);
-  for (let i = arr.length - 1; i > 0; i--) {
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+    [order[i], order[j]] = [order[j], order[i]];
   }
-  return arr;
+  const longSideFit = Array.from({ length: n }, () => Math.random() < 0.5);
+  return { order, longSideFit };
 }
 
-/** Order crossover (OX): preserves permutation validity in both children. */
-function orderCrossover(a: Chromosome, b: Chromosome): Chromosome {
-  const n = a.length;
+/** Order crossover (OX) on the placement order; uniform crossover on the
+ * per-board fit-rule genes. */
+function crossover(a: Chromosome, b: Chromosome): Chromosome {
+  const n = a.order.length;
   const start = Math.floor(Math.random() * n);
   const end = start + Math.floor(Math.random() * (n - start));
-  const child: (number | null)[] = new Array(n).fill(null);
+  const order: (number | null)[] = new Array(n).fill(null);
 
-  for (let i = start; i <= end; i++) child[i] = a[i];
+  for (let i = start; i <= end; i++) order[i] = a.order[i];
 
   let fillPos = (end + 1) % n;
   for (let i = 0; i < n; i++) {
-    const gene = b[(end + 1 + i) % n];
-    if (!child.includes(gene)) {
-      child[fillPos] = gene;
+    const gene = b.order[(end + 1 + i) % n];
+    if (!order.includes(gene)) {
+      order[fillPos] = gene;
       fillPos = (fillPos + 1) % n;
     }
   }
-  return child as number[];
+
+  const longSideFit = a.longSideFit.map((flag, i) =>
+    Math.random() < 0.5 ? flag : b.longSideFit[i],
+  );
+  return { order: order as number[], longSideFit };
 }
 
 function mutate(chromosome: Chromosome, rate: number): Chromosome {
-  const out = [...chromosome];
+  const order = [...chromosome.order];
+  const longSideFit = [...chromosome.longSideFit];
   if (Math.random() < rate) {
-    const i = Math.floor(Math.random() * out.length);
-    const j = Math.floor(Math.random() * out.length);
-    [out[i], out[j]] = [out[j], out[i]];
+    const i = Math.floor(Math.random() * order.length);
+    const j = Math.floor(Math.random() * order.length);
+    [order[i], order[j]] = [order[j], order[i]];
   }
-  return out;
+  if (Math.random() < rate) {
+    const i = Math.floor(Math.random() * longSideFit.length);
+    longSideFit[i] = !longSideFit[i];
+  }
+  return { order, longSideFit };
 }
 
 function tournamentSelect(
@@ -373,7 +413,7 @@ export function runGA(
   const n = boards.length;
 
   let population: Chromosome[];
-  if (seed && seed.length === n) {
+  if (seed && seed.order.length === n) {
     population = [seed];
     const seededCount = Math.max(2, Math.floor(opts.populationSize * 0.3));
     while (population.length < seededCount) population.push(mutate(seed, 0.3));
@@ -410,7 +450,7 @@ export function runGA(
     while (next.length < opts.populationSize) {
       const parentA = tournamentSelect(population, scores, opts.tournamentSize);
       const parentB = tournamentSelect(population, scores, opts.tournamentSize);
-      const child = mutate(orderCrossover(parentA, parentB), opts.mutationRate);
+      const child = mutate(crossover(parentA, parentB), opts.mutationRate);
       next.push(child);
     }
     population = next;

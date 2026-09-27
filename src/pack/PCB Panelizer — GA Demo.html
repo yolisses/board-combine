@@ -4,8 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1,
-    viewport-fit=cover"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>PCB Panelizer — GA demo</title>
     <style>
@@ -302,9 +301,16 @@
         let freeRects = [{ x: 0, y: 0, w: BIN, h: BIN }];
         const placed = [];
         const cuts = [];
-        for (const idx of chromosome) {
+        for (const idx of chromosome.order) {
           const board = boards[idx];
-          const best = pickBestFreeRect(freeRects, board.w, board.h, kerf);
+          const preferLongSide = chromosome.longSideFit[idx];
+          const best = pickBestFreeRect(
+            freeRects,
+            board.w,
+            board.h,
+            kerf,
+            preferLongSide,
+          );
           if (!best) throw new Error("no free rect for " + board.id);
           const rect = freeRects[best.rectIndex];
           placed.push({
@@ -331,7 +337,11 @@
         };
       }
 
-      function pickBestFreeRect(freeRects, w, h, kerf) {
+      // preferLongSide: false = Best Short Side Fit (good default), true = Best
+      // Long Side Fit (often wins for whichever board ends up placed against the
+      // awkward leftover scraps near the end of a run). Chosen per board by an
+      // evolvable gene rather than hardcoded, since no single rule dominates.
+      function pickBestFreeRect(freeRects, w, h, kerf, preferLongSide) {
         let best = null;
         for (let i = 0; i < freeRects.length; i++) {
           const r = freeRects[i];
@@ -339,7 +349,11 @@
             const bw = rotated ? h : w,
               bh = rotated ? w : h;
             if (bw + kerf <= r.w && bh + kerf <= r.h) {
-              const score = Math.min(r.w - (bw + kerf), r.h - (bh + kerf));
+              const leftoverW = r.w - (bw + kerf),
+                leftoverH = r.h - (bh + kerf);
+              const score = preferLongSide
+                ? Math.max(leftoverW, leftoverH)
+                : Math.min(leftoverW, leftoverH);
               if (!best || score < best.score)
                 best = { rectIndex: i, rotated, w: bw, h: bh, score };
             }
@@ -348,10 +362,10 @@
         return best;
       }
 
-      // Splits a free rect after placing a (w x h) board in its corner,
-      // reserving `kerf` extra space beyond the board for the blade, and
-      // records the physical straight cuts (marked through the middle of that
-      // gap) needed to actually separate the board from its leftovers.
+      // Splits a free rect after placing a (w x h) board in its corner, reserving
+      // `kerf` extra space beyond the board for the blade, and records the
+      // physical straight cuts (marked through the middle of that gap) needed to
+      // actually separate the board from its leftovers.
       function splitGuillotine(rect, w, h, kerf) {
         const weff = w + kerf,
           heff = h + kerf;
@@ -438,44 +452,61 @@
       }
 
       function fitness(panel) {
-        const tier = Math.max(tierOf(panel.width), tierOf(panel.height));
-        return tier * 1e8 + panel.width * panel.height;
+        let result = 0;
+        result += panel.width * panel.width;
+        result += panel.height * panel.height;
+        const maxSide = Math.max(panel.width, panel.height);
+        if (maxSide > 100) result += 1e10;
+        result += (panel.width * panel.height) / 1e4;
+        return result;
       }
 
       function randomChromosome(n) {
-        const arr = Array.from({ length: n }, (_, i) => i);
-        for (let i = arr.length - 1; i > 0; i--) {
+        const order = Array.from({ length: n }, (_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
+          [order[i], order[j]] = [order[j], order[i]];
         }
-        return arr;
+        const longSideFit = Array.from(
+          { length: n },
+          () => Math.random() < 0.5,
+        );
+        return { order, longSideFit };
       }
 
-      function orderCrossover(a, b) {
-        const n = a.length;
+      function crossover(a, b) {
+        const n = a.order.length;
         const start = Math.floor(Math.random() * n);
         const end = start + Math.floor(Math.random() * (n - start));
-        const child = new Array(n).fill(null);
-        for (let i = start; i <= end; i++) child[i] = a[i];
+        const order = new Array(n).fill(null);
+        for (let i = start; i <= end; i++) order[i] = a.order[i];
         let fillPos = (end + 1) % n;
         for (let i = 0; i < n; i++) {
-          const gene = b[(end + 1 + i) % n];
-          if (!child.includes(gene)) {
-            child[fillPos] = gene;
+          const gene = b.order[(end + 1 + i) % n];
+          if (!order.includes(gene)) {
+            order[fillPos] = gene;
             fillPos = (fillPos + 1) % n;
           }
         }
-        return child;
+        const longSideFit = a.longSideFit.map((flag, i) =>
+          Math.random() < 0.5 ? flag : b.longSideFit[i],
+        );
+        return { order, longSideFit };
       }
 
       function mutate(chromosome, rate) {
-        const out = [...chromosome];
+        const order = [...chromosome.order];
+        const longSideFit = [...chromosome.longSideFit];
         if (Math.random() < rate) {
-          const i = Math.floor(Math.random() * out.length);
-          const j = Math.floor(Math.random() * out.length);
-          [out[i], out[j]] = [out[j], out[i]];
+          const i = Math.floor(Math.random() * order.length);
+          const j = Math.floor(Math.random() * order.length);
+          [order[i], order[j]] = [order[j], order[i]];
         }
-        return out;
+        if (Math.random() < rate) {
+          const i = Math.floor(Math.random() * longSideFit.length);
+          longSideFit[i] = !longSideFit[i];
+        }
+        return { order, longSideFit };
       }
 
       function tournamentSelect(population, scores, size) {
@@ -490,7 +521,7 @@
       function runGA(boards, opts, seed) {
         const n = boards.length;
         let population;
-        if (seed && seed.length === n) {
+        if (seed && seed.order.length === n) {
           population = [seed];
           const seededCount = Math.max(
             2,
@@ -534,7 +565,7 @@
               scores,
               opts.tournamentSize,
             );
-            next.push(mutate(orderCrossover(pa, pb), opts.mutationRate));
+            next.push(mutate(crossover(pa, pb), opts.mutationRate));
           }
           population = next;
         }
@@ -617,8 +648,7 @@
           }
         });
 
-        // Cut lines are drawn last, on top, since they're what the person
-        // marks.
+        // Cut lines are drawn last, on top, since they're what the person marks.
         panel.cuts.forEach((c) => {
           svgContent += `<line class="cut-line" x1="${pad + c.x1 * scale}" y1="${pad + c.y1 * scale}"
       x2="${pad + c.x2 * scale}" y2="${pad + c.y2 * scale}" />`;
@@ -652,8 +682,8 @@
         }
       }
 
-      // Warm-start state: kept across "Run GA" clicks so a second run improves
-      // on the first instead of gambling on a fresh random population. Cleared
+      // Warm-start state: kept across "Run GA" clicks so a second run improves on
+      // the first instead of gambling on a fresh random population. Cleared
       // whenever the board list itself changes, since the chromosome no longer
       // lines up with a different set of boards.
       let lastChromosome = null;
