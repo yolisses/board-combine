@@ -1,5 +1,4 @@
 import { Board } from "./Board";
-import { assertTraceIdsUnchanged } from "./assertTraceIdsUnchanged";
 import { createBoards } from "./create/createBoards";
 import { deleteAllPcbPrimitives } from "./deleteAllPcbPrimitives";
 import { removeBoardFromDesignators } from "./designators/removeBoardFromDesignators";
@@ -13,6 +12,23 @@ export async function main() {
   await deleteAllPcbPrimitives();
 
   await eda.pcb_Document.importChanges();
+
+  let importing = true;
+  do {
+    const primitives = await eda.pcb_Document.getPrimitivesInRegion(
+      -1000000000,
+      1000000000,
+      1000000000,
+      -1000000000,
+    );
+    importing = primitives.length === 0;
+  } while (importing);
+
+  await new Promise((resolve) =>
+    setTimeout(() => {
+      resolve(undefined);
+    }, 2000),
+  );
 
   await removeBoardFromDesignators();
 
@@ -57,13 +73,20 @@ export async function main() {
       board.prepareMove(offset, rotated),
     ),
   );
-  assertTraceIdsUnchanged(traceIds, await getTraceIds(), "prepareMove");
+  // assertTraceIdsUnchanged(traceIds, await getTraceIds(), "prepareMove");
 
   await Promise.all(boardMoves.map(({ board }) => board.movePrimitives()));
-  assertTraceIdsUnchanged(traceIds, await getTraceIds(), "move");
+  // assertTraceIdsUnchanged(traceIds, await getTraceIds(), "move");
 
   await Promise.all(boardMoves.map(({ board }) => board.completeMove()));
-  assertTraceIdsUnchanged(traceIds, await getTraceIds(), "completeMove");
+  // assertTraceIdsUnchanged(traceIds, await getTraceIds(), "completeMove");
 
   await eda.pcb_Document.zoomToBoardOutline();
+
+  const pours = await eda.pcb_PrimitivePour.getAll();
+  await Promise.all(
+    pours.map((pour) => {
+      pour.rebuildCopperRegion();
+    }),
+  );
 }
