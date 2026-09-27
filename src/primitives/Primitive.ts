@@ -43,5 +43,5 @@ export abstract class Primitive {
 
   async completeMove(): Promise<void> {}
 
-  async prepareMove(): Promise<void> {}
+  async prepareMove(_stageIndex?: number): Promise<void> {}
 }

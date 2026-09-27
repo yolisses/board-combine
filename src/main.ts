@@ -1,7 +1,9 @@
 import { Board } from "./Board";
+import { assertTraceIdsUnchanged } from "./assertTraceIdsUnchanged";
 import { createBoards } from "./create/createBoards";
 import { removeBoardFromDesignators } from "./designators/removeBoardFromDesignators";
 import { Vector2 } from "./geometry/Vector2";
+import { getTraceIds } from "./getTraceIds";
 import { Board as GaBoard, runGA } from "./pack/panelizer";
 
 export async function main() {
@@ -34,19 +36,27 @@ export async function main() {
   const result = runGA(gaBoards, { kerf: 60 });
   console.log(result);
 
+  const boardMoves = result.panel.boards.map((placedGaBoard) => {
+    const board = boardsById.get(placedGaBoard.id)!;
+    const offset: Vector2 = {
+      x: placedGaBoard.x - board.rect.position.x,
+      y: -placedGaBoard.y - board.rect.position.y,
+    };
+    return { board, offset, rotated: placedGaBoard.rotated };
+  });
+
+  const traceIds = await getTraceIds();
+
   await Promise.all(
-    result.panel.boards.map((placedGaBoard) => {
-      const board = boardsById.get(placedGaBoard.id)!;
-
-      // const targetGlobalY = -placedGaBoard.y;
-      // const currentGlobalY = board.rect.position.y;
-      // const globalYOffset = targetGlobalY - currentGlobalY;
-
-      const offset: Vector2 = {
-        x: placedGaBoard.x - board.rect.position.x,
-        y: -placedGaBoard.y - board.rect.position.y,
-      };
-      return board.move(offset, placedGaBoard.rotated);
-    }),
+    boardMoves.map(({ board, offset, rotated }) =>
+      board.prepareMove(offset, rotated),
+    ),
   );
+  assertTraceIdsUnchanged(traceIds, await getTraceIds(), "prepareMove");
+
+  await Promise.all(boardMoves.map(({ board }) => board.movePrimitives()));
+  assertTraceIdsUnchanged(traceIds, await getTraceIds(), "move");
+
+  await Promise.all(boardMoves.map(({ board }) => board.completeMove()));
+  assertTraceIdsUnchanged(traceIds, await getTraceIds(), "completeMove");
 }

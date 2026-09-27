@@ -17,14 +17,17 @@ export abstract class Trace extends Primitive {
     toBoardPosition?: boolean,
   ): Promise<void>;
 
-  async prepareMove(): Promise<void> {
+  async prepareMove(stageIndex = 0): Promise<void> {
     const stagingDistance =
       Math.max(
         Math.abs(this.boardRect.size.x),
         Math.abs(this.boardRect.size.y),
         1000,
       ) + 100000;
-    await this.moveDirect({ x: stagingDistance, y: stagingDistance });
+    await this.moveDirect({
+      x: stagingDistance * (stageIndex + 1),
+      y: stagingDistance,
+    });
   }
 
   async move(): Promise<void> {}
