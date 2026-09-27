@@ -1,6 +1,7 @@
 import { Board } from "./Board";
 import { assertTraceIdsUnchanged } from "./assertTraceIdsUnchanged";
 import { createBoards } from "./create/createBoards";
+import { deleteAllPcbPrimitives } from "./deleteAllPcbPrimitives";
 import { removeBoardFromDesignators } from "./designators/removeBoardFromDesignators";
 import { Vector2 } from "./geometry/Vector2";
 import { getTraceIds } from "./getTraceIds";
@@ -8,6 +9,10 @@ import { Board as GaBoard, runGA } from "./pack/panelizer";
 
 export async function main() {
   console.log(eda);
+
+  await deleteAllPcbPrimitives();
+
+  await eda.pcb_Document.importChanges();
 
   await removeBoardFromDesignators();
 
@@ -59,4 +64,6 @@ export async function main() {
 
   await Promise.all(boardMoves.map(({ board }) => board.completeMove()));
   assertTraceIdsUnchanged(traceIds, await getTraceIds(), "completeMove");
+
+  await eda.pcb_Document.zoomToBoardOutline();
 }
