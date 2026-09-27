@@ -1,6 +1,5 @@
 import { Board } from "./Board";
 import { createBoards } from "./create/createBoards";
-import { deleteAllPcbPrimitives } from "./deleteAllPcbPrimitives";
 import { removeBoardFromDesignators } from "./designators/removeBoardFromDesignators";
 import { Vector2 } from "./geometry/Vector2";
 import { getTraceIds } from "./getTraceIds";
@@ -9,26 +8,26 @@ import { Board as GaBoard, runGA } from "./pack/panelizer";
 export async function main() {
   console.log(eda);
 
-  await deleteAllPcbPrimitives();
+  // await deleteAllPcbPrimitives();
 
-  await eda.pcb_Document.importChanges();
+  // await eda.pcb_Document.importChanges();
 
-  let importing = true;
-  do {
-    const primitives = await eda.pcb_Document.getPrimitivesInRegion(
-      -1000000000,
-      1000000000,
-      1000000000,
-      -1000000000,
-    );
-    importing = primitives.length === 0;
-  } while (importing);
+  // let importing = true;
+  // do {
+  //   const primitives = await eda.pcb_Document.getPrimitivesInRegion(
+  //     -1000000000,
+  //     1000000000,
+  //     1000000000,
+  //     -1000000000,
+  //   );
+  //   importing = primitives.length === 0;
+  // } while (importing);
 
-  await new Promise((resolve) =>
-    setTimeout(() => {
-      resolve(undefined);
-    }, 2000),
-  );
+  // await new Promise((resolve) =>
+  //   setTimeout(() => {
+  //     resolve(undefined);
+  //   }, 2000),
+  // );
 
   await removeBoardFromDesignators();
 
@@ -83,10 +82,5 @@ export async function main() {
 
   await eda.pcb_Document.zoomToBoardOutline();
 
-  const pours = await eda.pcb_PrimitivePour.getAll();
-  await Promise.all(
-    pours.map((pour) => {
-      pour.rebuildCopperRegion();
-    }),
-  );
+  // await rebuildAllPours();
 }
