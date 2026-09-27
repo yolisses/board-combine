@@ -17,10 +17,19 @@ export class StringPrimitive extends Primitive {
 
   async move(): Promise<void> {
     const position = this.transformBoardPoint(this.initialPosition);
+    const layer = this.raw.getState_Layer();
+    const isBottomLayer =
+      layer === EPCB_LayerId.BOTTOM ||
+      layer === EPCB_LayerId.BOTTOM_SILKSCREEN ||
+      layer === EPCB_LayerId.BOTTOM_SOLDER_MASK ||
+      layer === EPCB_LayerId.BOTTOM_ASSEMBLY;
     await eda.pcb_PrimitiveString.modify(this.raw.getState_PrimitiveId(), {
       x: position.x,
       y: position.y,
-      rotation: this.getBoardRotation(this.initialRotation),
+      rotation:
+        (this.getBoardRotation(this.initialRotation) +
+          (this.boardRect.rotated && isBottomLayer ? 180 : 0)) %
+        360,
     });
   }
 }
