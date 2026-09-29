@@ -22,7 +22,7 @@ function getPointsBoundingRect(points: Vector2[]): Rect {
   });
 
   const rect = new Rect(
-    { x: minX, y: minY },
+    { x: minX, y: maxY }, // As always, messing with the y axis convention messes things up.
     { x: maxX - minX, y: maxY - minY },
   );
   return rect;

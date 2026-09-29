@@ -6,8 +6,6 @@ import { getTraceIds } from "./getTraceIds";
 import { Board as GaBoard, runGA } from "./pack/panelizer";
 
 export async function main() {
-  console.log(eda);
-
   // await deleteAllPcbPrimitives();
 
   // await eda.pcb_Document.importChanges();
@@ -32,6 +30,7 @@ export async function main() {
   await removeBoardFromDesignators();
 
   const boards = await createBoards();
+
   console.log(boards);
 
   // Test movement
@@ -46,15 +45,12 @@ export async function main() {
     };
   });
 
-  console.log(gaBoards);
-
   const boardsById = new Map<string, Board>();
   boards.forEach((board) => {
     boardsById.set(board.id, board);
   });
 
   const result = runGA(gaBoards, { kerf: 60, generations: 500 });
-  console.log(result);
 
   const boardMoves = result.panel.boards.map((placedGaBoard) => {
     const board = boardsById.get(placedGaBoard.id)!;
