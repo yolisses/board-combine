@@ -14,17 +14,17 @@ function getPointsBoundingRect(points: Vector2[]): Rect {
   let maxY = points[0].y;
 
   points.forEach((point) => {
-    if (point.x < minX) minX = point.x;
-    if (point.y < minY) minY = point.y;
-    if (point.x > maxX) maxX = point.x;
-    if (point.y > maxY) maxY = point.y;
+    const { x, y } = point;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
   });
 
   const rect = new Rect(
     { x: minX, y: minY },
     { x: maxX - minX, y: maxY - minY },
   );
-  console.log(rect);
   return rect;
 }
 
@@ -85,6 +85,7 @@ export function getPolygonBoundingRect(source: TPCB_PolygonSourceArray): Rect {
       { x: 2 * radius, y: 2 * radius },
     );
   }
+
   const points = getPolygonPoints(source);
   return getPointsBoundingRect(points);
 }
