@@ -32,7 +32,6 @@ export async function createBoardPrimitives(rect: Rect): Promise<Primitive[]> {
     Math.max(position.y, position.y - size.y),
     Math.min(position.y, position.y - size.y),
   ];
-  console.log(region);
 
   const primitivesInRegion = await Promise.all(
     rawPrimitives.map(async (rawPrimitive) => {

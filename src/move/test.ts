@@ -12,13 +12,10 @@ export async function test() {
   wires.forEach((wire) => {});
 
   const lines = await eda.pcb_PrimitivePolyline.getAll();
-  console.log(lines);
   lines.forEach(async (line) => {
     const a = line.toAsync();
     const polygon = line.getState_Polygon();
-    console.log(polygon);
     const movedPolygon = movePolygon(polygon, { x: 20, y: 10 });
-    console.log(movedPolygon);
     a.setState_Polygon(movedPolygon);
     await a.done();
   });

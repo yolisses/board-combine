@@ -7,8 +7,6 @@ export async function removeBoardFromDesignators() {
       c.getState_PrimitiveType() === "Component" && c.getState_Designator(),
   );
 
-  console.log(parts);
-
   await Promise.all(
     parts.map(async (comp) => {
       const original = comp.getState_Designator();
@@ -20,7 +18,6 @@ export async function removeBoardFromDesignators() {
         await eda.pcb_PrimitiveComponent.modify(comp.getState_PrimitiveId(), {
           designator: cleaned,
         });
-        console.log(`${original} -> ${cleaned}`);
       }
     }),
   );
