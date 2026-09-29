@@ -292,8 +292,10 @@ export function fitness(panel: Panel): number {
   result += panel.width * panel.width;
   result += panel.height * panel.height;
 
-  const maxSide = Math.max(panel.width, panel.height);
-  if (maxSide > 100) {
+  if (panel.width > 100) {
+    result += 1e10;
+  }
+  if (panel.height > 100) {
     result += 1e10;
   }
 
