@@ -287,19 +287,21 @@ export function tierOf(dim: number): number {
 }
 
 export function fitness(panel: Panel): number {
+  const { width, height } = panel;
+
   let result = 0;
 
-  result += panel.width * panel.width;
-  result += panel.height * panel.height;
+  result += width * width * 1e-3;
+  result += height * height * 1e-3;
 
-  if (panel.width > 100) {
+  if (width > 100) {
     result += 1e10;
   }
-  if (panel.height > 100) {
+  if (height > 100) {
     result += 1e10;
   }
 
-  result += (panel.width * panel.height) / 1e4;
+  result += width * height * 1e-5;
 
   return result;
 }
