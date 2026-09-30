@@ -27,15 +27,7 @@ export function createPrimitive(
     case EPCB_PrimitiveType.ATTRIBUTE:
       return new Attribute(rawPrimitive as IPCB_PrimitiveAttribute, boardRect);
     case EPCB_PrimitiveType.COMPONENT:
-      return new Component(
-        rawPrimitive.getState_PrimitiveId(),
-        {
-          x: (rawPrimitive as IPCB_PrimitiveComponent).getState_X(),
-          y: (rawPrimitive as IPCB_PrimitiveComponent).getState_Y(),
-        },
-        (rawPrimitive as IPCB_PrimitiveComponent).getState_Rotation(),
-        boardRect,
-      );
+      return new Component(rawPrimitive as IPCB_PrimitiveComponent, boardRect);
     case EPCB_PrimitiveType.DIMENSION:
       return new Dimension(rawPrimitive as IPCB_PrimitiveDimension, boardRect);
     case EPCB_PrimitiveType.FILL:

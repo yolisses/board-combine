@@ -7,17 +7,15 @@ export class Component extends Primitive {
   private readonly initialRotation: number;
 
   constructor(
-    public readonly primitiveId: string,
-    initialPosition: Vector2,
-    initialRotation: number,
+    public raw: IPCB_PrimitiveComponent,
     boardRect: Rect,
   ) {
     super(boardRect);
-    this.initialRotation = initialRotation;
+    this.initialRotation = raw.getState_Rotation();
 
     this.relativePosition = {
-      x: initialPosition.x - boardRect.position.x,
-      y: initialPosition.y - boardRect.position.y,
+      x: raw.getState_X() - boardRect.position.x,
+      y: raw.getState_Y() - boardRect.position.y,
     };
   }
 
@@ -26,7 +24,7 @@ export class Component extends Primitive {
       x: this.initialBoardPosition.x + this.relativePosition.x,
       y: this.initialBoardPosition.y + this.relativePosition.y,
     });
-    await eda.pcb_PrimitiveComponent.modify(this.primitiveId, {
+    await eda.pcb_PrimitiveComponent.modify(this.raw.getState_PrimitiveId(), {
       x: position.x,
       y: position.y,
       rotation: this.getBoardRotation(this.initialRotation),
