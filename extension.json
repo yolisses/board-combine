@@ -30,11 +30,6 @@
         "title": "BoardCombine",
         "menuItems": [
           {
-            "id": "test",
-            "title": "Test",
-            "registerFn": "test"
-          },
-          {
             "id": "main",
             "title": "Run",
             "registerFn": "main"
