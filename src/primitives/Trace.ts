@@ -23,7 +23,7 @@ export abstract class Trace extends Primitive {
         Math.abs(this.boardRect.size.x),
         Math.abs(this.boardRect.size.y),
         1000,
-      ) + 100000;
+      ) + 1000;
     await this.moveDirect({
       x: stagingDistance * (stageIndex + 1),
       y: stagingDistance,
