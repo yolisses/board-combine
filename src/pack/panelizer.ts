@@ -4,8 +4,8 @@
  * Assumptions (per the prototyping use case):
  *  - All boards are rectangular.
  *  - The end user cuts side-to-side (guillotine cuts), recursively.
- *  - Goal: fit N boards inside a hard manufacturer limit (e.g. JLCPCB's
- *    100 x 100 mm tier) using only cuts a person can make with a shear /
+ *  - Goal: fit N boards inside a hard manufacturer limit (e.g. JLCPCB's 100 x
+ *    100 mm tier) using only cuts a person can make with a shear /
  *    score-and-snap, and among feasible layouts use as little panel area as
  *    possible (= more headroom for the next design change).
  *
@@ -35,8 +35,8 @@ export interface Board {
 export interface PlacedBoard extends Board {
   x: number;
   y: number;
-  /** true if the board was rotated 90 degrees from its declared w/h. When
-   * true, `w` and `h` here are already the swapped (as-placed) dimensions. */
+  /** true if the board was rotated 90 degrees from its declared w/h. When true,
+   * `w` and `h` here are already the swapped (as-placed) dimensions. */
   rotated: boolean;
 }
 
@@ -53,8 +53,8 @@ export interface Panel {
   width: number;
   height: number;
   boards: PlacedBoard[];
-  /** Ordered cut list: each cut only ever depends on cuts earlier in this
-   * array (parents before children). */
+  /** Ordered cut list: each cut only ever depends on cuts earlier in this array
+   * (parents before children). */
   cuts: CutLine[];
 }
 
@@ -63,8 +63,8 @@ export interface Panel {
 // ---------------------------------------------------------------------------
 
 /**
- * 'V' = vertical cut line: child `a` sits to the LEFT of child `b`.
- * 'H' = horizontal cut line: child `a` sits ABOVE child `b` (y grows down).
+ * 'V' = vertical cut line: child `a` sits to the LEFT of child `b`. 'H' =
+ * horizontal cut line: child `a` sits ABOVE child `b` (y grows down).
  */
 export type SplitDir = "H" | "V";
 
@@ -126,8 +126,8 @@ function countNodes(n: TreeNode): number {
   return n.kind === "leaf" ? 1 : 1 + countNodes(n.a) + countNodes(n.b);
 }
 
-/** Replaces the node at pre-order index `target` with `fn(node)`. Returns a
- * new tree; untouched subtrees are shared with the input. */
+/** Replaces the node at pre-order index `target` with `fn(node)`. Returns a new
+ * tree; untouched subtrees are shared with the input. */
 function transformAt(
   tree: TreeNode,
   target: number,
@@ -173,10 +173,10 @@ interface Size {
  * kerf and as tall as the taller one; an H node is the transpose), positions
  * top-down. The root size is the panel size -- no bounding box guesswork.
  *
- * Each node is given an allotted rectangle; its cut spans that whole
- * rectangle, so every recorded cut is a true edge-to-edge cut of the piece in
- * hand at that moment. Any slack from a shorter sibling ends up as scrap at
- * the right / bottom of its piece.
+ * Each node is given an allotted rectangle; its cut spans that whole rectangle,
+ * so every recorded cut is a true edge-to-edge cut of the piece in hand at that
+ * moment. Any slack from a shorter sibling ends up as scrap at the right /
+ * bottom of its piece.
  */
 export function decode(
   chromosome: Chromosome,
@@ -275,8 +275,8 @@ export function isFeasible(panel: Panel, limits: Limits): boolean {
  *  - Infeasible panels always score worse than any feasible one, and among
  *    themselves by how far each dimension is over its limit, relative to that
  *    limit (the worse dimension counts most). Do NOT use "area outside the
- *    limit" here: it is blind to a dimension that is already at the limit, so
- *    a 100 x 250 column beats a 160 x 160 block of the same area and the GA
+ *    limit" here: it is blind to a dimension that is already at the limit, so a
+ *    100 x 250 column beats a 160 x 160 block of the same area and the GA
  *    collapses into a single strip whenever it can't reach feasibility.
  */
 export function fitness(panel: Panel, limits: Limits): number {
@@ -318,8 +318,8 @@ function randomTree(ids: string[], balanced: boolean): TreeNode {
 
 /**
  * Row-based ("shelf") tree: boards sorted by height are filled into rows up to
- * `targetW`, rows are stacked with H cuts, boards within a row are separated
- * by V cuts. A strong, easy-to-cut starting point for the GA to refine.
+ * `targetW`, rows are stacked with H cuts, boards within a row are separated by
+ * V cuts. A strong, easy-to-cut starting point for the GA to refine.
  */
 function shelfTree(
   boards: Board[],
@@ -542,10 +542,10 @@ function tournamentSelect(
 // ---------------------------------------------------------------------------
 
 /**
- * Repairs a chromosome from an earlier run so it matches the current board
- * set: boards that no longer exist are removed (their cuts collapse), and new
- * boards are inserted at whichever spot / cut direction / rotation currently
- * gives the best fitness. Boards that merely changed size keep their place.
+ * Repairs a chromosome from an earlier run so it matches the current board set:
+ * boards that no longer exist are removed (their cuts collapse), and new boards
+ * are inserted at whichever spot / cut direction / rotation currently gives the
+ * best fitness. Boards that merely changed size keep their place.
  */
 function adaptSeed(
   seed: Chromosome,
@@ -655,9 +655,9 @@ function preflight(boards: Board[], opts: GAOptions): string[] {
 
 /**
  * Runs the GA. Pass `seed` (a previous run's `bestChromosome`) to warm-start
- * around a known-good layout: after you tweak the design, the new layout
- * stays close to the old one and usually converges in a handful of
- * generations. A share of the population stays heuristic/random for diversity.
+ * around a known-good layout: after you tweak the design, the new layout stays
+ * close to the old one and usually converges in a handful of generations. A
+ * share of the population stays heuristic/random for diversity.
  */
 export function runGA(
   boards: Board[],
@@ -705,7 +705,8 @@ export function runGA(
   while (population.length < opts.populationSize)
     population.push(randomTree(ids, Math.random() < 0.5));
 
-  // --- evolution --------------------------------------------------------------
+  // --- evolution
+  // --------------------------------------------------------------
   const fitnessHistory: number[] = [];
   let bestChromosome = population[0];
   let bestScore = Infinity;
