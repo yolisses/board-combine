@@ -2,7 +2,6 @@ import { Board } from "./Board";
 import { createBoards } from "./create/createBoards";
 import { removeBoardFromDesignators } from "./designators/removeBoardFromDesignators";
 import { Vector2 } from "./geometry/Vector2";
-import { getTraceIds } from "./getTraceIds";
 import { Board as GaBoard, runGA } from "./pack/panelizer";
 
 export async function main() {
@@ -28,6 +27,10 @@ export async function main() {
   // );
 
   await removeBoardFromDesignators();
+  eda.sys_Message.showToastMessage(
+    "Fixed the designators",
+    ESYS_ToastMessageType.INFO,
+  );
 
   const boards = await createBoards();
 
@@ -50,7 +53,15 @@ export async function main() {
     boardsById.set(board.id, board);
   });
 
-  const result = runGA(gaBoards, { kerf: 60, generations: 500 });
+  eda.sys_Message.showToastMessage(
+    "Starting genetic algorithmic search",
+    ESYS_ToastMessageType.INFO,
+  );
+  const result = runGA(gaBoards, { kerf: 60, generations: 1000 });
+  eda.sys_Message.showToastMessage(
+    "Placing the boards",
+    ESYS_ToastMessageType.INFO,
+  );
 
   const boardMoves = result.panel.boards.map((placedGaBoard) => {
     const board = boardsById.get(placedGaBoard.id)!;
@@ -61,7 +72,7 @@ export async function main() {
     return { board, offset, rotated: placedGaBoard.rotated };
   });
 
-  const traceIds = await getTraceIds();
+  // const traceIds = await getTraceIds();
 
   await Promise.all(
     boardMoves.map(({ board, offset, rotated }) =>
@@ -77,6 +88,11 @@ export async function main() {
   // assertTraceIdsUnchanged(traceIds, await getTraceIds(), "completeMove");
 
   await eda.pcb_Document.zoomToBoardOutline();
+
+  eda.sys_Message.showToastMessage(
+    "BoardCombine ran successfully",
+    ESYS_ToastMessageType.SUCCESS,
+  );
 
   // await rebuildAllPours();
 }
