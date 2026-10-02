@@ -286,22 +286,31 @@ export function tierOf(dim: number): number {
   return PRICE_TIERS.findIndex((max) => dim <= max);
 }
 
+function mmToMil(mm: number): number {
+  return mm * 39.3700787402;
+}
+
 export function fitness(panel: Panel): number {
   const { width, height } = panel;
 
   let result = 0;
 
-  result += width * width * 1e-3;
-  result += height * height * 1e-3;
+  result += Math.abs(width - height) * 1e-4;
 
-  if (width > 100) {
+  const boardSizeLimit = mmToMil(100);
+
+  if (width > boardSizeLimit) {
     result += 1e10;
+    result += (width - boardSizeLimit) * 1e1;
   }
-  if (height > 100) {
+  if (height > boardSizeLimit) {
     result += 1e10;
+    result += (height - boardSizeLimit) * 1e1;
   }
 
-  result += width * height * 1e-5;
+  // The final area is not that important, and can be achieved by having small
+  // sides
+  result += width * height * 1e-6;
 
   return result;
 }
