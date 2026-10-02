@@ -295,22 +295,17 @@ export function fitness(panel: Panel): number {
 
   let result = 0;
 
-  result += Math.abs(width - height) * 1e-4;
+  result += width;
+  result += height;
 
   const boardSizeLimit = mmToMil(100);
 
-  if (width > boardSizeLimit) {
-    result += 1e10;
-    result += (width - boardSizeLimit) * 1e1;
+  if (width >= boardSizeLimit) {
+    result += 1e6;
   }
-  if (height > boardSizeLimit) {
-    result += 1e10;
-    result += (height - boardSizeLimit) * 1e1;
+  if (height >= boardSizeLimit) {
+    result += 1e6;
   }
-
-  // The final area is not that important, and can be achieved by having small
-  // sides
-  result += width * height * 1e-6;
 
   return result;
 }
