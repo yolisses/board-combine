@@ -280,12 +280,19 @@ export function isFeasible(panel: Panel, limits: Limits): boolean {
  *    collapses into a single strip whenever it can't reach feasibility.
  */
 export function fitness(panel: Panel, limits: Limits): number {
-  const area = panel.width * panel.height;
-  if (isFeasible(panel, limits)) return area;
-  const limitArea = limits.maxWidth * limits.maxHeight;
-  const rw = Math.max(0, panel.width / limits.maxWidth - 1);
-  const rh = Math.max(0, panel.height / limits.maxHeight - 1);
-  return limitArea * (1 + Math.max(rw, rh) + 0.25 * (rw + rh)) + 1;
+  let result = 0;
+
+  result += panel.width;
+  result += panel.height;
+
+  if (panel.width > limits.maxWidth) {
+    result += 1e6;
+  }
+  if (panel.height > limits.maxHeight) {
+    result += 1e6;
+  }
+
+  return result;
 }
 
 // ---------------------------------------------------------------------------
