@@ -57,7 +57,11 @@ export async function main() {
     "Starting genetic algorithmic search",
     ESYS_ToastMessageType.INFO,
   );
-  const result = runGA(gaBoards, { kerf: 60, generations: 10000 });
+  const result = runGA(gaBoards, {
+    kerf: 60,
+    generations: 10000,
+    populationSize: 400,
+  });
   eda.sys_Message.showToastMessage(
     "Placing the boards",
     ESYS_ToastMessageType.INFO,
