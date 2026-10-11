@@ -33,6 +33,11 @@
             "id": "main",
             "title": "Run",
             "registerFn": "main"
+          },
+          {
+            "id": "test",
+            "title": "Test",
+            "registerFn": "test"
           }
         ]
       }
