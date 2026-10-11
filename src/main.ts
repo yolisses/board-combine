@@ -4,6 +4,7 @@ import { removeBoardFromDesignators } from "./designators/removeBoardFromDesigna
 import { drawCutLines } from "./drawCutLines";
 import { Vector2 } from "./geometry/Vector2";
 import { Board as GaBoard, runGA } from "./pack/panelizer";
+import { removeInnerBoardOutlines } from "./removeInnerBoardOutlines";
 
 export async function main() {
   await removeBoardFromDesignators();
@@ -31,7 +32,7 @@ export async function main() {
   });
 
   const result = runGA(gaBoards, {
-    kerf: 60,
+    kerf: 40,
     generations: 10000,
     populationSize: 400,
   });
@@ -76,6 +77,8 @@ export async function main() {
   );
 
   await drawCutLines(result.panel);
+
+  await removeInnerBoardOutlines();
 
   // await rebuildAllPours();
 }
