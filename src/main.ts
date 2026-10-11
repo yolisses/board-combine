@@ -1,6 +1,7 @@
 import { Board } from "./Board";
 import { createBoards } from "./create/createBoards";
 import { removeBoardFromDesignators } from "./designators/removeBoardFromDesignators";
+import { drawCutLines } from "./drawCutLines";
 import { Vector2 } from "./geometry/Vector2";
 import { Board as GaBoard, runGA } from "./pack/panelizer";
 
@@ -73,6 +74,8 @@ export async function main() {
     "BoardCombine ran successfully",
     ESYS_ToastMessageType.SUCCESS,
   );
+
+  await drawCutLines(result.panel);
 
   // await rebuildAllPours();
 }
