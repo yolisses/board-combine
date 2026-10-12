@@ -1,5 +1,6 @@
 import { Board } from "./Board";
 import { createBoards } from "./create/createBoards";
+import { createPanelBoardOutline } from "./createPanelBoardOutline";
 import { removeBoardFromDesignators } from "./designators/removeBoardFromDesignators";
 import { drawCutLines } from "./drawCutLines";
 import { Vector2 } from "./geometry/Vector2";
@@ -79,9 +80,11 @@ export async function main() {
     ESYS_ToastMessageType.SUCCESS,
   );
 
+  await removeInnerBoardOutlines();
+
   await drawCutLines(result.panel);
 
-  await removeInnerBoardOutlines();
+  await createPanelBoardOutline(result.panel);
 
   // await rebuildAllPours();
 }
