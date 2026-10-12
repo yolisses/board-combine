@@ -175,8 +175,11 @@ interface Size {
  *
  * Each node is given an allotted rectangle; its cut spans that whole rectangle,
  * so every recorded cut is a true edge-to-edge cut of the piece in hand at that
- * moment. Any slack from a shorter sibling ends up as scrap at the right /
- * bottom of its piece.
+ * moment. If a node is smaller than the rectangle it was allotted (e.g. a
+ * shorter sibling), extra "trim" cuts are emitted along its right and/or bottom
+ * edge so the slack is separated off as scrap and every board ends up enclosed
+ * by cuts on all four sides. (Slack narrower than the kerf can't be cut and is
+ * left alone.)
  */
 export function decode(
   chromosome: Chromosome,
@@ -208,8 +211,28 @@ export function decode(
   const placed: PlacedBoard[] = [];
   const cuts: CutLine[] = [];
 
+  // A trim cut is only possible if the blade fits inside the slack.
+  const trimmable = (slack: number) => slack > EPS && slack >= kerf;
+
   const place = (n: TreeNode, x: number, y: number, rw: number, rh: number) => {
     const s = sizes.get(n)!;
+
+    // Trim any slack off the right, then the bottom, of the piece in hand so
+    // this node is cut free of its surroundings. Parents are always emitted
+    // before children, so each cut is still edge-to-edge on the current piece.
+    let cw = rw;
+    let ch = rh;
+    if (trimmable(rw - s.w)) {
+      const cutX = x + s.w + kerf / 2;
+      cuts.push({ x1: cutX, y1: y, x2: cutX, y2: y + ch });
+      cw = s.w;
+    }
+    if (trimmable(rh - s.h)) {
+      const cutY = y + s.h + kerf / 2;
+      cuts.push({ x1: x, y1: cutY, x2: x + cw, y2: cutY });
+      ch = s.h;
+    }
+
     if (n.kind === "leaf") {
       placed.push({
         ...byId.get(n.id)!,
@@ -224,14 +247,14 @@ export function decode(
     const sa = sizes.get(n.a)!;
     if (n.dir === "V") {
       const cutX = x + sa.w + kerf / 2;
-      cuts.push({ x1: cutX, y1: y, x2: cutX, y2: y + rh });
-      place(n.a, x, y, sa.w, rh);
-      place(n.b, x + sa.w + kerf, y, rw - sa.w - kerf, rh);
+      cuts.push({ x1: cutX, y1: y, x2: cutX, y2: y + ch });
+      place(n.a, x, y, sa.w, ch);
+      place(n.b, x + sa.w + kerf, y, cw - sa.w - kerf, ch);
     } else {
       const cutY = y + sa.h + kerf / 2;
-      cuts.push({ x1: x, y1: cutY, x2: x + rw, y2: cutY });
-      place(n.a, x, y, rw, sa.h);
-      place(n.b, x, y + sa.h + kerf, rw, rh - sa.h - kerf);
+      cuts.push({ x1: x, y1: cutY, x2: x + cw, y2: cutY });
+      place(n.a, x, y, cw, sa.h);
+      place(n.b, x, y + sa.h + kerf, cw, ch - sa.h - kerf);
     }
   };
   place(chromosome, 0, 0, root.w, root.h);
