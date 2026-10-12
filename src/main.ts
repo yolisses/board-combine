@@ -3,6 +3,7 @@ import { createBoards } from "./create/createBoards";
 import { removeBoardFromDesignators } from "./designators/removeBoardFromDesignators";
 import { drawCutLines } from "./drawCutLines";
 import { Vector2 } from "./geometry/Vector2";
+import { mmToMil } from "./mmToMil";
 import { Board as GaBoard, runGA } from "./pack/panelizer";
 import { removeInnerBoardOutlines } from "./removeInnerBoardOutlines";
 
@@ -35,6 +36,8 @@ export async function main() {
     kerf: 40,
     generations: 10000,
     populationSize: 400,
+    maxHeight: mmToMil(100),
+    maxWidth: mmToMil(100),
   });
   eda.sys_Message.showToastMessage(
     "Placing the boards",
