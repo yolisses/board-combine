@@ -2,10 +2,11 @@ import { Rect } from "../geometry/Rect";
 import { Vector2 } from "../geometry/Vector2";
 import { Primitive } from "./Primitive";
 
-/** Moving a trace triggers the automatic splitting when it intersects a pad.
-
-To bypass this, the trace is moved away before moving other elements, and only
-   moved to the target position after them all.
+/**
+ * Moving a trace triggers the automatic splitting when it intersects a pad.
+ *
+ * To bypass this, the trace is moved away before moving other elements, and
+ * only moved to the target position after them all.
  */
 export abstract class Trace extends Primitive {
   constructor(boardRect: Rect) {
