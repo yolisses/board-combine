@@ -4,7 +4,9 @@ import { createPrimitive } from "./createPrimitive";
 
 type Region = [number, number, number, number];
 
-export async function createBoardPrimitives(rect: Rect): Promise<Primitive[]> {
+export async function createBoardPrimitives(
+  rect: Rect,
+): Promise<{ primitives: Primitive[]; bounds: Rect }> {
   const { position, size } = rect;
 
   const rawPrimitives = (
@@ -33,26 +35,50 @@ export async function createBoardPrimitives(rect: Rect): Promise<Primitive[]> {
     Math.min(position.y, position.y - size.y),
   ];
 
-  const primitivesInRegion = await Promise.all(
+  const primitivesWithBounds = await Promise.all(
     rawPrimitives.map(async (rawPrimitive) => {
       const bounds = await eda.pcb_Primitive.getPrimitivesBBox([rawPrimitive]);
-      if (!bounds) {
-        return undefined;
-      }
-
-      const intersects =
-        bounds.maxX >= region[0] &&
-        bounds.minX <= region[1] &&
-        bounds.maxY >= region[3] &&
-        bounds.minY <= region[2];
-      return intersects ? rawPrimitive : undefined;
+      return { rawPrimitive, bounds };
     }),
   );
 
-  return primitivesInRegion
-    .filter((rawPrimitive) => rawPrimitive !== undefined)
-    .map((rawPrimitive) => {
-      const primitive = createPrimitive(rawPrimitive, rect);
-      return primitive;
-    });
+  const primitivesInRegion = primitivesWithBounds.filter(({ bounds }) => {
+    if (!bounds) {
+      return false;
+    }
+
+    return (
+      bounds.maxX >= region[0] &&
+      bounds.minX <= region[1] &&
+      bounds.maxY >= region[3] &&
+      bounds.minY <= region[2]
+    );
+  });
+
+  const allBounds = primitivesWithBounds.flatMap(({ bounds }) =>
+    bounds ? [bounds] : [],
+  );
+  const bounds = allBounds.length
+    ? new Rect(
+        {
+          x: Math.min(...allBounds.map(({ minX }) => minX)),
+          y: Math.max(...allBounds.map(({ maxY }) => maxY)),
+        },
+        {
+          x:
+            Math.max(...allBounds.map(({ maxX }) => maxX)) -
+            Math.min(...allBounds.map(({ minX }) => minX)),
+          y:
+            Math.max(...allBounds.map(({ maxY }) => maxY)) -
+            Math.min(...allBounds.map(({ minY }) => minY)),
+        },
+      )
+    : rect;
+
+  return {
+    primitives: primitivesInRegion.map(({ rawPrimitive }) =>
+      createPrimitive(rawPrimitive, rect),
+    ),
+    bounds,
+  };
 }

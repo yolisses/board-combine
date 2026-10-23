@@ -12,8 +12,14 @@ export class Board {
   constructor(
     public rect: Rect,
     public primitives: Primitive[],
+    private readonly stagingRect: Rect = rect,
   ) {
     this.initialSize = { ...rect.size };
+  }
+
+  get traceCount(): number {
+    return this.primitives.filter((primitive) => primitive instanceof Trace)
+      .length;
   }
 
   async move(offset: Vector2, rotated = false): Promise<void> {
@@ -28,20 +34,25 @@ export class Board {
     assertTraceIdsUnchanged(traceIds, await getTraceIds(), "completeMove");
   }
 
-  async prepareMove(offset: Vector2, rotated: boolean): Promise<void> {
+  async prepareMove(
+    offset: Vector2,
+    rotated: boolean,
+    firstTraceIndex = 0,
+  ): Promise<void> {
     this.rect.position.x += offset.x;
     this.rect.position.y += offset.y;
     this.rect.rotated = rotated;
     this.rect.size.x = rotated ? this.initialSize.y : this.initialSize.x;
     this.rect.size.y = rotated ? this.initialSize.x : this.initialSize.y;
 
-    let traceIndex = 0;
+    let traceIndex = firstTraceIndex;
     await Promise.all(
-      this.primitives.map((primitive) =>
-        primitive.prepareMove(
-          primitive instanceof Trace ? traceIndex++ : undefined,
-        ),
-      ),
+      this.primitives.map((primitive) => {
+        if (primitive instanceof Trace) {
+          return primitive.prepareMove(traceIndex++, this.stagingRect);
+        }
+        return primitive.prepareMove();
+      }),
     );
   }
 

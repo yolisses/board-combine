@@ -9,6 +9,8 @@ import { Primitive } from "./Primitive";
  * elements, and only moved to the target position after them all.
  */
 export abstract class Trace extends Primitive {
+  private static readonly stagingGap = 1000;
+
   constructor(boardRect: Rect) {
     super(boardRect);
   }
@@ -18,16 +20,15 @@ export abstract class Trace extends Primitive {
     toBoardPosition?: boolean,
   ): Promise<void>;
 
-  async prepareMove(stageIndex = 0): Promise<void> {
+  async prepareMove(
+    stageIndex = 0,
+    stagingRect = this.boardRect,
+  ): Promise<void> {
     const stagingDistance =
-      Math.max(
-        Math.abs(this.boardRect.size.x),
-        Math.abs(this.boardRect.size.y),
-        1000,
-      ) + 1000;
+      Math.abs(stagingRect.size.x) + Trace.stagingGap;
     await this.moveDirect({
       x: stagingDistance * (stageIndex + 1),
-      y: stagingDistance,
+      y: 0,
     });
   }
 

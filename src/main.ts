@@ -60,10 +60,13 @@ export async function main() {
 
   // const traceIds = await getTraceIds();
 
+  let firstTraceIndex = 0;
   await Promise.all(
-    boardMoves.map(({ board, offset, rotated }) =>
-      board.prepareMove(offset, rotated),
-    ),
+    boardMoves.map(({ board, offset, rotated }) => {
+      const traceIndex = firstTraceIndex;
+      firstTraceIndex += board.traceCount;
+      return board.prepareMove(offset, rotated, traceIndex);
+    }),
   );
   // assertTraceIdsUnchanged(traceIds, await getTraceIds(), "prepareMove");
 
