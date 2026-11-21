@@ -7,6 +7,8 @@ import { DesignPortalEvents } from './DesignPortalEvents';
 export function showLayoutPreview(
 	panel: Panel,
 	isOverLimit: boolean,
+	maxWidth: number,
+	maxHeight: number,
 ): Promise<boolean> {
 	const portal = eda.sys_Dialog.createDesignPortal();
 	const events = new DesignPortalEvents();
@@ -91,7 +93,7 @@ export function showLayoutPreview(
 					'over-limit-warning',
 					'Text',
 					{
-						value: t('This layout exceeds the configured 100 x 100 mm limit.'),
+						value: `${t('This layout exceeds the configured panel-size limit.')}: ${milToMm(maxWidth).toFixed(1)} x ${milToMm(maxHeight).toFixed(1)} mm.`,
 						color: '#b91c1c',
 					},
 					'preview-content',

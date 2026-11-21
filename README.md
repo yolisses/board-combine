@@ -10,12 +10,14 @@ boards into a single panel and draws cut lines and a panel outline.
 3. Review the resulting panel, cut lines, and outer board outline.
 
 The plugin processes the board outlines in the active document. **Run** combines
-the boards directly. **Options** lets you choose whether the 100 x 100 mm limit
-is strict and whether to preview the layout before applying it. Strict
-enforcement is the default; preview is off by default. Both preferences are
-saved. When enabled, the preview shows board positions and rotations before any
-PCB edits. Boards are represented by rectangular bounds; irregular outline
-shapes are not shown. Over-limit best-fit layouts still require confirmation.
+the boards directly. **Options** lets you configure the kerf, maximum panel
+width and height, and genetic algorithm parameters; these settings are saved
+between runs. It also lets you choose whether the size limit is strict and
+whether to preview the layout before applying it. Strict enforcement is the
+default; preview is off by default. Those preferences are saved too. When
+enabled, the preview shows board positions and rotations before any PCB edits.
+Boards are represented by rectangular bounds; irregular outline shapes are not
+shown. Over-limit best-fit layouts still require confirmation.
 The plugin UI is available in English and Simplified Chinese and follows
 EasyEDA Pro's display language.
 
@@ -68,11 +70,11 @@ Run each case on a copy of the PCB document and inspect the resulting layout:
 | One rectangular board outline | The run completes and replaces the outline with a panel outline. |
 | Several rectangular boards, including a layout that rotates a board | Every board is present once, boards do not overlap, and rotated primitives remain aligned. |
 | No board outlines | An error is reported and the document is unchanged. |
-| Options preferences | The size-limit and preview choices persist after closing and reopening the plugin. |
+| Options preferences | Packing settings, size-limit behavior, and preview choices persist after closing and reopening the plugin. |
 | Preview disabled (default) | Run proceeds directly without opening a preview dialog. |
-| A board or board set that cannot fit in the 100 x 100 mm limit, with strict enforcement | The plugin reports that no feasible layout was found and does not modify the document. |
+| A board or board set that cannot fit within the configured panel-size limit, with strict enforcement | The plugin reports that no feasible layout was found and does not modify the document. |
 | Layout preview enabled in Options | Board positions, rotations, and panel dimensions are legible; cancelling leaves the document unchanged, and applying matches the preview. |
-| A board or board set that cannot fit in the 100 x 100 mm limit, with over-limit best-fit enabled | The preview marks the limit violation; cancelling leaves the document unchanged, while applying displays a warning before placement. |
+| A board or board set that cannot fit within the configured panel-size limit, with over-limit best-fit enabled | The preview marks the limit violation; cancelling leaves the document unchanged, while applying displays a warning before placement. |
 | Irregular board outlines | The rectangular-bound packing limitation is understood and the resulting panel is suitable before use. |
 | High primitive-count boards | Placement completes without dropped or duplicated primitives; record runtime. |
 | API failure during placement, if reproducible | The error and partial-edit warning appear; confirm recovery by reopening the saved copy. |

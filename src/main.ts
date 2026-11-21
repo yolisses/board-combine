@@ -6,8 +6,8 @@ import { createPanelBoardOutline } from './createPanelBoardOutline';
 import { removeBoardFromDesignators } from './designators/removeBoardFromDesignators';
 import { drawCutLines } from './drawCutLines';
 import { t } from './i18n';
-import { milToMm, mmToMil } from './mmToMil';
-import { getAllowOverLimit, getPreviewBeforeRun } from './options';
+import { milToMm } from './mmToMil';
+import { getAllowOverLimit, getPackingOptions, getPreviewBeforeRun } from './options';
 import { runGA } from './pack/panelizer';
 import { showLayoutPreview } from './preview/showLayoutPreview';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
@@ -18,6 +18,7 @@ export async function main() {
 	try {
 		const allowOverLimit = getAllowOverLimit();
 		const previewBeforeRun = getPreviewBeforeRun();
+		const packingOptions = getPackingOptions();
 		eda.sys_Message.showToastMessage(
 			t('Starting genetic algorithmic search'),
 			ESYS_ToastMessageType.INFO,
@@ -36,30 +37,31 @@ export async function main() {
 			};
 		});
 
-		const result = runGA(gaBoards, {
-			kerf: 40,
-			generations: 10000,
-			populationSize: 400,
-			maxHeight: mmToMil(100),
-			maxWidth: mmToMil(100),
-		});
+		const result = runGA(gaBoards, packingOptions);
 		const isOverLimit = !result.feasible;
 		if (isOverLimit && !allowOverLimit) {
 			throw new Error(
-				t('No feasible panel layout was found within the 100 x 100 mm limit. No changes were made.'),
+				t('No feasible panel layout was found within the configured panel-size limit. No changes were made.'),
 			);
 		}
 
 		let shouldApply = true;
 		if (previewBeforeRun) {
-			shouldApply = await showLayoutPreview(result.panel, isOverLimit);
+			shouldApply = await showLayoutPreview(
+				result.panel,
+				isOverLimit,
+				packingOptions.maxWidth,
+				packingOptions.maxHeight,
+			);
 		}
 		else if (isOverLimit) {
 			const widthMm = milToMm(result.panel.width).toFixed(1);
 			const heightMm = milToMm(result.panel.height).toFixed(1);
+			const limitWidthMm = milToMm(packingOptions.maxWidth).toFixed(1);
+			const limitHeightMm = milToMm(packingOptions.maxHeight).toFixed(1);
 			shouldApply = await new Promise<boolean>((resolve) => {
 				eda.sys_Dialog.showConfirmationMessage(
-					`${t('Best-fit panel dimensions')}: ${widthMm} x ${heightMm} mm.\n${t('This layout exceeds the configured 100 x 100 mm limit.')}`,
+					`${t('Best-fit panel dimensions')}: ${widthMm} x ${heightMm} mm.\n${t('This layout exceeds the configured panel-size limit.')}: ${limitWidthMm} x ${limitHeightMm} mm.`,
 					t('Over-limit panel warning'),
 					t('Continue'),
 					t('Cancel'),
