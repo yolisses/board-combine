@@ -1,6 +1,29 @@
+import { DesignPortalEvents } from './preview/DesignPortalEvents';
+
 export function openMinimalModalTest(): void {
 	const portal = eda.sys_Dialog.createDesignPortal();
-	const dispatch = () => {};
+	const events = new DesignPortalEvents();
+	const handles = [
+		'minimal-modal-test-dialog',
+		'minimal-modal-test-input',
+		'minimal-modal-test-close',
+	];
+	let closed = false;
+
+	const close = () => {
+		if (closed) {
+			return;
+		}
+		closed = true;
+		try {
+			for (const handle of [...handles].reverse()) {
+				portal.detachComponent(handle);
+			}
+		}
+		finally {
+			events.clear();
+		}
+	};
 
 	portal.createComponent(
 		'minimal-modal-test-dialog',
@@ -10,8 +33,9 @@ export function openMinimalModalTest(): void {
 			width: 400,
 			height: 180,
 			modal: true,
+			...events.register('onClose', close),
 		},
-		dispatch,
+		events.dispatch,
 	);
 	portal.createComponent(
 		'minimal-modal-test-input',
@@ -20,7 +44,17 @@ export function openMinimalModalTest(): void {
 			type: 'text',
 			value: 'Click here and try typing',
 		},
-		dispatch,
+		events.dispatch,
+		'minimal-modal-test-dialog',
+	);
+	portal.createComponent(
+		'minimal-modal-test-close',
+		'Button',
+		{
+			text: 'Close',
+			...events.register('onClick', close),
+		},
+		events.dispatch,
 		'minimal-modal-test-dialog',
 	);
 }
