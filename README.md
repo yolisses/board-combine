@@ -43,6 +43,13 @@ build tooling and is not the source of the published extension version. Before
 publishing, inspect the archive contents and install it in a test EasyEDA Pro
 environment to verify activation and a complete run on a copy of a PCB document.
 
+## Automated tests
+
+Run `npm test` to compile and run the panelizer regression tests with Node's
+built-in test runner. They cover board coverage, non-overlap, rotation,
+infeasible layouts, and empty input. They do not replace the EasyEDA Pro
+integration checks below.
+
 ## Pre-release test matrix
 
 Run each case on a copy of the PCB document and inspect the resulting layout:
