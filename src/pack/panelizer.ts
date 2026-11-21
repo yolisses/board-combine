@@ -23,39 +23,47 @@
 // ---------------------------------------------------------------------------
 
 export interface Board {
-  /** must be unique -- chromosomes refer to boards by id so that a previous
-   * result can be reused after boards are added, removed or resized. */
-  id: string;
-  /** width in mm */
-  w: number;
-  /** height in mm */
-  h: number;
+	/**
+	 * must be unique -- chromosomes refer to boards by id so that a previous
+	 * result can be reused after boards are added, removed or resized.
+	 */
+	id: string;
+	/** width in mm */
+	w: number;
+	/** height in mm */
+	h: number;
 }
 
 export interface PlacedBoard extends Board {
-  x: number;
-  y: number;
-  /** true if the board was rotated 90 degrees from its declared w/h. When true,
-   * `w` and `h` here are already the swapped (as-placed) dimensions. */
-  rotated: boolean;
+	x: number;
+	y: number;
+	/**
+	 * true if the board was rotated 90 degrees from its declared w/h. When true,
+	 * `w` and `h` here are already the swapped (as-placed) dimensions.
+	 */
+	rotated: boolean;
 }
 
-/** A single straight guillotine cut, in panel coordinates (mm). Always
- * axis-aligned and always edge-to-edge across the piece being cut. */
+/**
+ * A single straight guillotine cut, in panel coordinates (mm). Always
+ * axis-aligned and always edge-to-edge across the piece being cut.
+ */
 export interface CutLine {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
+	x1: number;
+	y1: number;
+	x2: number;
+	y2: number;
 }
 
 export interface Panel {
-  width: number;
-  height: number;
-  boards: PlacedBoard[];
-  /** Ordered cut list: each cut only ever depends on cuts earlier in this array
-   * (parents before children). */
-  cuts: CutLine[];
+	width: number;
+	height: number;
+	boards: PlacedBoard[];
+	/**
+	 * Ordered cut list: each cut only ever depends on cuts earlier in this array
+	 * (parents before children).
+	 */
+	cuts: CutLine[];
 }
 
 // ---------------------------------------------------------------------------
@@ -66,95 +74,109 @@ export interface Panel {
  * 'V' = vertical cut line: child `a` sits to the LEFT of child `b`. 'H' =
  * horizontal cut line: child `a` sits ABOVE child `b` (y grows down).
  */
-export type SplitDir = "H" | "V";
+export type SplitDir = 'H' | 'V';
 
 export interface LeafNode {
-  kind: "leaf";
-  id: string;
-  rotated: boolean;
+	kind: 'leaf';
+	id: string;
+	rotated: boolean;
 }
 
 export interface SplitNode {
-  kind: "split";
-  dir: SplitDir;
-  a: TreeNode;
-  b: TreeNode;
+	kind: 'split';
+	dir: SplitDir;
+	a: TreeNode;
+	b: TreeNode;
 }
 
 export type TreeNode = LeafNode | SplitNode;
 export type Chromosome = TreeNode;
 
-const leaf = (id: string, rotated: boolean): LeafNode => ({
-  kind: "leaf",
-  id,
-  rotated,
-});
-const split = (dir: SplitDir, a: TreeNode, b: TreeNode): SplitNode => ({
-  kind: "split",
-  dir,
-  a,
-  b,
-});
+function leaf(id: string, rotated: boolean): LeafNode {
+	return {
+		kind: 'leaf',
+		id,
+		rotated,
+	};
+}
+function split(dir: SplitDir, a: TreeNode, b: TreeNode): SplitNode {
+	return {
+		kind: 'split',
+		dir,
+		a,
+		b,
+	};
+}
 
 function cloneTree(n: TreeNode): TreeNode {
-  return n.kind === "leaf"
-    ? leaf(n.id, n.rotated)
-    : split(n.dir, cloneTree(n.a), cloneTree(n.b));
+	return n.kind === 'leaf'
+		? leaf(n.id, n.rotated)
+		: split(n.dir, cloneTree(n.a), cloneTree(n.b));
 }
 
 function collect(n: TreeNode, leaves: LeafNode[], splits: SplitNode[]): void {
-  if (n.kind === "leaf") {
-    leaves.push(n);
-  } else {
-    splits.push(n);
-    collect(n.a, leaves, splits);
-    collect(n.b, leaves, splits);
-  }
+	if (n.kind === 'leaf') {
+		leaves.push(n);
+	}
+	else {
+		splits.push(n);
+		collect(n.a, leaves, splits);
+		collect(n.b, leaves, splits);
+	}
 }
 
 /** Board ids in left-to-right / top-to-bottom (in-order) tree order. */
 function leafIds(n: TreeNode, out: string[] = []): string[] {
-  if (n.kind === "leaf") out.push(n.id);
-  else {
-    leafIds(n.a, out);
-    leafIds(n.b, out);
-  }
-  return out;
+	if (n.kind === 'leaf') {
+		out.push(n.id);
+	}
+	else {
+		leafIds(n.a, out);
+		leafIds(n.b, out);
+	}
+	return out;
 }
 
 function countNodes(n: TreeNode): number {
-  return n.kind === "leaf" ? 1 : 1 + countNodes(n.a) + countNodes(n.b);
+	return n.kind === 'leaf' ? 1 : 1 + countNodes(n.a) + countNodes(n.b);
 }
 
-/** Replaces the node at pre-order index `target` with `fn(node)`. Returns a new
- * tree; untouched subtrees are shared with the input. */
+/**
+ * Replaces the node at pre-order index `target` with `fn(node)`. Returns a new
+ * tree; untouched subtrees are shared with the input.
+ */
 function transformAt(
-  tree: TreeNode,
-  target: number,
-  fn: (n: TreeNode) => TreeNode,
+	tree: TreeNode,
+	target: number,
+	fn: (n: TreeNode) => TreeNode,
 ): TreeNode {
-  let counter = 0;
-  const go = (n: TreeNode): TreeNode => {
-    if (counter++ === target) return fn(n);
-    if (n.kind === "leaf") return n;
-    const a = go(n.a);
-    const b = go(n.b);
-    return a === n.a && b === n.b ? n : split(n.dir, a, b);
-  };
-  return go(tree);
+	let counter = 0;
+	const go = (n: TreeNode): TreeNode => {
+		if (counter++ === target)
+			return fn(n);
+		if (n.kind === 'leaf')
+			return n;
+		const a = go(n.a);
+		const b = go(n.b);
+		return a === n.a && b === n.b ? n : split(n.dir, a, b);
+	};
+	return go(tree);
 }
 
 /** Removes the leaf(s) for which `drop` is true, collapsing parents. */
 function pruneLeaves(
-  n: TreeNode,
-  drop: (id: string) => boolean,
+	n: TreeNode,
+	drop: (id: string) => boolean,
 ): TreeNode | null {
-  if (n.kind === "leaf") return drop(n.id) ? null : n;
-  const a = pruneLeaves(n.a, drop);
-  const b = pruneLeaves(n.b, drop);
-  if (!a) return b;
-  if (!b) return a;
-  return a === n.a && b === n.b ? n : split(n.dir, a, b);
+	if (n.kind === 'leaf')
+		return drop(n.id) ? null : n;
+	const a = pruneLeaves(n.a, drop);
+	const b = pruneLeaves(n.b, drop);
+	if (!a)
+		return b;
+	if (!b)
+		return a;
+	return a === n.a && b === n.b ? n : split(n.dir, a, b);
 }
 
 // ---------------------------------------------------------------------------
@@ -162,8 +184,8 @@ function pruneLeaves(
 // ---------------------------------------------------------------------------
 
 interface Size {
-  w: number;
-  h: number;
+	w: number;
+	h: number;
 }
 
 /**
@@ -182,84 +204,87 @@ interface Size {
  * left alone.)
  */
 export function decode(
-  chromosome: Chromosome,
-  boards: Board[],
-  kerf = 0,
+	chromosome: Chromosome,
+	boards: Board[],
+	kerf = 0,
 ): Panel {
-  const byId = new Map(boards.map((b) => [b.id, b]));
-  const sizes = new Map<TreeNode, Size>();
+	const byId = new Map(boards.map(b => [b.id, b]));
+	const sizes = new Map<TreeNode, Size>();
 
-  const measure = (n: TreeNode): Size => {
-    let s: Size;
-    if (n.kind === "leaf") {
-      const b = byId.get(n.id);
-      if (!b) throw new Error(`Chromosome references unknown board ${n.id}`);
-      s = n.rotated ? { w: b.h, h: b.w } : { w: b.w, h: b.h };
-    } else {
-      const a = measure(n.a);
-      const b = measure(n.b);
-      s =
-        n.dir === "V"
-          ? { w: a.w + kerf + b.w, h: Math.max(a.h, b.h) }
-          : { w: Math.max(a.w, b.w), h: a.h + kerf + b.h };
-    }
-    sizes.set(n, s);
-    return s;
-  };
+	const measure = (n: TreeNode): Size => {
+		let s: Size;
+		if (n.kind === 'leaf') {
+			const b = byId.get(n.id);
+			if (!b)
+				throw new Error(`Chromosome references unknown board ${n.id}`);
+			s = n.rotated ? { w: b.h, h: b.w } : { w: b.w, h: b.h };
+		}
+		else {
+			const a = measure(n.a);
+			const b = measure(n.b);
+			s
+				= n.dir === 'V'
+					? { w: a.w + kerf + b.w, h: Math.max(a.h, b.h) }
+					: { w: Math.max(a.w, b.w), h: a.h + kerf + b.h };
+		}
+		sizes.set(n, s);
+		return s;
+	};
 
-  const root = measure(chromosome);
-  const placed: PlacedBoard[] = [];
-  const cuts: CutLine[] = [];
+	const root = measure(chromosome);
+	const placed: PlacedBoard[] = [];
+	const cuts: CutLine[] = [];
 
-  // A trim cut is only possible if the blade fits inside the slack.
-  const trimmable = (slack: number) => slack > EPS && slack >= kerf;
+	// A trim cut is only possible if the blade fits inside the slack.
+	const trimmable = (slack: number) => slack > EPS && slack >= kerf;
 
-  const place = (n: TreeNode, x: number, y: number, rw: number, rh: number) => {
-    const s = sizes.get(n)!;
+	const place = (n: TreeNode, x: number, y: number, rw: number, rh: number) => {
+		const s = sizes.get(n)!;
 
-    // Trim any slack off the right, then the bottom, of the piece in hand so
-    // this node is cut free of its surroundings. Parents are always emitted
-    // before children, so each cut is still edge-to-edge on the current piece.
-    let cw = rw;
-    let ch = rh;
-    if (trimmable(rw - s.w)) {
-      const cutX = x + s.w + kerf / 2;
-      cuts.push({ x1: cutX, y1: y, x2: cutX, y2: y + ch });
-      cw = s.w;
-    }
-    if (trimmable(rh - s.h)) {
-      const cutY = y + s.h + kerf / 2;
-      cuts.push({ x1: x, y1: cutY, x2: x + cw, y2: cutY });
-      ch = s.h;
-    }
+		// Trim any slack off the right, then the bottom, of the piece in hand so
+		// this node is cut free of its surroundings. Parents are always emitted
+		// before children, so each cut is still edge-to-edge on the current piece.
+		let cw = rw;
+		let ch = rh;
+		if (trimmable(rw - s.w)) {
+			const cutX = x + s.w + kerf / 2;
+			cuts.push({ x1: cutX, y1: y, x2: cutX, y2: y + ch });
+			cw = s.w;
+		}
+		if (trimmable(rh - s.h)) {
+			const cutY = y + s.h + kerf / 2;
+			cuts.push({ x1: x, y1: cutY, x2: x + cw, y2: cutY });
+			ch = s.h;
+		}
 
-    if (n.kind === "leaf") {
-      placed.push({
-        ...byId.get(n.id)!,
-        x,
-        y,
-        w: s.w,
-        h: s.h,
-        rotated: n.rotated,
-      });
-      return;
-    }
-    const sa = sizes.get(n.a)!;
-    if (n.dir === "V") {
-      const cutX = x + sa.w + kerf / 2;
-      cuts.push({ x1: cutX, y1: y, x2: cutX, y2: y + ch });
-      place(n.a, x, y, sa.w, ch);
-      place(n.b, x + sa.w + kerf, y, cw - sa.w - kerf, ch);
-    } else {
-      const cutY = y + sa.h + kerf / 2;
-      cuts.push({ x1: x, y1: cutY, x2: x + cw, y2: cutY });
-      place(n.a, x, y, cw, sa.h);
-      place(n.b, x, y + sa.h + kerf, cw, ch - sa.h - kerf);
-    }
-  };
-  place(chromosome, 0, 0, root.w, root.h);
+		if (n.kind === 'leaf') {
+			placed.push({
+				...byId.get(n.id)!,
+				x,
+				y,
+				w: s.w,
+				h: s.h,
+				rotated: n.rotated,
+			});
+			return;
+		}
+		const sa = sizes.get(n.a)!;
+		if (n.dir === 'V') {
+			const cutX = x + sa.w + kerf / 2;
+			cuts.push({ x1: cutX, y1: y, x2: cutX, y2: y + ch });
+			place(n.a, x, y, sa.w, ch);
+			place(n.b, x + sa.w + kerf, y, cw - sa.w - kerf, ch);
+		}
+		else {
+			const cutY = y + sa.h + kerf / 2;
+			cuts.push({ x1: x, y1: cutY, x2: x + cw, y2: cutY });
+			place(n.a, x, y, cw, sa.h);
+			place(n.b, x, y + sa.h + kerf, cw, ch - sa.h - kerf);
+		}
+	};
+	place(chromosome, 0, 0, root.w, root.h);
 
-  return { width: root.w, height: root.h, boards: placed, cuts };
+	return { width: root.w, height: root.h, boards: placed, cuts };
 }
 
 // ---------------------------------------------------------------------------
@@ -273,22 +298,22 @@ export function decode(
 export const PRICE_TIERS = [100, 150, 200, 300, 400, Infinity];
 
 export function tierOf(dim: number): number {
-  return PRICE_TIERS.findIndex((max) => dim <= max);
+	return PRICE_TIERS.findIndex(max => dim <= max);
 }
 
 /** The manufacturer's hard size limit (mm), e.g. JLCPCB's 100 x 100. */
 export interface Limits {
-  maxWidth: number;
-  maxHeight: number;
+	maxWidth: number;
+	maxHeight: number;
 }
 
 const EPS = 1e-9;
 
 export function isFeasible(panel: Panel, limits: Limits): boolean {
-  return (
-    panel.width <= limits.maxWidth + EPS &&
-    panel.height <= limits.maxHeight + EPS
-  );
+	return (
+		panel.width <= limits.maxWidth + EPS
+		&& panel.height <= limits.maxHeight + EPS
+	);
 }
 
 /**
@@ -303,19 +328,19 @@ export function isFeasible(panel: Panel, limits: Limits): boolean {
  *    collapses into a single strip whenever it can't reach feasibility.
  */
 export function fitness(panel: Panel, limits: Limits): number {
-  let result = 0;
+	let result = 0;
 
-  result += panel.width;
-  result += panel.height;
+	result += panel.width;
+	result += panel.height;
 
-  if (panel.width > limits.maxWidth) {
-    result += 1e6;
-  }
-  if (panel.height > limits.maxHeight) {
-    result += 1e6;
-  }
+	if (panel.width > limits.maxWidth) {
+		result += 1e6;
+	}
+	if (panel.height > limits.maxHeight) {
+		result += 1e6;
+	}
 
-  return result;
+	return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -326,24 +351,25 @@ const randInt = (n: number) => Math.floor(Math.random() * n);
 const pick = <T>(xs: T[]): T => xs[randInt(xs.length)];
 
 function shuffle<T>(xs: T[]): T[] {
-  const out = [...xs];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = randInt(i + 1);
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
+	const out = [...xs];
+	for (let i = out.length - 1; i > 0; i--) {
+		const j = randInt(i + 1);
+		[out[i], out[j]] = [out[j], out[i]];
+	}
+	return out;
 }
 
 function randomTree(ids: string[], balanced: boolean): TreeNode {
-  const order = shuffle(ids);
-  const build = (lo: number, hi: number): TreeNode => {
-    if (hi - lo === 1) return leaf(order[lo], Math.random() < 0.5);
-    const k = balanced
-      ? lo + Math.ceil((hi - lo) / 2)
-      : lo + 1 + randInt(hi - lo - 1);
-    return split(Math.random() < 0.5 ? "V" : "H", build(lo, k), build(k, hi));
-  };
-  return build(0, order.length);
+	const order = shuffle(ids);
+	const build = (lo: number, hi: number): TreeNode => {
+		if (hi - lo === 1)
+			return leaf(order[lo], Math.random() < 0.5);
+		const k = balanced
+			? lo + Math.ceil((hi - lo) / 2)
+			: lo + 1 + randInt(hi - lo - 1);
+		return split(Math.random() < 0.5 ? 'V' : 'H', build(lo, k), build(k, hi));
+	};
+	return build(0, order.length);
 }
 
 /**
@@ -352,71 +378,74 @@ function randomTree(ids: string[], balanced: boolean): TreeNode {
  * V cuts. A strong, easy-to-cut starting point for the GA to refine.
  */
 function shelfTree(
-  boards: Board[],
-  targetW: number,
-  kerf: number,
-  landscape: boolean,
+	boards: Board[],
+	targetW: number,
+	kerf: number,
+	landscape: boolean,
 ): TreeNode {
-  const items = boards
-    .map((b) => {
-      const rotated = landscape ? b.h > b.w : b.w > b.h;
-      return {
-        id: b.id,
-        rotated,
-        w: rotated ? b.h : b.w,
-        h: rotated ? b.w : b.h,
-      };
-    })
-    .sort((x, y) => y.h - x.h);
+	const items = boards
+		.map((b) => {
+			const rotated = landscape ? b.h > b.w : b.w > b.h;
+			return {
+				id: b.id,
+				rotated,
+				w: rotated ? b.h : b.w,
+				h: rotated ? b.w : b.h,
+			};
+		})
+		.sort((x, y) => y.h - x.h);
 
-  const rows: (typeof items)[] = [];
-  let cur: typeof items = [];
-  let curW = 0;
-  for (const it of items) {
-    if (cur.length && curW + kerf + it.w > targetW) {
-      rows.push(cur);
-      cur = [it];
-      curW = it.w;
-    } else {
-      curW = cur.length ? curW + kerf + it.w : it.w;
-      cur.push(it);
-    }
-  }
-  if (cur.length) rows.push(cur);
+	const rows: (typeof items)[] = [];
+	let cur: typeof items = [];
+	let curW = 0;
+	for (const it of items) {
+		if (cur.length && curW + kerf + it.w > targetW) {
+			rows.push(cur);
+			cur = [it];
+			curW = it.w;
+		}
+		else {
+			curW = cur.length ? curW + kerf + it.w : it.w;
+			cur.push(it);
+		}
+	}
+	if (cur.length)
+		rows.push(cur);
 
-  const chain = (nodes: TreeNode[], dir: SplitDir): TreeNode =>
-    nodes.reduce((acc, n) => split(dir, acc, n));
-  return chain(
-    rows.map((r) =>
-      chain(
-        r.map((i) => leaf(i.id, i.rotated)),
-        "V",
-      ),
-    ),
-    "H",
-  );
+	const chain = (nodes: TreeNode[], dir: SplitDir): TreeNode =>
+		nodes.reduce((acc, n) => split(dir, acc, n));
+	return chain(
+		rows.map(r =>
+			chain(
+				r.map(i => leaf(i.id, i.rotated)),
+				'V',
+			),
+		),
+		'H',
+	);
 }
 
 /** Order crossover (OX) on two leaf orderings. */
 function orderCrossover(a: string[], b: string[]): string[] {
-  const n = a.length;
-  const i = randInt(n);
-  const j = randInt(n);
-  const lo = Math.min(i, j);
-  const hi = Math.max(i, j);
-  const child: (string | null)[] = new Array(n).fill(null);
-  const used = new Set<string>();
-  for (let k = lo; k <= hi; k++) {
-    child[k] = a[k];
-    used.add(a[k]);
-  }
-  let pos = 0;
-  for (const gene of b) {
-    if (used.has(gene)) continue;
-    while (child[pos] !== null) pos++;
-    child[pos] = gene;
-  }
-  return child as string[];
+	const n = a.length;
+	const i = randInt(n);
+	const j = randInt(n);
+	const lo = Math.min(i, j);
+	const hi = Math.max(i, j);
+	const child: (string | null)[] = new Array(n).fill(null);
+	const used = new Set<string>();
+	for (let k = lo; k <= hi; k++) {
+		child[k] = a[k];
+		used.add(a[k]);
+	}
+	let pos = 0;
+	for (const gene of b) {
+		if (used.has(gene))
+			continue;
+		while (child[pos] !== null) pos++;
+		child[pos] = gene;
+	}
+	return child as string[];
 }
 
 /**
@@ -424,27 +453,27 @@ function orderCrossover(a: string[], b: string[]): string[] {
  * its board order from OX(A, B), and each board's rotation from either parent.
  */
 function crossover(a: Chromosome, b: Chromosome): Chromosome {
-  const la: LeafNode[] = [];
-  const lb: LeafNode[] = [];
-  collect(a, la, []);
-  collect(b, lb, []);
-  const rotA = new Map(la.map((l) => [l.id, l.rotated]));
-  const rotB = new Map(lb.map((l) => [l.id, l.rotated]));
+	const la: LeafNode[] = [];
+	const lb: LeafNode[] = [];
+	collect(a, la, []);
+	collect(b, lb, []);
+	const rotA = new Map(la.map(l => [l.id, l.rotated]));
+	const rotB = new Map(lb.map(l => [l.id, l.rotated]));
 
-  const order = orderCrossover(leafIds(a), leafIds(b));
-  const rotated = new Map<string, boolean>();
-  for (const id of order)
-    rotated.set(id, Math.random() < 0.5 ? rotA.get(id)! : rotB.get(id)!);
+	const order = orderCrossover(leafIds(a), leafIds(b));
+	const rotated = new Map<string, boolean>();
+	for (const id of order)
+		rotated.set(id, Math.random() < 0.5 ? rotA.get(id)! : rotB.get(id)!);
 
-  let i = 0;
-  const go = (n: TreeNode): TreeNode => {
-    if (n.kind === "leaf") {
-      const id = order[i++];
-      return leaf(id, rotated.get(id)!);
-    }
-    return split(n.dir, go(n.a), go(n.b));
-  };
-  return go(a);
+	let i = 0;
+	const go = (n: TreeNode): TreeNode => {
+		if (n.kind === 'leaf') {
+			const id = order[i++];
+			return leaf(id, rotated.get(id)!);
+		}
+		return split(n.dir, go(n.a), go(n.b));
+	};
+	return go(a);
 }
 
 // --- mutation moves -------------------------------------------------------
@@ -453,118 +482,127 @@ type Move = (t: TreeNode) => TreeNode;
 
 /** Rotate one board 90 degrees. */
 const rotateMove: Move = (t) => {
-  const leaves: LeafNode[] = [];
-  collect(t, leaves, []);
-  const l = pick(leaves);
-  l.rotated = !l.rotated;
-  return t;
+	const leaves: LeafNode[] = [];
+	collect(t, leaves, []);
+	const l = pick(leaves);
+	l.rotated = !l.rotated;
+	return t;
 };
 
 /** Switch one cut between vertical and horizontal. */
 const flipMove: Move = (t) => {
-  const splits: SplitNode[] = [];
-  collect(t, [], splits);
-  if (!splits.length) return t;
-  const s = pick(splits);
-  s.dir = s.dir === "V" ? "H" : "V";
-  return t;
+	const splits: SplitNode[] = [];
+	collect(t, [], splits);
+	if (!splits.length)
+		return t;
+	const s = pick(splits);
+	s.dir = s.dir === 'V' ? 'H' : 'V';
+	return t;
 };
 
 /** Swap two boards (each keeps its own rotation). */
 const swapLeavesMove: Move = (t) => {
-  const leaves: LeafNode[] = [];
-  collect(t, leaves, []);
-  if (leaves.length < 2) return t;
-  const i = randInt(leaves.length);
-  let j = randInt(leaves.length - 1);
-  if (j >= i) j++;
-  const [p, q] = [leaves[i], leaves[j]];
-  [p.id, q.id] = [q.id, p.id];
-  [p.rotated, q.rotated] = [q.rotated, p.rotated];
-  return t;
+	const leaves: LeafNode[] = [];
+	collect(t, leaves, []);
+	if (leaves.length < 2)
+		return t;
+	const i = randInt(leaves.length);
+	let j = randInt(leaves.length - 1);
+	if (j >= i)
+		j++;
+	const [p, q] = [leaves[i], leaves[j]];
+	[p.id, q.id] = [q.id, p.id];
+	[p.rotated, q.rotated] = [q.rotated, p.rotated];
+	return t;
 };
 
 /** Mirror one cut: its two sides trade places. */
 const swapChildrenMove: Move = (t) => {
-  const splits: SplitNode[] = [];
-  collect(t, [], splits);
-  if (!splits.length) return t;
-  const s = pick(splits);
-  [s.a, s.b] = [s.b, s.a];
-  return t;
+	const splits: SplitNode[] = [];
+	collect(t, [], splits);
+	if (!splits.length)
+		return t;
+	const s = pick(splits);
+	[s.a, s.b] = [s.b, s.a];
+	return t;
 };
 
-/** Tree rotation: ((A B) C) <-> (A (B C)). Changes which boards get grouped
- * together before being cut apart. */
+/**
+ * Tree rotation: ((A B) C) <-> (A (B C)). Changes which boards get grouped
+ * together before being cut apart.
+ */
 const reassociateMove: Move = (t) => {
-  const splits: SplitNode[] = [];
-  collect(t, [], splits);
-  const candidates = splits.filter(
-    (s) => s.a.kind === "split" || s.b.kind === "split",
-  );
-  if (!candidates.length) return t;
-  const node = pick(candidates);
-  const useLeft =
-    node.a.kind === "split" && (node.b.kind === "leaf" || Math.random() < 0.5);
-  if (useLeft) {
-    const inner = node.a as SplitNode;
-    const [A, B, C] = [inner.a, inner.b, node.b];
-    const [d, e] = [node.dir, inner.dir];
-    node.dir = e;
-    node.a = A;
-    node.b = split(d, B, C);
-  } else {
-    const inner = node.b as SplitNode;
-    const [A, B, C] = [node.a, inner.a, inner.b];
-    const [d, e] = [node.dir, inner.dir];
-    node.dir = e;
-    node.a = split(d, A, B);
-    node.b = C;
-  }
-  return t;
+	const splits: SplitNode[] = [];
+	collect(t, [], splits);
+	const candidates = splits.filter(
+		s => s.a.kind === 'split' || s.b.kind === 'split',
+	);
+	if (!candidates.length)
+		return t;
+	const node = pick(candidates);
+	const useLeft
+		= node.a.kind === 'split' && (node.b.kind === 'leaf' || Math.random() < 0.5);
+	if (useLeft) {
+		const inner = node.a as SplitNode;
+		const [A, B, C] = [inner.a, inner.b, node.b];
+		const [d, e] = [node.dir, inner.dir];
+		node.dir = e;
+		node.a = A;
+		node.b = split(d, B, C);
+	}
+	else {
+		const inner = node.b as SplitNode;
+		const [A, B, C] = [node.a, inner.a, inner.b];
+		const [d, e] = [node.dir, inner.dir];
+		node.dir = e;
+		node.a = split(d, A, B);
+		node.b = C;
+	}
+	return t;
 };
 
 /** Detach one board and re-attach it next to a random node. */
 const moveLeafMove: Move = (t) => {
-  if (t.kind === "leaf") return t;
-  const leaves: LeafNode[] = [];
-  collect(t, leaves, []);
-  const moved = pick(leaves);
-  const rest = pruneLeaves(t, (id) => id === moved.id)!;
-  const dir: SplitDir = Math.random() < 0.5 ? "V" : "H";
-  const first = Math.random() < 0.5;
-  const l = leaf(moved.id, moved.rotated);
-  return transformAt(rest, randInt(countNodes(rest)), (n) =>
-    first ? split(dir, l, n) : split(dir, n, l),
-  );
+	if (t.kind === 'leaf')
+		return t;
+	const leaves: LeafNode[] = [];
+	collect(t, leaves, []);
+	const moved = pick(leaves);
+	const rest = pruneLeaves(t, id => id === moved.id)!;
+	const dir: SplitDir = Math.random() < 0.5 ? 'V' : 'H';
+	const first = Math.random() < 0.5;
+	const l = leaf(moved.id, moved.rotated);
+	return transformAt(rest, randInt(countNodes(rest)), n =>
+		first ? split(dir, l, n) : split(dir, n, l));
 };
 
 const MOVES: Move[] = [
-  rotateMove,
-  flipMove,
-  swapLeavesMove,
-  swapChildrenMove,
-  reassociateMove,
-  moveLeafMove,
+	rotateMove,
+	flipMove,
+	swapLeavesMove,
+	swapChildrenMove,
+	reassociateMove,
+	moveLeafMove,
 ];
 
 function mutate(c: Chromosome, rate: number): Chromosome {
-  let t = cloneTree(c);
-  while (Math.random() < rate) t = pick(MOVES)(t);
-  return t;
+	let t = cloneTree(c);
+	while (Math.random() < rate) t = pick(MOVES)(t);
+	return t;
 }
 
 function tournamentSelect(
-  population: Chromosome[],
-  scores: number[],
-  size: number,
+	population: Chromosome[],
+	scores: number[],
+	size: number,
 ): Chromosome {
-  let best = randInt(population.length);
-  for (let i = 1; i < size; i++) {
-    const candidate = randInt(population.length);
-    if (scores[candidate] < scores[best]) best = candidate;
-  }
-  return population[best];
+	let best = randInt(population.length);
+	for (let i = 1; i < size; i++) {
+		const candidate = randInt(population.length);
+		if (scores[candidate] < scores[best])
+			best = candidate;
+	}
+	return population[best];
 }
 
 // ---------------------------------------------------------------------------
@@ -578,46 +616,46 @@ function tournamentSelect(
  * best fitness. Boards that merely changed size keep their place.
  */
 function adaptSeed(
-  seed: Chromosome,
-  boards: Board[],
-  kerf: number,
-  limits: Limits,
+	seed: Chromosome,
+	boards: Board[],
+	kerf: number,
+	limits: Limits,
 ): Chromosome {
-  const ids = new Set(boards.map((b) => b.id));
-  const evaluate = (t: TreeNode) => fitness(decode(t, boards, kerf), limits);
+	const ids = new Set(boards.map(b => b.id));
+	const evaluate = (t: TreeNode) => fitness(decode(t, boards, kerf), limits);
 
-  let tree = pruneLeaves(cloneTree(seed), (id) => !ids.has(id));
-  const present = new Set(tree ? leafIds(tree) : []);
+	let tree = pruneLeaves(cloneTree(seed), id => !ids.has(id));
+	const present = new Set(tree ? leafIds(tree) : []);
 
-  for (const b of boards) {
-    if (present.has(b.id)) continue;
-    if (!tree) {
-      tree = leaf(b.id, false);
-      continue;
-    }
-    let best: TreeNode | null = null;
-    let bestScore = Infinity;
-    const nodeCount = countNodes(tree);
-    for (let k = 0; k < nodeCount; k++) {
-      for (const dir of ["V", "H"] as SplitDir[]) {
-        for (const first of [false, true]) {
-          for (const rotated of [false, true]) {
-            const l = leaf(b.id, rotated);
-            const cand = transformAt(tree, k, (n) =>
-              first ? split(dir, l, n) : split(dir, n, l),
-            );
-            const s = evaluate(cand);
-            if (s < bestScore) {
-              bestScore = s;
-              best = cand;
-            }
-          }
-        }
-      }
-    }
-    tree = best!;
-  }
-  return tree!;
+	for (const b of boards) {
+		if (present.has(b.id))
+			continue;
+		if (!tree) {
+			tree = leaf(b.id, false);
+			continue;
+		}
+		let best: TreeNode | null = null;
+		let bestScore = Infinity;
+		const nodeCount = countNodes(tree);
+		for (let k = 0; k < nodeCount; k++) {
+			for (const dir of ['V', 'H'] as SplitDir[]) {
+				for (const first of [false, true]) {
+					for (const rotated of [false, true]) {
+						const l = leaf(b.id, rotated);
+						const cand = transformAt(tree, k, n =>
+							first ? split(dir, l, n) : split(dir, n, l));
+						const s = evaluate(cand);
+						if (s < bestScore) {
+							bestScore = s;
+							best = cand;
+						}
+					}
+				}
+			}
+		}
+		tree = best!;
+	}
+	return tree!;
 }
 
 // ---------------------------------------------------------------------------
@@ -625,62 +663,68 @@ function adaptSeed(
 // ---------------------------------------------------------------------------
 
 export interface GAOptions extends Limits {
-  populationSize: number;
-  generations: number;
-  tournamentSize: number;
-  /** Chance of applying each successive random mutation move to a child
-   * (geometric: 0.3 means roughly 0.4 moves per child on average). */
-  mutationRate: number;
-  eliteCount: number;
-  /** mm reserved between adjacent boards for the cutting tool. */
-  kerf: number;
-  /** Stop early after this many generations without improvement. */
-  stagnationLimit: number;
+	populationSize: number;
+	generations: number;
+	tournamentSize: number;
+	/**
+	 * Chance of applying each successive random mutation move to a child
+	 * (geometric: 0.3 means roughly 0.4 moves per child on average).
+	 */
+	mutationRate: number;
+	eliteCount: number;
+	/** mm reserved between adjacent boards for the cutting tool. */
+	kerf: number;
+	/** Stop early after this many generations without improvement. */
+	stagnationLimit: number;
 }
 
 export const DEFAULT_GA_OPTIONS: GAOptions = {
-  populationSize: 100,
-  generations: 300,
-  tournamentSize: 4,
-  mutationRate: 0.3,
-  eliteCount: 2,
-  kerf: 2,
-  maxWidth: 100,
-  maxHeight: 100,
-  stagnationLimit: 60,
+	populationSize: 100,
+	generations: 300,
+	tournamentSize: 4,
+	mutationRate: 0.3,
+	eliteCount: 2,
+	kerf: 2,
+	maxWidth: 100,
+	maxHeight: 100,
+	stagnationLimit: 60,
 };
 
 export interface GAResult {
-  panel: Panel;
-  /** true if the panel fits inside maxWidth x maxHeight. */
-  feasible: boolean;
-  /** total board area / panel area, 0..1. Lower = more room for changes. */
-  utilization: number;
-  /** Human-readable problems (board too big, area impossible, ...). */
-  warnings: string[];
-  fitnessHistory: number[]; // best fitness per generation
-  /** Feed this back into `seed` on the next call. It's matched by board id, so
-   * it still works after boards are added, removed or resized. */
-  bestChromosome: Chromosome;
+	panel: Panel;
+	/** true if the panel fits inside maxWidth x maxHeight. */
+	feasible: boolean;
+	/** total board area / panel area, 0..1. Lower = more room for changes. */
+	utilization: number;
+	/** Human-readable problems (board too big, area impossible, ...). */
+	warnings: string[];
+	fitnessHistory: number[]; // best fitness per generation
+	/**
+	 * Feed this back into `seed` on the next call. It's matched by board id, so
+	 * it still works after boards are added, removed or resized.
+	 */
+	bestChromosome: Chromosome;
 }
 
 function preflight(boards: Board[], opts: GAOptions): string[] {
-  const warnings: string[] = [];
-  const { maxWidth: W, maxHeight: H } = opts;
-  let area = 0;
-  for (const b of boards) {
-    area += b.w * b.h;
-    const fits = (b.w <= W && b.h <= H) || (b.h <= W && b.w <= H);
-    if (!fits)
-      warnings.push(
-        `Board ${b.id} (${b.w}x${b.h} mm) cannot fit within ${W}x${H} mm in any orientation.`,
-      );
-  }
-  if (area > W * H)
-    warnings.push(
-      `Boards total ${area.toFixed(0)} mm², more than the ${W * H} mm² limit; no layout can fit.`,
-    );
-  return warnings;
+	const warnings: string[] = [];
+	const { maxWidth: W, maxHeight: H } = opts;
+	let area = 0;
+	for (const b of boards) {
+		area += b.w * b.h;
+		const fits = (b.w <= W && b.h <= H) || (b.h <= W && b.w <= H);
+		if (!fits) {
+			warnings.push(
+				`Board ${b.id} (${b.w}x${b.h} mm) cannot fit within ${W}x${H} mm in any orientation.`,
+			);
+		}
+	}
+	if (area > W * H) {
+		warnings.push(
+			`Boards total ${area.toFixed(0)} mm², more than the ${W * H} mm² limit; no layout can fit.`,
+		);
+	}
+	return warnings;
 }
 
 /**
@@ -690,98 +734,104 @@ function preflight(boards: Board[], opts: GAOptions): string[] {
  * share of the population stays heuristic/random for diversity.
  */
 export function runGA(
-  boards: Board[],
-  options: Partial<GAOptions> = {},
-  seed?: Chromosome,
+	boards: Board[],
+	options: Partial<GAOptions> = {},
+	seed?: Chromosome,
 ): GAResult {
-  const opts = { ...DEFAULT_GA_OPTIONS, ...options };
-  const limits: Limits = { maxWidth: opts.maxWidth, maxHeight: opts.maxHeight };
-  const ids = boards.map((b) => b.id);
+	const opts = { ...DEFAULT_GA_OPTIONS, ...options };
+	const limits: Limits = { maxWidth: opts.maxWidth, maxHeight: opts.maxHeight };
+	const ids = boards.map(b => b.id);
 
-  if (boards.length === 0) throw new Error("runGA needs at least one board.");
-  if (new Set(ids).size !== ids.length)
-    throw new Error("Board ids must be unique.");
-  for (const b of boards)
-    if (!(b.w > 0 && b.h > 0))
-      throw new Error(`Board ${b.id} has non-positive dimensions.`);
+	if (boards.length === 0)
+		throw new Error('runGA needs at least one board.');
+	if (new Set(ids).size !== ids.length)
+		throw new Error('Board ids must be unique.');
+	for (const b of boards) {
+		if (!(b.w > 0 && b.h > 0))
+			throw new Error(`Board ${b.id} has non-positive dimensions.`);
+	}
 
-  const warnings = preflight(boards, opts);
-  const evaluate = (c: Chromosome) =>
-    fitness(decode(c, boards, opts.kerf), limits);
+	const warnings = preflight(boards, opts);
+	const evaluate = (c: Chromosome) =>
+		fitness(decode(c, boards, opts.kerf), limits);
 
-  // --- initial population ---------------------------------------------------
-  const population: Chromosome[] = [];
-  if (seed) {
-    const adapted = adaptSeed(seed, boards, opts.kerf, limits);
-    population.push(adapted);
-    const seededCount = Math.floor(opts.populationSize * 0.3);
-    while (population.length < seededCount)
-      population.push(mutate(adapted, 0.6));
-  }
+	// --- initial population ---------------------------------------------------
+	const population: Chromosome[] = [];
+	if (seed) {
+		const adapted = adaptSeed(seed, boards, opts.kerf, limits);
+		population.push(adapted);
+		const seededCount = Math.floor(opts.populationSize * 0.3);
+		while (population.length < seededCount)
+			population.push(mutate(adapted, 0.6));
+	}
 
-  const totalArea = boards.reduce((s, b) => s + b.w * b.h, 0);
-  const targetWidths = [
-    opts.maxWidth,
-    opts.maxWidth * 0.9,
-    opts.maxWidth * 0.8,
-    opts.maxWidth * 0.7,
-    Math.sqrt(totalArea * 1.15),
-  ];
-  for (const tw of targetWidths)
-    for (const landscape of [true, false])
-      if (population.length < opts.populationSize)
-        population.push(shelfTree(boards, tw, opts.kerf, landscape));
+	const totalArea = boards.reduce((s, b) => s + b.w * b.h, 0);
+	const targetWidths = [
+		opts.maxWidth,
+		opts.maxWidth * 0.9,
+		opts.maxWidth * 0.8,
+		opts.maxWidth * 0.7,
+		Math.sqrt(totalArea * 1.15),
+	];
+	for (const tw of targetWidths) {
+		for (const landscape of [true, false]) {
+			if (population.length < opts.populationSize)
+				population.push(shelfTree(boards, tw, opts.kerf, landscape));
+		}
+	}
 
-  while (population.length < opts.populationSize)
-    population.push(randomTree(ids, Math.random() < 0.5));
+	while (population.length < opts.populationSize)
+		population.push(randomTree(ids, Math.random() < 0.5));
 
-  // --- evolution
-  // --------------------------------------------------------------
-  const fitnessHistory: number[] = [];
-  let bestChromosome = population[0];
-  let bestScore = Infinity;
-  let lastImprovement = 0;
-  let current = population;
+	// --- evolution
+	// --------------------------------------------------------------
+	const fitnessHistory: number[] = [];
+	let bestChromosome = population[0];
+	let bestScore = Infinity;
+	let lastImprovement = 0;
+	let current = population;
 
-  for (let gen = 0; gen < opts.generations; gen++) {
-    const scores = current.map(evaluate);
+	for (let gen = 0; gen < opts.generations; gen++) {
+		const scores = current.map(evaluate);
 
-    for (let i = 0; i < current.length; i++) {
-      if (scores[i] < bestScore - EPS) {
-        bestScore = scores[i];
-        bestChromosome = current[i];
-        lastImprovement = gen;
-      }
-    }
-    fitnessHistory.push(bestScore);
-    if (gen - lastImprovement >= opts.stagnationLimit) break;
+		for (let i = 0; i < current.length; i++) {
+			if (scores[i] < bestScore - EPS) {
+				bestScore = scores[i];
+				bestChromosome = current[i];
+				lastImprovement = gen;
+			}
+		}
+		fitnessHistory.push(bestScore);
+		if (gen - lastImprovement >= opts.stagnationLimit)
+			break;
 
-    const ranked = current
-      .map((c, i) => ({ c, s: scores[i] }))
-      .sort((x, y) => x.s - y.s);
-    const next: Chromosome[] = ranked.slice(0, opts.eliteCount).map((r) => r.c);
+		const ranked = current
+			.map((c, i) => ({ c, s: scores[i] }))
+			.sort((x, y) => x.s - y.s);
+		const next: Chromosome[] = ranked.slice(0, opts.eliteCount).map(r => r.c);
 
-    while (next.length < opts.populationSize) {
-      const parentA = tournamentSelect(current, scores, opts.tournamentSize);
-      const parentB = tournamentSelect(current, scores, opts.tournamentSize);
-      next.push(mutate(crossover(parentA, parentB), opts.mutationRate));
-    }
-    current = next;
-  }
+		while (next.length < opts.populationSize) {
+			const parentA = tournamentSelect(current, scores, opts.tournamentSize);
+			const parentB = tournamentSelect(current, scores, opts.tournamentSize);
+			next.push(mutate(crossover(parentA, parentB), opts.mutationRate));
+		}
+		current = next;
+	}
 
-  const panel = decode(bestChromosome, boards, opts.kerf);
-  const feasible = isFeasible(panel, limits);
-  if (!feasible && !warnings.length)
-    warnings.push(
-      `Best layout found is ${panel.width.toFixed(1)}x${panel.height.toFixed(1)} mm, over the ${opts.maxWidth}x${opts.maxHeight} mm limit.`,
-    );
+	const panel = decode(bestChromosome, boards, opts.kerf);
+	const feasible = isFeasible(panel, limits);
+	if (!feasible && !warnings.length) {
+		warnings.push(
+			`Best layout found is ${panel.width.toFixed(1)}x${panel.height.toFixed(1)} mm, over the ${opts.maxWidth}x${opts.maxHeight} mm limit.`,
+		);
+	}
 
-  return {
-    panel,
-    feasible,
-    utilization: totalArea / (panel.width * panel.height),
-    warnings,
-    fitnessHistory,
-    bestChromosome,
-  };
+	return {
+		panel,
+		feasible,
+		utilization: totalArea / (panel.width * panel.height),
+		warnings,
+		fitnessHistory,
+		bestChromosome,
+	};
 }

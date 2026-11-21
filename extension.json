@@ -1,46 +1,46 @@
 {
-  "name": "board-combine",
-  "uuid": "42c0536a11704a9592426adfab27ca62",
-  "displayName": "BoardCombine",
-  "description": "",
-  "version": "1.0.0",
-  "publisher": "",
-  "engines": {
-    "eda": "^3.2.0"
-  },
-  "license": "Apache-2.0",
-  "repository": {
-    "type": "extension-store",
-    "url": ""
-  },
-  "categories": "Other",
-  "keywords": ["Tool"],
-  "images": {
-    "logo": "./images/logo.png"
-  },
-  "homepage": "",
-  "bugs": "",
-  "activationEvents": {},
-  "entry": "./dist/index",
-  "dependentExtensions": {},
-  "headerMenus": {
-    "pcb": [
-      {
-        "id": "main",
-        "title": "BoardCombine",
-        "menuItems": [
-          {
-            "id": "main",
-            "title": "Run",
-            "registerFn": "main"
-          },
-          {
-            "id": "test",
-            "title": "Test",
-            "registerFn": "test"
-          }
-        ]
-      }
-    ]
-  }
+	"name": "board-combine",
+	"uuid": "42c0536a11704a9592426adfab27ca62",
+	"displayName": "BoardCombine",
+	"description": "",
+	"version": "1.0.0",
+	"publisher": "",
+	"engines": {
+		"eda": "^3.2.0"
+	},
+	"license": "Apache-2.0",
+	"repository": {
+		"type": "extension-store",
+		"url": ""
+	},
+	"categories": "Other",
+	"keywords": ["Tool"],
+	"images": {
+		"logo": "./images/logo.png"
+	},
+	"homepage": "",
+	"bugs": "",
+	"activationEvents": {},
+	"entry": "./dist/index",
+	"dependentExtensions": {},
+	"headerMenus": {
+		"pcb": [
+			{
+				"id": "main",
+				"title": "BoardCombine",
+				"menuItems": [
+					{
+						"id": "main",
+						"title": "Run",
+						"registerFn": "main"
+					},
+					{
+						"id": "test",
+						"title": "Test",
+						"registerFn": "test"
+					}
+				]
+			}
+		]
+	}
 }
