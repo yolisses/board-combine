@@ -53,5 +53,16 @@ export function createDesignPortalComponents(
 		}
 	};
 
-	return { createComponent, cleanup };
+	const detachComponent = (name: string) => {
+		if (!componentNames.delete(name)) {
+			return;
+		}
+		portal.detachComponent(name);
+		const index = createdHandles.lastIndexOf(name);
+		if (index >= 0) {
+			createdHandles.splice(index, 1);
+		}
+	};
+
+	return { createComponent, detachComponent, cleanup };
 }

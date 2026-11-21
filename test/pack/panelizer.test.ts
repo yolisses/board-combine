@@ -90,3 +90,17 @@ test('rejects an empty board list', () => {
 		/runGA needs at least one board/,
 	);
 });
+
+test('same seed and boards produce the same final layout', () => {
+	const boards: Board[] = [
+		{ id: 'a', w: 40, h: 30 },
+		{ id: 'b', w: 20, h: 30 },
+		{ id: 'c', w: 30, h: 20 },
+	];
+	const options = { ...smallRun, maxWidth: 100, maxHeight: 100, seed: 424242 };
+	const first = runGA(boards, options);
+	const second = runGA(boards, options);
+
+	assert.deepEqual(second.panel, first.panel);
+	assert.deepEqual(second.bestChromosome, first.bestChromosome);
+});

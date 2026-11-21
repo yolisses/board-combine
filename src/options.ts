@@ -1,12 +1,14 @@
 import type { TranslationKey } from './i18n';
 import type { GAOptions } from './pack/panelizer';
+import { createBoards } from './create/createBoards';
 import { t } from './i18n';
-import { mmToMil } from './mmToMil';
+import { milToMm, mmToMil } from './mmToMil';
+import { runGA } from './pack/panelizer';
+import { buildPanelPreviewSvg } from './preview/buildPanelPreviewSvg';
 import { createDesignPortalComponents } from './preview/DesignPortalComponents';
 import { DesignPortalEvents } from './preview/DesignPortalEvents';
 
 const ALLOW_OVER_LIMIT_KEY = 'board-combine.allow-over-limit';
-const PREVIEW_BEFORE_RUN_KEY = 'board-combine.preview-before-run';
 const PACKING_SETTINGS_KEY = 'board-combine.packing-settings';
 
 interface PackingSettings {
@@ -19,6 +21,7 @@ interface PackingSettings {
 	mutationRate: number;
 	eliteCount: number;
 	stagnationLimit: number;
+	seed: number;
 }
 
 type PackingSettingKey = keyof PackingSettings;
@@ -33,6 +36,7 @@ const DEFAULT_PACKING_SETTINGS: PackingSettings = {
 	mutationRate: 0.3,
 	eliteCount: 2,
 	stagnationLimit: 60,
+	seed: 123456789,
 };
 
 const PACKING_SETTING_FIELDS: {
@@ -50,14 +54,11 @@ const PACKING_SETTING_FIELDS: {
 	{ key: 'mutationRate', label: 'GA mutation rate (0-1)', step: 'any', min: '0' },
 	{ key: 'eliteCount', label: 'GA elite count', step: '1', min: '0' },
 	{ key: 'stagnationLimit', label: 'GA stagnation limit', step: '1', min: '1' },
+	{ key: 'seed', label: 'GA random seed', step: '1', min: '0' },
 ];
 
 export function getAllowOverLimit(): boolean {
 	return readBooleanOption(ALLOW_OVER_LIMIT_KEY);
-}
-
-export function getPreviewBeforeRun(): boolean {
-	return readBooleanOption(PREVIEW_BEFORE_RUN_KEY);
 }
 
 export function getPackingOptions(): GAOptions {
@@ -72,6 +73,7 @@ export function getPackingOptions(): GAOptions {
 		mutationRate: settings.mutationRate,
 		eliteCount: settings.eliteCount,
 		stagnationLimit: settings.stagnationLimit,
+		seed: settings.seed,
 	};
 }
 
@@ -95,7 +97,10 @@ function readPackingSettings(): PackingSettings {
 		throw new TypeError(t('Saved Board Combine options are invalid.'));
 	}
 
-	const settings = value as Partial<Record<PackingSettingKey, unknown>>;
+	const settings = {
+		...DEFAULT_PACKING_SETTINGS,
+		...(value as Partial<Record<PackingSettingKey, unknown>>),
+	};
 	for (const { key } of PACKING_SETTING_FIELDS) {
 		if (typeof settings[key] !== 'number' || !Number.isFinite(settings[key])) {
 			throw new TypeError(t('Saved Board Combine options are invalid.'));
@@ -139,6 +144,8 @@ function validatePackingSettings(settings: PackingSettings): void {
 		|| settings.eliteCount >= settings.populationSize
 		|| !isInteger(settings.stagnationLimit)
 		|| settings.stagnationLimit < 1
+		|| !isInteger(settings.seed)
+		|| settings.seed < 0
 	) {
 		throw new TypeError(t('Enter valid values for all packing settings.'));
 	}
@@ -146,7 +153,6 @@ function validatePackingSettings(settings: PackingSettings): void {
 
 export async function openOptions(): Promise<void> {
 	let allowOverLimit = false;
-	let previewBeforeRun = false;
 	let packingSettings = { ...DEFAULT_PACKING_SETTINGS };
 	let packingSettingsValues = formatPackingSettings(packingSettings);
 	try {
@@ -162,24 +168,23 @@ export async function openOptions(): Promise<void> {
 	catch (error) {
 		showReadError(error);
 	}
-	try {
-		previewBeforeRun = getPreviewBeforeRun();
-	}
-	catch (error) {
-		showReadError(error);
-	}
 
 	const portal = eda.sys_Dialog.createDesignPortal();
 	const events = new DesignPortalEvents();
-	const { createComponent, cleanup } = createDesignPortalComponents(portal, events);
+	const { createComponent, detachComponent, cleanup } = createDesignPortalComponents(portal, events);
 	let settled = false;
 	let saving = false;
+	let previewTimer: ReturnType<typeof setTimeout> | undefined;
+	let previewRequest = 0;
 
 	const close = () => {
 		if (settled) {
 			return;
 		}
 		settled = true;
+		if (previewTimer) {
+			clearTimeout(previewTimer);
+		}
 		try {
 			cleanup();
 		}
@@ -199,15 +204,11 @@ export async function openOptions(): Promise<void> {
 				ALLOW_OVER_LIMIT_KEY,
 				allowOverLimit,
 			);
-			const previewSaved = await eda.sys_Storage.setExtensionUserConfig(
-				PREVIEW_BEFORE_RUN_KEY,
-				previewBeforeRun,
-			);
 			const packingSaved = await eda.sys_Storage.setExtensionUserConfig(
 				PACKING_SETTINGS_KEY,
 				validatedPackingSettings,
 			);
-			if (!limitSaved || !previewSaved || !packingSaved) {
+			if (!limitSaved || !packingSaved) {
 				throw new Error(t('EasyEDA Pro did not save the setting.'));
 			}
 			close();
@@ -222,6 +223,91 @@ export async function openOptions(): Promise<void> {
 		finally {
 			saving = false;
 		}
+	};
+
+	const rerunPreview = async () => {
+		const request = ++previewRequest;
+		detachComponent('preview-status');
+		detachComponent('preview-image');
+		try {
+			const settings = parsePackingSettings(packingSettingsValues);
+			await createComponent(
+				'preview-status',
+				'Text',
+				{ value: t('Running preview...'), fontSize: 12 },
+				'preview-content',
+			);
+
+			const boards = await createBoards();
+			if (request !== previewRequest || settled) {
+				return;
+			}
+			if (boards.length === 0) {
+				throw new Error(t('No PCB board outlines were found in this document.'));
+			}
+			const result = runGA(
+				boards.map(board => ({
+					id: board.id,
+					w: board.rect.size.x,
+					h: board.rect.size.y,
+				})),
+				{
+					kerf: mmToMil(settings.kerfMm),
+					maxWidth: mmToMil(settings.maxWidthMm),
+					maxHeight: mmToMil(settings.maxHeightMm),
+					populationSize: settings.populationSize,
+					generations: settings.generations,
+					tournamentSize: settings.tournamentSize,
+					mutationRate: settings.mutationRate,
+					eliteCount: settings.eliteCount,
+					stagnationLimit: settings.stagnationLimit,
+					seed: settings.seed,
+				},
+			);
+
+			detachComponent('preview-status');
+			await createComponent(
+				'preview-status',
+				'Text',
+				{
+					value: `${t('Panel preview')}: ${milToMm(result.panel.width).toFixed(1)} x ${milToMm(result.panel.height).toFixed(1)} mm${result.feasible ? '' : ` - ${t('This layout exceeds the configured panel-size limit.')}`}`,
+					fontSize: 12,
+					color: result.feasible ? undefined : '#b91c1c',
+				},
+				'preview-content',
+			);
+			await createComponent(
+				'preview-image',
+				'Image',
+				{
+					src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildPanelPreviewSvg(result.panel))}`,
+					title: t('Panel layout preview'),
+				},
+				'preview-content',
+			);
+		}
+		catch (error) {
+			if (request !== previewRequest || settled) {
+				return;
+			}
+			detachComponent('preview-status');
+			const detail = error instanceof Error ? error.message : String(error);
+			await createComponent(
+				'preview-status',
+				'Text',
+				{ value: detail, fontSize: 12, color: '#b91c1c' },
+				'preview-content',
+			);
+		}
+	};
+
+	const schedulePreview = () => {
+		if (previewTimer) {
+			clearTimeout(previewTimer);
+		}
+		previewTimer = setTimeout(() => {
+			void rerunPreview();
+		}, 300);
 	};
 
 	try {
@@ -260,6 +346,7 @@ export async function openOptions(): Promise<void> {
 					...events.register('onChange', (value) => {
 						if (typeof value === 'string') {
 							packingSettingsValues[key] = value;
+							schedulePreview();
 						}
 					}),
 				},
@@ -281,28 +368,18 @@ export async function openOptions(): Promise<void> {
 			'content',
 		);
 		await createComponent(
-			'preview-option',
-			'CheckBox',
-			{
-				checked: previewBeforeRun,
-				text: t('Preview layout before applying'),
-				...events.register('onChange', (value) => {
-					if (typeof value === 'boolean') {
-						previewBeforeRun = value;
-					}
-				}),
-			},
+			'preview-title',
+			'Text',
+			{ value: t('Layout preview'), fontSize: 14 },
 			'content',
 		);
 		await createComponent(
-			'preview-description',
-			'Text',
-			{
-				value: t('Preview is off by default. When enabled, Run shows a layout preview before modifying the PCB.'),
-				fontSize: 12,
-			},
+			'preview-content',
+			'Flex',
+			{ direction: 'column', gap: 8, width: '100%' },
 			'content',
 		);
+		await rerunPreview();
 		await createComponent(
 			'actions',
 			'Flex',

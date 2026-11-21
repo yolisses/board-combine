@@ -7,9 +7,8 @@ import { removeBoardFromDesignators } from './designators/removeBoardFromDesigna
 import { drawCutLines } from './drawCutLines';
 import { t } from './i18n';
 import { milToMm } from './mmToMil';
-import { getAllowOverLimit, getPackingOptions, getPreviewBeforeRun } from './options';
+import { getAllowOverLimit, getPackingOptions } from './options';
 import { runGA } from './pack/panelizer';
-import { showLayoutPreview } from './preview/showLayoutPreview';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
 
 export async function main() {
@@ -17,7 +16,6 @@ export async function main() {
 
 	try {
 		const allowOverLimit = getAllowOverLimit();
-		const previewBeforeRun = getPreviewBeforeRun();
 		const packingOptions = getPackingOptions();
 		eda.sys_Message.showToastMessage(
 			t('Starting genetic algorithmic search'),
@@ -46,15 +44,7 @@ export async function main() {
 		}
 
 		let shouldApply = true;
-		if (previewBeforeRun) {
-			shouldApply = await showLayoutPreview(
-				result.panel,
-				isOverLimit,
-				packingOptions.maxWidth,
-				packingOptions.maxHeight,
-			);
-		}
-		else if (isOverLimit) {
+		if (isOverLimit) {
 			const widthMm = milToMm(result.panel.width).toFixed(1);
 			const heightMm = milToMm(result.panel.height).toFixed(1);
 			const limitWidthMm = milToMm(packingOptions.maxWidth).toFixed(1);

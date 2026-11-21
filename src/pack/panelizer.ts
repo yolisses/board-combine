@@ -347,7 +347,20 @@ export function fitness(panel: Panel, limits: Limits): number {
 // Genetic operators
 // ---------------------------------------------------------------------------
 
-const randInt = (n: number) => Math.floor(Math.random() * n);
+let random = Math.random;
+
+function mulberry32(seed: number): () => number {
+	let state = seed >>> 0;
+	return () => {
+		state = (state + 0x6D2B79F5) >>> 0;
+		let value = state;
+		value = Math.imul(value ^ (value >>> 15), value | 1);
+		value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+		return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+	};
+}
+
+const randInt = (n: number) => Math.floor(random() * n);
 const pick = <T>(xs: T[]): T => xs[randInt(xs.length)];
 
 function shuffle<T>(xs: T[]): T[] {
@@ -363,11 +376,11 @@ function randomTree(ids: string[], balanced: boolean): TreeNode {
 	const order = shuffle(ids);
 	const build = (lo: number, hi: number): TreeNode => {
 		if (hi - lo === 1)
-			return leaf(order[lo], Math.random() < 0.5);
+			return leaf(order[lo], random() < 0.5);
 		const k = balanced
 			? lo + Math.ceil((hi - lo) / 2)
 			: lo + 1 + randInt(hi - lo - 1);
-		return split(Math.random() < 0.5 ? 'V' : 'H', build(lo, k), build(k, hi));
+		return split(random() < 0.5 ? 'V' : 'H', build(lo, k), build(k, hi));
 	};
 	return build(0, order.length);
 }
@@ -463,7 +476,7 @@ function crossover(a: Chromosome, b: Chromosome): Chromosome {
 	const order = orderCrossover(leafIds(a), leafIds(b));
 	const rotated = new Map<string, boolean>();
 	for (const id of order)
-		rotated.set(id, Math.random() < 0.5 ? rotA.get(id)! : rotB.get(id)!);
+		rotated.set(id, random() < 0.5 ? rotA.get(id)! : rotB.get(id)!);
 
 	let i = 0;
 	const go = (n: TreeNode): TreeNode => {
@@ -541,7 +554,7 @@ const reassociateMove: Move = (t) => {
 		return t;
 	const node = pick(candidates);
 	const useLeft
-		= node.a.kind === 'split' && (node.b.kind === 'leaf' || Math.random() < 0.5);
+		= node.a.kind === 'split' && (node.b.kind === 'leaf' || random() < 0.5);
 	if (useLeft) {
 		const inner = node.a as SplitNode;
 		const [A, B, C] = [inner.a, inner.b, node.b];
@@ -569,8 +582,8 @@ const moveLeafMove: Move = (t) => {
 	collect(t, leaves, []);
 	const moved = pick(leaves);
 	const rest = pruneLeaves(t, id => id === moved.id)!;
-	const dir: SplitDir = Math.random() < 0.5 ? 'V' : 'H';
-	const first = Math.random() < 0.5;
+	const dir: SplitDir = random() < 0.5 ? 'V' : 'H';
+	const first = random() < 0.5;
 	const l = leaf(moved.id, moved.rotated);
 	return transformAt(rest, randInt(countNodes(rest)), n =>
 		first ? split(dir, l, n) : split(dir, n, l));
@@ -587,7 +600,7 @@ const MOVES: Move[] = [
 
 function mutate(c: Chromosome, rate: number): Chromosome {
 	let t = cloneTree(c);
-	while (Math.random() < rate) t = pick(MOVES)(t);
+	while (random() < rate) t = pick(MOVES)(t);
 	return t;
 }
 
@@ -676,6 +689,8 @@ export interface GAOptions extends Limits {
 	kerf: number;
 	/** Stop early after this many generations without improvement. */
 	stagnationLimit: number;
+	/** Deterministic random-number seed for repeatable runs. */
+	seed: number;
 }
 
 export const DEFAULT_GA_OPTIONS: GAOptions = {
@@ -688,6 +703,7 @@ export const DEFAULT_GA_OPTIONS: GAOptions = {
 	maxWidth: 100,
 	maxHeight: 100,
 	stagnationLimit: 60,
+	seed: 123456789,
 };
 
 export interface GAResult {
@@ -739,6 +755,7 @@ export function runGA(
 	seed?: Chromosome,
 ): GAResult {
 	const opts = { ...DEFAULT_GA_OPTIONS, ...options };
+	random = mulberry32(opts.seed);
 	const limits: Limits = { maxWidth: opts.maxWidth, maxHeight: opts.maxHeight };
 	const ids = boards.map(b => b.id);
 
@@ -781,7 +798,7 @@ export function runGA(
 	}
 
 	while (population.length < opts.populationSize)
-		population.push(randomTree(ids, Math.random() < 0.5));
+		population.push(randomTree(ids, random() < 0.5));
 
 	// --- evolution
 	// --------------------------------------------------------------

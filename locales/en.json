@@ -26,6 +26,8 @@
 	"GA mutation rate (0-1)": "GA mutation rate (0-1)",
 	"GA elite count": "GA elite count",
 	"GA stagnation limit": "GA stagnation limit",
+	"GA random seed": "GA random seed",
+	"Running preview...": "Running preview...",
 	"Enter valid values for all packing settings.": "Enter valid values for all packing settings.",
 	"Layout preview": "Layout preview",
 	"Panel preview": "Panel preview",
