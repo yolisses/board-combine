@@ -23,6 +23,8 @@ uses fixed packing settings; there is no placement preview or settings menu.
   document. If an EasyEDA API operation fails after editing starts, it reports
   the error, but does not automatically roll back. The document may be partially
   modified; reopen a saved copy before continuing.
+- If no layout fits within the 100 x 100 mm limit, the plugin stops before
+  modifying the document.
 - Copper pours are not automatically rebuilt after placement. It is such because during tests it was too slow. You can use the ´Shift+B´ shortcut of the EDA to rebuild all copper pours.
 
 ## Install or build
@@ -40,6 +42,19 @@ extension version from `extension.json`. `package.json` describes the local
 build tooling and is not the source of the published extension version. Before
 publishing, inspect the archive contents and install it in a test EasyEDA Pro
 environment to verify activation and a complete run on a copy of a PCB document.
+
+## Pre-release test matrix
+
+Run each case on a copy of the PCB document and inspect the resulting layout:
+
+| Case | Verify |
+| --- | --- |
+| Several rectangular boards, including a layout that rotates a board | Every board is present once, boards do not overlap, and rotated primitives remain aligned. |
+| No board outlines | An error is reported and the document is unchanged. |
+| A board or board set that cannot fit in the 100 x 100 mm limit | The plugin reports that no feasible layout was found and does not modify the document. |
+| Irregular board outlines | The rectangular-bound packing limitation is understood and the resulting panel is suitable before use. |
+| High primitive-count boards | Placement completes without dropped or duplicated primitives; record runtime. |
+| API failure during placement, if reproducible | The error and partial-edit warning appear; confirm recovery by reopening the saved copy. |
 
 ## Issues and contributions
 

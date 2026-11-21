@@ -38,6 +38,11 @@ export async function main() {
 			maxHeight: mmToMil(100),
 			maxWidth: mmToMil(100),
 		});
+		if (!result.feasible) {
+			throw new Error(
+				'No feasible panel layout was found within the 100 x 100 mm limit. No changes were made.',
+			);
+		}
 
 		const boardsById = new Map<string, Board>();
 		boards.forEach((board) => {
