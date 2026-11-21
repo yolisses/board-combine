@@ -2,11 +2,13 @@ import type { Panel } from '../../src/pack/panelizer.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildPanelPreviewSvg } from '../../src/preview/buildPanelPreviewSvg.js';
+import { getPanelBoardOutlineSource } from '../../src/pack/panelizer.js';
 
 test('renders placed boards, rotations, cuts, and panel bounds in SVG coordinates', () => {
 	const panel: Panel = {
 		width: 100,
 		height: 80,
+		padding: 20,
 		boards: [
 			{
 				id: 'board-1',
@@ -30,9 +32,29 @@ test('renders placed boards, rotations, cuts, and panel bounds in SVG coordinate
 
 	const svg = buildPanelPreviewSvg(panel);
 
-	assert.match(svg, /viewBox="-0\.8 -0\.8 101\.6 81\.6"/);
-	assert.match(svg, /<rect x="10" y="55" width="20" height="10"/);
-	assert.match(svg, /<rect x="40" y="40" width="10" height="20"/);
+	assert.match(svg, /viewBox="-0\.8 -0\.8 141\.6 121\.6"/);
+	assert.match(svg, /<rect x="30" y="35" width="20" height="10"/);
+	assert.match(svg, /<rect x="60" y="40" width="10" height="20"/);
 	assert.match(svg, />2R<\/text>/);
-	assert.match(svg, /<line x1="0" y1="50" x2="100" y2="50"/);
+	assert.match(svg, /<line x1="20" y1="50" x2="120" y2="50"/);
+});
+
+test('creates the outline in the positive PCB quadrant using the R polygon origin', () => {
+	const panel: Panel = {
+		width: 800,
+		height: 800,
+		padding: 20,
+		boards: [],
+		cuts: [],
+	};
+
+	assert.deepEqual(getPanelBoardOutlineSource(panel), [
+		'R',
+		0,
+		840,
+		840,
+		840,
+		0,
+		0,
+	]);
 });

@@ -58,12 +58,31 @@ export interface CutLine {
 export interface Panel {
 	width: number;
 	height: number;
+	/** Padding between the packed boards and the combined board outline, in mm. */
+	padding?: number;
 	boards: PlacedBoard[];
 	/**
 	 * Ordered cut list: each cut only ever depends on cuts earlier in this array
 	 * (parents before children).
 	 */
 	cuts: CutLine[];
+}
+
+export const PANEL_PADDING = 20;
+
+export function getPanelBoardOutlineSource(
+	panel: Panel,
+): Array<string | number> {
+	const padding = panel.padding ?? PANEL_PADDING;
+	return [
+		'R',
+		0,
+		panel.height + 2 * padding,
+		panel.width + 2 * padding,
+		panel.height + 2 * padding,
+		0,
+		0,
+	];
 }
 
 const EPS = 1e-9;
@@ -286,7 +305,13 @@ export function decode(
 	};
 	place(chromosome, 0, 0, root.w, root.h);
 
-	return { width: root.w, height: root.h, boards: placed, cuts };
+	return {
+		width: root.w,
+		height: root.h,
+		padding: PANEL_PADDING,
+		boards: placed,
+		cuts,
+	};
 }
 
 // ---------------------------------------------------------------------------

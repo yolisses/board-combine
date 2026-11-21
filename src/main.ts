@@ -2,7 +2,10 @@ import type { Board } from './Board';
 import type { Vector2 } from './geometry/Vector2';
 import type { Board as GaBoard } from './pack/panelizer';
 import { createBoards } from './create/createBoards';
-import { createPanelBoardOutline } from './createPanelBoardOutline';
+import {
+	createPanelBoardOutline,
+	getPanelPadding,
+} from './createPanelBoardOutline';
 import { removeBoardFromDesignators } from './designators/removeBoardFromDesignators';
 import { drawCutLines } from './drawCutLines';
 import { t } from './i18n';
@@ -83,9 +86,14 @@ export async function main() {
 				throw new Error(`No source board found for ${placedGaBoard.id}.`);
 			}
 
+			const padding = getPanelPadding(result.panel);
 			const offset: Vector2 = {
-				x: placedGaBoard.x - board.rect.position.x,
-				y: -placedGaBoard.y - board.rect.position.y,
+				x: padding + placedGaBoard.x - board.rect.position.x,
+				y:
+					padding
+					+ result.panel.height
+					- placedGaBoard.y
+					- board.rect.position.y,
 			};
 			return { board, offset, rotated: placedGaBoard.rotated };
 		});
