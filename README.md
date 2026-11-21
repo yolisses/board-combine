@@ -38,6 +38,18 @@ EasyEDA Pro's display language.
   confirmation before modifying the document.
 - Copper pours are not automatically rebuilt after placement. It is such because during tests it was too slow. You can use the ´Shift+B´ shortcut of the EDA to rebuild all copper pours.
 
+### Design portal rendering
+
+EasyEDA Pro intermittently failed to render controls when many design-portal
+components were created in a rapid sequence. Manual comparisons found that
+generated and named component handles both worked, while creating nine fields
+without pauses often omitted controls. Creating the same components with a
+50 ms interval was reliable; delaying only the initial child creation was not.
+The Options dialog now inserts a 10 ms interval between component creations.
+It may therefore appear progressively instead of all at once. This workaround
+has been manually observed in EasyEDA Pro and is not yet verified across all
+supported versions.
+
 ## Install or build
 
 When available in the EasyEDA Pro extension store, install Board Combine from

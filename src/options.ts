@@ -2,6 +2,7 @@ import type { TranslationKey } from './i18n';
 import type { GAOptions } from './pack/panelizer';
 import { t } from './i18n';
 import { mmToMil } from './mmToMil';
+import { createDesignPortalComponents } from './preview/DesignPortalComponents';
 import { DesignPortalEvents } from './preview/DesignPortalEvents';
 
 const ALLOW_OVER_LIMIT_KEY = 'board-combine.allow-over-limit';
@@ -143,7 +144,7 @@ function validatePackingSettings(settings: PackingSettings): void {
 	}
 }
 
-export function openOptions(): void {
+export async function openOptions(): Promise<void> {
 	let allowOverLimit = false;
 	let previewBeforeRun = false;
 	let packingSettings = { ...DEFAULT_PACKING_SETTINGS };
@@ -170,21 +171,13 @@ export function openOptions(): void {
 
 	const portal = eda.sys_Dialog.createDesignPortal();
 	const events = new DesignPortalEvents();
-	const prefix = `board-combine-options-${crypto.randomUUID()}`;
-	const handles: string[] = [];
+	const { createComponent, cleanup } = createDesignPortalComponents(
+		portal,
+		events,
+		'board-combine-options',
+	);
 	let settled = false;
 	let saving = false;
-
-	const cleanup = () => {
-		try {
-			for (const handle of handles.reverse()) {
-				portal.detachComponent(handle);
-			}
-		}
-		finally {
-			events.clear();
-		}
-	};
 
 	const close = () => {
 		if (settled) {
@@ -197,23 +190,6 @@ export function openOptions(): void {
 		catch (error) {
 			showPortalError('Could not close Board Combine options.', error);
 		}
-	};
-
-	const createComponent = <T extends keyof ComponentPropsMap>(
-		handle: string,
-		type: T,
-		props: ComponentPropsMap[T],
-		parent?: string,
-	) => {
-		const componentHandle = `${prefix}-${handle}`;
-		portal.createComponent(
-			componentHandle,
-			type,
-			props,
-			events.dispatch,
-			parent ? `${prefix}-${parent}` : undefined,
-		);
-		handles.push(componentHandle);
 	};
 
 	const save = async () => {
@@ -253,55 +229,37 @@ export function openOptions(): void {
 	};
 
 	try {
-		createComponent(
+		await createComponent(
 			'dialog',
 			'Dialog',
 			{
 				title: t('Board Combine Options'),
 				width: 640,
-				height: 'auto',
+				height: 680,
 				modal: true,
 				...events.register('onClose', close),
 			},
 		);
-		createComponent(
+		await createComponent(
 			'content',
 			'Flex',
 			{ direction: 'column', gap: 10, padding: [16] },
 			'dialog',
 		);
-		createComponent(
+		await createComponent(
 			'packing-settings-title',
 			'Text',
 			{ value: t('Packing settings'), fontSize: 14 },
 			'content',
 		);
-		createComponent(
-			'packing-settings-grid',
-			'Grid',
-			{ columns: ['1fr', '1fr'], rowGap: 8, colGap: 16 },
-			'content',
-		);
 		for (const { key, label, step, min } of PACKING_SETTING_FIELDS) {
-			const fieldHandle = `setting-${key}`;
-			createComponent(
-				fieldHandle,
-				'Flex',
-				{ direction: 'column', gap: 3, width: '100%' },
-				'packing-settings-grid',
-			);
-			createComponent(
-				`${fieldHandle}-label`,
-				'Text',
-				{ value: t(label), fontSize: 12 },
-				fieldHandle,
-			);
-			createComponent(
-				`${fieldHandle}-input`,
+			await createComponent(
+				`setting-${key}-input`,
 				'Input',
 				{
 					type: 'number',
 					value: packingSettingsValues[key],
+					preText: t(label),
 					otherAttr: { min, step },
 					...events.register('onChange', (value) => {
 						if (typeof value === 'string') {
@@ -309,10 +267,10 @@ export function openOptions(): void {
 						}
 					}),
 				},
-				fieldHandle,
+				'content',
 			);
 		}
-		createComponent(
+		await createComponent(
 			'over-limit-option',
 			'CheckBox',
 			{
@@ -326,7 +284,7 @@ export function openOptions(): void {
 			},
 			'content',
 		);
-		createComponent(
+		await createComponent(
 			'preview-option',
 			'CheckBox',
 			{
@@ -340,7 +298,7 @@ export function openOptions(): void {
 			},
 			'content',
 		);
-		createComponent(
+		await createComponent(
 			'preview-description',
 			'Text',
 			{
@@ -349,13 +307,13 @@ export function openOptions(): void {
 			},
 			'content',
 		);
-		createComponent(
+		await createComponent(
 			'actions',
 			'Flex',
 			{ direction: 'row', alignX: 'center', gap: 12 },
 			'content',
 		);
-		createComponent(
+		await createComponent(
 			'cancel-button',
 			'Button',
 			{
@@ -364,7 +322,7 @@ export function openOptions(): void {
 			},
 			'actions',
 		);
-		createComponent(
+		await createComponent(
 			'save-button',
 			'Button',
 			{
