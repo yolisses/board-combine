@@ -38,6 +38,11 @@
 						"id": "options",
 						"title": "Options",
 						"registerFn": "openOptions"
+					},
+					{
+						"id": "minimal-modal-test",
+						"title": "Bare API Modal Test",
+						"registerFn": "openMinimalModalTest"
 					}
 				]
 			}

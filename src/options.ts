@@ -152,6 +152,10 @@ function validatePackingSettings(settings: PackingSettings): void {
 }
 
 export async function openOptions(): Promise<void> {
+	await openOptionsPage();
+}
+
+async function openOptionsPage(): Promise<void> {
 	let allowOverLimit = false;
 	let packingSettings = { ...DEFAULT_PACKING_SETTINGS };
 	let packingSettingsValues = formatPackingSettings(packingSettings);
@@ -316,8 +320,8 @@ export async function openOptions(): Promise<void> {
 			'Dialog',
 			{
 				title: t('Board Combine Options'),
-				width: 640,
-				height: 680,
+				width: 900,
+				height: 720,
 				modal: true,
 				...events.register('onClose', close),
 			},
@@ -325,14 +329,32 @@ export async function openOptions(): Promise<void> {
 		await createComponent(
 			'content',
 			'Flex',
-			{ direction: 'column', gap: 10, padding: [16] },
+			{
+				direction: 'row',
+				gap: 12,
+				padding: [16],
+				width: '100%',
+				height: '100%',
+			},
 			'dialog',
+		);
+		await createComponent(
+			'settings-column',
+			'Flex',
+			{ direction: 'column', gap: 10, width: 420, height: '100%' },
+			'content',
+		);
+		await createComponent(
+			'preview-column',
+			'Flex',
+			{ direction: 'column', gap: 8, width: 420, height: '100%' },
+			'content',
 		);
 		await createComponent(
 			'packing-settings-title',
 			'Text',
 			{ value: t('Packing settings'), fontSize: 14 },
-			'content',
+			'settings-column',
 		);
 		for (const { key, label, step, min } of PACKING_SETTING_FIELDS) {
 			await createComponent(
@@ -350,7 +372,7 @@ export async function openOptions(): Promise<void> {
 						}
 					}),
 				},
-				'content',
+				'settings-column',
 			);
 		}
 		await createComponent(
@@ -365,26 +387,26 @@ export async function openOptions(): Promise<void> {
 					}
 				}),
 			},
-			'content',
+			'settings-column',
 		);
 		await createComponent(
 			'preview-title',
 			'Text',
 			{ value: t('Layout preview'), fontSize: 14 },
-			'content',
+			'preview-column',
 		);
 		await createComponent(
 			'preview-content',
 			'Flex',
 			{ direction: 'column', gap: 8, width: '100%' },
-			'content',
+			'preview-column',
 		);
 		await rerunPreview();
 		await createComponent(
 			'actions',
 			'Flex',
 			{ direction: 'row', alignX: 'center', gap: 12 },
-			'content',
+			'settings-column',
 		);
 		await createComponent(
 			'cancel-button',
