@@ -323,6 +323,7 @@ async function openOptionsPage(): Promise<void> {
 				width: 900,
 				height: 720,
 				modal: true,
+				maxDragY: 30, // prevents blocking the fields area
 				...events.register('onClose', close),
 			},
 		);

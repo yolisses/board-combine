@@ -33,6 +33,8 @@ export function openMinimalModalTest(): void {
 			width: 400,
 			height: 180,
 			modal: true,
+			// maxDragX: 1000,
+			maxDragY: 30,
 			...events.register('onClose', close),
 		},
 		events.dispatch,
