@@ -14,7 +14,7 @@ export async function createBoardPrimitives(
 			eda.pcb_PrimitiveArc.getAll(),
 			// eda.pcb_PrimitiveAttribute.getAll(),
 			eda.pcb_PrimitiveComponent.getAll(),
-			// eda.pcb_PrimitiveDimension.getAll(),
+			eda.pcb_PrimitiveDimension.getAll(),
 			eda.pcb_PrimitiveFill.getAll(),
 			eda.pcb_PrimitiveImage.getAll(),
 			eda.pcb_PrimitiveLine.getAll(),
