@@ -38,6 +38,21 @@ export function createDesignPortalComponents(
 		await new Promise<void>(resolve => setTimeout(resolve, COMPONENT_CREATION_INTERVAL_MS));
 	};
 
+	const updateComponent = <T extends keyof ComponentPropsMap>(
+		name: string,
+		type: T,
+		props: ComponentPropsMap[T],
+	): void => {
+		if (disposed) {
+			return;
+		}
+		if (!componentNames.has(name)) {
+			throw new Error(`Unknown design portal component name: ${name}`);
+		}
+
+		portal.updateComponent(name, type, props, events.dispatch);
+	};
+
 	const cleanup = () => {
 		if (disposed) {
 			return;
@@ -64,5 +79,5 @@ export function createDesignPortalComponents(
 		}
 	};
 
-	return { createComponent, detachComponent, cleanup };
+	return { createComponent, updateComponent, detachComponent, cleanup };
 }

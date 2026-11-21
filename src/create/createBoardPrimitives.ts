@@ -1,15 +1,12 @@
+import type { Rect } from '../geometry/Rect';
 import type { Primitive } from '../primitives/Primitive';
-import { Rect } from '../geometry/Rect';
+import type { RawPrimitive } from '../primitives/RawPrimitive';
 import { createPrimitive } from './createPrimitive';
 
 type Region = [number, number, number, number];
 
-export async function createBoardPrimitives(
-	rect: Rect,
-): Promise<{ primitives: Primitive[]; bounds: Rect }> {
-	const { position, size } = rect;
-
-	const rawPrimitives = (
+export async function getBoardPrimitives(): Promise<RawPrimitive[]> {
+	return (
 		await Promise.all([
 			eda.pcb_PrimitiveArc.getAll(),
 			// eda.pcb_PrimitiveAttribute.getAll(),
@@ -27,6 +24,13 @@ export async function createBoardPrimitives(
 			eda.pcb_PrimitiveVia.getAll(),
 		])
 	).flat();
+}
+
+export async function createBoardPrimitives(
+	rect: Rect,
+	rawPrimitives: RawPrimitive[],
+): Promise<Primitive[]> {
+	const { position, size } = rect;
 
 	const region: Region = [
 		Math.min(position.x, position.x + size.x),
@@ -55,30 +59,7 @@ export async function createBoardPrimitives(
 		);
 	});
 
-	const allBounds = primitivesWithBounds.flatMap(({ bounds }) =>
-		bounds ? [bounds] : [],
+	return primitivesInRegion.map(({ rawPrimitive }) =>
+		createPrimitive(rawPrimitive, rect),
 	);
-	const bounds = allBounds.length
-		? new Rect(
-				{
-					x: Math.min(...allBounds.map(({ minX }) => minX)),
-					y: Math.max(...allBounds.map(({ maxY }) => maxY)),
-				},
-				{
-					x:
-            Math.max(...allBounds.map(({ maxX }) => maxX))
-            - Math.min(...allBounds.map(({ minX }) => minX)),
-					y:
-            Math.max(...allBounds.map(({ maxY }) => maxY))
-            - Math.min(...allBounds.map(({ minY }) => minY)),
-				},
-			)
-		: rect;
-
-	return {
-		primitives: primitivesInRegion.map(({ rawPrimitive }) =>
-			createPrimitive(rawPrimitive, rect),
-		),
-		bounds,
-	};
 }

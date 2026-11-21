@@ -1,7 +1,7 @@
 import type { Board } from './Board';
 import type { Vector2 } from './geometry/Vector2';
 import type { Board as GaBoard } from './pack/panelizer';
-import { createBoards } from './create/createBoards';
+import { createBoards, getBoardBounds } from './create/createBoards';
 import {
 	createPanelBoardOutline,
 	getPanelPadding,
@@ -25,16 +25,16 @@ export async function main() {
 			ESYS_ToastMessageType.INFO,
 		);
 
-		const boards = await createBoards();
-		if (boards.length === 0) {
+		const boardBounds = await getBoardBounds();
+		if (boardBounds.length === 0) {
 			throw new Error(t('No PCB board outlines were found in this document.'));
 		}
 
-		const gaBoards: GaBoard[] = boards.map((board) => {
+		const gaBoards: GaBoard[] = boardBounds.map(({ id, rect }) => {
 			return {
-				id: board.id,
-				w: board.rect.size.x,
-				h: board.rect.size.y,
+				id,
+				w: rect.size.x,
+				h: rect.size.y,
 			};
 		});
 
@@ -76,6 +76,7 @@ export async function main() {
 			);
 		}
 
+		const boards = await createBoards(boardBounds);
 		const boardsById = new Map<string, Board>();
 		boards.forEach((board) => {
 			boardsById.set(board.id, board);

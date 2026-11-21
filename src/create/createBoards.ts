@@ -1,24 +1,31 @@
+import type { Rect } from '../geometry/Rect';
 import { Board } from '../Board';
-import { Rect } from '../geometry/Rect';
-import { createBoardPrimitives } from './createBoardPrimitives';
+import { createBoardPrimitives, getBoardPrimitives } from './createBoardPrimitives';
 import { getBoardOutlines } from './getBoardOutlines';
 import { getOutlineBoundingRect } from './getOutlineBoundingRect';
 
-export async function createBoards(): Promise<Board[]> {
-	const boardOutlines = await getBoardOutlines();
-	const boardData = await Promise.all(
-		boardOutlines.map(async (outline) => {
-			const rect = getOutlineBoundingRect(outline);
-			const { primitives, bounds } = await createBoardPrimitives(rect);
-			return { rect, primitives, bounds };
-		}),
-	);
+export interface BoardBounds {
+	id: string;
+	rect: Rect;
+}
 
-	if (boardData.length === 0) {
+export async function getBoardBounds(): Promise<BoardBounds[]> {
+	const boardOutlines = await getBoardOutlines();
+	return boardOutlines.map(outline => ({
+		id: crypto.randomUUID(),
+		rect: getOutlineBoundingRect(outline),
+	}));
+}
+
+export async function createBoards(boardBounds: BoardBounds[]): Promise<Board[]> {
+	if (boardBounds.length === 0) {
 		return [];
 	}
-
-	return boardData.map(
-		({ rect, primitives }) => new Board(rect, primitives),
+	const rawPrimitives = await getBoardPrimitives();
+	return Promise.all(
+		boardBounds.map(async ({ id, rect }) => {
+			const primitives = await createBoardPrimitives(rect, rawPrimitives);
+			return new Board(rect, primitives, id);
+		}),
 	);
 }

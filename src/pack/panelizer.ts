@@ -228,6 +228,7 @@ export function decode(
 	chromosome: Chromosome,
 	boards: Board[],
 	kerf = 0,
+	padding = PANEL_PADDING,
 ): Panel {
 	const byId = new Map(boards.map(b => [b.id, b]));
 	const sizes = new Map<TreeNode, Size>();
@@ -308,7 +309,7 @@ export function decode(
 	return {
 		width: root.w,
 		height: root.h,
-		padding: PANEL_PADDING,
+		padding,
 		boards: placed,
 		cuts,
 	};
@@ -712,6 +713,8 @@ export interface GAOptions extends Limits {
 	eliteCount: number;
 	/** mm reserved between adjacent boards for the cutting tool. */
 	kerf: number;
+	/** Clearance between boards and the combined board outline. */
+	padding: number;
 	/** Stop early after this many generations without improvement. */
 	stagnationLimit: number;
 	/** Deterministic random-number seed for repeatable runs. */
@@ -725,6 +728,7 @@ export const DEFAULT_GA_OPTIONS: GAOptions = {
 	mutationRate: 0.3,
 	eliteCount: 2,
 	kerf: 2,
+	padding: PANEL_PADDING,
 	maxWidth: 100,
 	maxHeight: 100,
 	stagnationLimit: 60,
@@ -795,7 +799,7 @@ export function runGA(
 
 	const warnings = preflight(boards, opts);
 	const evaluate = (c: Chromosome) =>
-		fitness(decode(c, boards, opts.kerf), limits);
+		fitness(decode(c, boards, opts.kerf, opts.padding), limits);
 
 	// --- initial population ---------------------------------------------------
 	const population: Chromosome[] = [];
@@ -860,7 +864,7 @@ export function runGA(
 		current = next;
 	}
 
-	const panel = decode(bestChromosome, boards, opts.kerf);
+	const panel = decode(bestChromosome, boards, opts.kerf, opts.padding);
 	const feasible = isFeasible(panel, limits);
 	if (!feasible && !warnings.length) {
 		warnings.push(

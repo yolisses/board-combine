@@ -5,12 +5,12 @@ import { assertTraceIdsUnchanged } from './assertTraceIdsUnchanged';
 import { getTraceIds } from './getTraceIds';
 
 export class Board {
-	id = crypto.randomUUID();
 	private readonly initialSize: Vector2;
 
 	constructor(
 		public rect: Rect,
 		public primitives: Primitive[],
+		public id: string = crypto.randomUUID(),
 	) {
 		this.initialSize = { ...rect.size };
 	}

@@ -104,3 +104,12 @@ test('same seed and boards produce the same final layout', () => {
 	assert.deepEqual(second.panel, first.panel);
 	assert.deepEqual(second.bestChromosome, first.bestChromosome);
 });
+
+test('uses the configured panel padding', () => {
+	const result = runGA(
+		[{ id: 'a', w: 40, h: 30 }],
+		{ ...smallRun, padding: 8, maxWidth: 100, maxHeight: 100 },
+	);
+
+	assert.equal(result.panel.padding, 8);
+});

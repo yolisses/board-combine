@@ -1,9 +1,9 @@
 import type { TranslationKey } from './i18n';
 import type { GAOptions } from './pack/panelizer';
-import { createBoards } from './create/createBoards';
+import { getBoardBounds } from './create/createBoards';
 import { t } from './i18n';
 import { milToMm, mmToMil } from './mmToMil';
-import { runGA } from './pack/panelizer';
+import { PANEL_PADDING, runGA } from './pack/panelizer';
 import { buildPanelPreviewSvg } from './preview/buildPanelPreviewSvg';
 import { createDesignPortalComponents } from './preview/DesignPortalComponents';
 import { DesignPortalEvents } from './preview/DesignPortalEvents';
@@ -13,6 +13,7 @@ const PACKING_SETTINGS_KEY = 'board-combine.packing-settings';
 
 interface PackingSettings {
 	kerfMm: number;
+	paddingMm: number;
 	maxWidthMm: number;
 	maxHeightMm: number;
 	populationSize: number;
@@ -28,6 +29,7 @@ type PackingSettingKey = keyof PackingSettings;
 
 const DEFAULT_PACKING_SETTINGS: PackingSettings = {
 	kerfMm: 1.016,
+	paddingMm: milToMm(PANEL_PADDING),
 	maxWidthMm: 100,
 	maxHeightMm: 100,
 	populationSize: 400,
@@ -46,15 +48,16 @@ const PACKING_SETTING_FIELDS: {
 	min: string;
 }[] = [
 	{ key: 'kerfMm', label: 'Kerf (mm)', step: 'any', min: '0' },
+	{ key: 'paddingMm', label: 'Padding (mm)', step: 'any', min: '0' },
 	{ key: 'maxWidthMm', label: 'Maximum panel width (mm)', step: 'any', min: '0.001' },
 	{ key: 'maxHeightMm', label: 'Maximum panel height (mm)', step: 'any', min: '0.001' },
-	{ key: 'populationSize', label: 'GA population size', step: '1', min: '2' },
-	{ key: 'generations', label: 'GA generations', step: '1', min: '1' },
-	{ key: 'tournamentSize', label: 'GA tournament size', step: '1', min: '1' },
-	{ key: 'mutationRate', label: 'GA mutation rate (0-1)', step: 'any', min: '0' },
-	{ key: 'eliteCount', label: 'GA elite count', step: '1', min: '0' },
-	{ key: 'stagnationLimit', label: 'GA stagnation limit', step: '1', min: '1' },
-	{ key: 'seed', label: 'GA random seed', step: '1', min: '0' },
+	{ key: 'populationSize', label: 'Population size', step: '1', min: '2' },
+	{ key: 'generations', label: 'Generations', step: '1', min: '1' },
+	{ key: 'tournamentSize', label: 'Tournament size', step: '1', min: '1' },
+	{ key: 'mutationRate', label: 'Mutation rate (0-1)', step: 'any', min: '0' },
+	{ key: 'eliteCount', label: 'Elite count', step: '1', min: '0' },
+	{ key: 'stagnationLimit', label: 'Stagnation limit', step: '1', min: '1' },
+	{ key: 'seed', label: 'Random seed', step: '1', min: '0' },
 ];
 
 export function getAllowOverLimit(): boolean {
@@ -65,6 +68,7 @@ export function getPackingOptions(): GAOptions {
 	const settings = readPackingSettings();
 	return {
 		kerf: mmToMil(settings.kerfMm),
+		padding: mmToMil(settings.paddingMm),
 		maxWidth: mmToMil(settings.maxWidthMm),
 		maxHeight: mmToMil(settings.maxHeightMm),
 		populationSize: settings.populationSize,
@@ -129,6 +133,7 @@ function validatePackingSettings(settings: PackingSettings): void {
 	const isInteger = (value: number) => Number.isInteger(value);
 	if (
 		settings.kerfMm < 0
+		|| settings.paddingMm < 0
 		|| settings.maxWidthMm <= 0
 		|| settings.maxHeightMm <= 0
 		|| !isInteger(settings.populationSize)
@@ -175,11 +180,48 @@ async function openOptionsPage(): Promise<void> {
 
 	const portal = eda.sys_Dialog.createDesignPortal();
 	const events = new DesignPortalEvents();
-	const { createComponent, detachComponent, cleanup } = createDesignPortalComponents(portal, events);
+	const {
+		createComponent,
+		updateComponent,
+		detachComponent,
+		cleanup,
+	} = createDesignPortalComponents(portal, events);
 	let settled = false;
 	let saving = false;
 	let previewTimer: ReturnType<typeof setTimeout> | undefined;
 	let previewRequest = 0;
+	const settingInputEvents = new Map<PackingSettingKey, Record<string, true>>();
+
+	const getSettingInputProps = (key: PackingSettingKey) => {
+		let inputEvents = settingInputEvents.get(key);
+		if (!inputEvents) {
+			const changeEvent = events.register('onChange', (value) => {
+				if (typeof value === 'string') {
+					packingSettingsValues[key] = value;
+					schedulePreview();
+				}
+			});
+			const blurEvent = events.register('onBlur', (value) => {
+				if (typeof value === 'string' && value.trim() === '') {
+					packingSettingsValues[key] = String(DEFAULT_PACKING_SETTINGS[key]);
+					updateComponent(`setting-${key}-input`, 'Input', getSettingInputProps(key));
+					schedulePreview();
+				}
+			});
+			inputEvents = { ...changeEvent, ...blurEvent };
+			settingInputEvents.set(key, inputEvents);
+		}
+		const field = PACKING_SETTING_FIELDS.find(item => item.key === key);
+		if (!field) {
+			throw new Error(`Unknown packing setting: ${key}`);
+		}
+		return {
+			type: 'number' as const,
+			value: packingSettingsValues[key],
+			otherAttr: { min: field.min, step: field.step },
+			...inputEvents,
+		};
+	};
 
 	const close = () => {
 		if (settled) {
@@ -229,7 +271,7 @@ async function openOptionsPage(): Promise<void> {
 		}
 	};
 
-	const rerunPreview = async () => {
+	async function rerunPreview(): Promise<void> {
 		const request = ++previewRequest;
 		detachComponent('preview-status');
 		detachComponent('preview-image');
@@ -242,21 +284,22 @@ async function openOptionsPage(): Promise<void> {
 				'preview-content',
 			);
 
-			const boards = await createBoards();
+			const boardBounds = await getBoardBounds();
 			if (request !== previewRequest || settled) {
 				return;
 			}
-			if (boards.length === 0) {
+			if (boardBounds.length === 0) {
 				throw new Error(t('No PCB board outlines were found in this document.'));
 			}
 			const result = runGA(
-				boards.map(board => ({
-					id: board.id,
-					w: board.rect.size.x,
-					h: board.rect.size.y,
+				boardBounds.map(({ id, rect }) => ({
+					id,
+					w: rect.size.x,
+					h: rect.size.y,
 				})),
 				{
 					kerf: mmToMil(settings.kerfMm),
+					padding: mmToMil(settings.paddingMm),
 					maxWidth: mmToMil(settings.maxWidthMm),
 					maxHeight: mmToMil(settings.maxHeightMm),
 					populationSize: settings.populationSize,
@@ -303,16 +346,16 @@ async function openOptionsPage(): Promise<void> {
 				'preview-content',
 			);
 		}
-	};
+	}
 
-	const schedulePreview = () => {
+	function schedulePreview(): void {
 		if (previewTimer) {
 			clearTimeout(previewTimer);
 		}
 		previewTimer = setTimeout(() => {
 			void rerunPreview();
 		}, 300);
-	};
+	}
 
 	try {
 		await createComponent(
@@ -355,23 +398,44 @@ async function openOptionsPage(): Promise<void> {
 			{ value: t('Packing settings'), fontSize: 14 },
 			'settings-column',
 		);
-		for (const { key, label, step, min } of PACKING_SETTING_FIELDS) {
+		for (const { key, label } of PACKING_SETTING_FIELDS) {
+			if (key === 'populationSize') {
+				await createComponent(
+					'ga-settings-separator',
+					'Flex',
+					{ width: '100%', height: 1, backgroundColor: '#d1d5db' },
+					'settings-column',
+				);
+				await createComponent(
+					'ga-settings-title',
+					'Text',
+					{ value: t('Genetic algorithm parameters'), fontSize: 12 },
+					'settings-column',
+				);
+			}
+			await createComponent(
+				`setting-${key}-row`,
+				'Flex',
+				{ direction: 'row', alignY: 'center', gap: 8, width: '100%' },
+				'settings-column',
+			);
+			await createComponent(
+				`setting-${key}-label`,
+				'Text',
+				{ value: t(label), fontSize: 12 },
+				`setting-${key}-row`,
+			);
+			await createComponent(
+				`setting-${key}-input-container`,
+				'FlexItem',
+				{ flexRatio: 1, width: '100%' },
+				`setting-${key}-row`,
+			);
 			await createComponent(
 				`setting-${key}-input`,
 				'Input',
-				{
-					type: 'number',
-					value: packingSettingsValues[key],
-					preText: t(label),
-					otherAttr: { min, step },
-					...events.register('onChange', (value) => {
-						if (typeof value === 'string') {
-							packingSettingsValues[key] = value;
-							schedulePreview();
-						}
-					}),
-				},
-				'settings-column',
+				getSettingInputProps(key),
+				`setting-${key}-input-container`,
 			);
 		}
 		await createComponent(
@@ -400,12 +464,17 @@ async function openOptionsPage(): Promise<void> {
 			{ direction: 'column', gap: 8, width: '100%' },
 			'preview-column',
 		);
-		await rerunPreview();
 		await createComponent(
 			'actions',
 			'Flex',
-			{ direction: 'row', alignX: 'center', gap: 12 },
+			{ direction: 'row', alignX: 'center', alignY: 'center', gap: 12, width: '100%' },
 			'settings-column',
+		);
+		await createComponent(
+			'cancel-button-container',
+			'FlexItem',
+			{ flexRatio: 0 },
+			'actions',
 		);
 		await createComponent(
 			'cancel-button',
@@ -414,6 +483,12 @@ async function openOptionsPage(): Promise<void> {
 				text: t('Cancel'),
 				...events.register('onClick', close),
 			},
+			'cancel-button-container',
+		);
+		await createComponent(
+			'save-button-container',
+			'FlexItem',
+			{ flexRatio: 0 },
 			'actions',
 		);
 		await createComponent(
@@ -427,8 +502,9 @@ async function openOptionsPage(): Promise<void> {
 					void save();
 				}),
 			},
-			'actions',
+			'save-button-container',
 		);
+		void rerunPreview();
 	}
 	catch (error) {
 		settled = true;
