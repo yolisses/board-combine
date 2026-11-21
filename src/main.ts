@@ -6,9 +6,10 @@ import { createPanelBoardOutline } from './createPanelBoardOutline';
 import { removeBoardFromDesignators } from './designators/removeBoardFromDesignators';
 import { drawCutLines } from './drawCutLines';
 import { t } from './i18n';
-import { milToMm, mmToMil } from './mmToMil';
+import { mmToMil } from './mmToMil';
 import { getAllowOverLimit } from './options';
 import { runGA } from './pack/panelizer';
+import { showLayoutPreview } from './preview/showLayoutPreview';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
 
 export async function main() {
@@ -41,33 +42,22 @@ export async function main() {
 			maxHeight: mmToMil(100),
 			maxWidth: mmToMil(100),
 		});
-		if (!result.feasible) {
-			if (!allowOverLimit) {
-				throw new Error(
-					t('No feasible panel layout was found within the 100 x 100 mm limit. No changes were made.'),
-				);
-			}
+		const isOverLimit = !result.feasible;
+		if (isOverLimit && !allowOverLimit) {
+			throw new Error(
+				t('No feasible panel layout was found within the 100 x 100 mm limit. No changes were made.'),
+			);
+		}
 
-			const widthMm = milToMm(result.panel.width).toFixed(1);
-			const heightMm = milToMm(result.panel.height).toFixed(1);
-			const shouldContinue = await new Promise<boolean>((resolve) => {
-				eda.sys_Dialog.showConfirmationMessage(
-					// EasyEDA's translation API uses ${1}-style substitution tokens.
-					// eslint-disable-next-line no-template-curly-in-string
-					t('Best-fit layout is \${1} x \${2} mm, beyond the 100 x 100 mm limit. Continue?', widthMm, heightMm),
-					t('Over-limit panel warning'),
-					t('Continue'),
-					t('Cancel'),
-					resolve,
-				);
-			});
-			if (!shouldContinue) {
-				eda.sys_Message.showToastMessage(
-					t('Board Combine cancelled; no changes were made.'),
-					ESYS_ToastMessageType.INFO,
-				);
-				return;
-			}
+		const shouldApply = await showLayoutPreview(result.panel, isOverLimit);
+		if (!shouldApply) {
+			eda.sys_Message.showToastMessage(
+				t('Board Combine cancelled; no changes were made.'),
+				ESYS_ToastMessageType.INFO,
+			);
+			return;
+		}
+		if (isOverLimit) {
 			eda.sys_Message.showToastMessage(
 				t('Warning: placing an over-limit best-fit panel.'),
 				ESYS_ToastMessageType.WARNING,

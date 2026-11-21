@@ -4,6 +4,7 @@
 /build/
 /dist/*.eext
 /dist/tsconfig.tsbuildinfo
+/iframe/
 /test/
 /test-dist/
 /local/

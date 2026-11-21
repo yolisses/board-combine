@@ -12,8 +12,10 @@ boards into a single panel and draws cut lines and a panel outline.
 The plugin processes the board outlines in the active document. Packing
 parameters remain fixed; **Options** lets you choose whether the 100 x 100 mm
 limit is strict. Strict enforcement is the default and is saved as a preference.
-Allowing over-limit best-fit layouts requires confirmation before placement.
-There is no placement preview yet.
+Before any PCB edits, Run opens a graphical layout preview where you can apply
+the proposed placement or cancel. Boards are represented by rectangular bounds;
+irregular outline shapes are not shown. Over-limit best-fit layouts are marked
+in the preview and require explicit confirmation to apply.
 The plugin UI is available in English and Simplified Chinese and follows
 EasyEDA Pro's display language.
 
@@ -52,10 +54,10 @@ environment to verify activation and a complete run on a copy of a PCB document.
 
 ## Automated tests
 
-Run `npm test` to compile and run the panelizer regression tests with Node's
-built-in test runner. They cover board coverage, non-overlap, rotation,
-infeasible layouts, and empty input. They do not replace the EasyEDA Pro
-integration checks below.
+Run `npm test` to compile and run the regression tests with Node's built-in
+test runner. They cover panel coverage, non-overlap, rotation, infeasible and
+empty input, translation-file consistency, and preview SVG coordinates. They
+do not replace the EasyEDA Pro integration checks below.
 
 ## Pre-release test matrix
 
@@ -68,7 +70,8 @@ Run each case on a copy of the PCB document and inspect the resulting layout:
 | No board outlines | An error is reported and the document is unchanged. |
 | Options preference | The selected size-limit policy persists after closing and reopening the plugin. |
 | A board or board set that cannot fit in the 100 x 100 mm limit, with strict enforcement | The plugin reports that no feasible layout was found and does not modify the document. |
-| A board or board set that cannot fit in the 100 x 100 mm limit, with over-limit best-fit enabled | The proposed dimensions are shown; cancelling leaves the document unchanged, while confirming displays a warning before placement. |
+| Layout preview | Board positions, rotations, and panel dimensions are legible; cancelling leaves the document unchanged, and applying matches the preview. |
+| A board or board set that cannot fit in the 100 x 100 mm limit, with over-limit best-fit enabled | The preview marks the limit violation; cancelling leaves the document unchanged, while applying displays a warning before placement. |
 | Irregular board outlines | The rectangular-bound packing limitation is understood and the resulting panel is suitable before use. |
 | High primitive-count boards | Placement completes without dropped or duplicated primitives; record runtime. |
 | API failure during placement, if reproducible | The error and partial-edit warning appear; confirm recovery by reopening the saved copy. |
