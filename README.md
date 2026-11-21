@@ -19,8 +19,10 @@ uses fixed packing settings; there is no placement preview or settings menu.
 - The plugin changes the active PCB document, removes the original inner board
   outlines, and creates replacement cut lines and a panel outline. You may want to save a copy
   of your design before running it.
-- If an EasyEDA API operation fails during placement, the plugin does not
-  currently provide an automatic rollback.
+- The plugin validates the board set and computes a layout before modifying the
+  document. If an EasyEDA API operation fails after editing starts, it reports
+  the error, but does not automatically roll back. The document may be partially
+  modified; reopen a saved copy before continuing.
 - Copper pours are not automatically rebuilt after placement. It is such because during tests it was too slow. You can use the ´Shift+B´ shortcut of the EDA to rebuild all copper pours.
 
 ## Install or build

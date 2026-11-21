@@ -10,85 +10,106 @@ import { runGA } from './pack/panelizer';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
 
 export async function main() {
-	await removeBoardFromDesignators();
+	let changesStarted = false;
 
-	eda.sys_Message.showToastMessage(
-		'Fixed the designators',
-		ESYS_ToastMessageType.INFO,
-	);
+	try {
+		eda.sys_Message.showToastMessage(
+			'Starting genetic algorithmic search',
+			ESYS_ToastMessageType.INFO,
+		);
 
-	eda.sys_Message.showToastMessage(
-		'Starting genetic algorithmic search',
-		ESYS_ToastMessageType.INFO,
-	);
+		const boards = await createBoards();
+		if (boards.length === 0) {
+			throw new Error('No PCB board outlines were found in this document.');
+		}
 
-	const boards = await createBoards();
+		const gaBoards: GaBoard[] = boards.map((board) => {
+			return {
+				id: board.id,
+				w: board.rect.size.x,
+				h: board.rect.size.y,
+			};
+		});
 
-	console.log(boards);
+		const result = runGA(gaBoards, {
+			kerf: 40,
+			generations: 10000,
+			populationSize: 400,
+			maxHeight: mmToMil(100),
+			maxWidth: mmToMil(100),
+		});
 
-	const gaBoards: GaBoard[] = boards.map((board) => {
-		return {
-			id: board.id,
-			w: board.rect.size.x,
-			h: board.rect.size.y,
-		};
-	});
+		const boardsById = new Map<string, Board>();
+		boards.forEach((board) => {
+			boardsById.set(board.id, board);
+		});
+		const boardMoves = result.panel.boards.map((placedGaBoard) => {
+			const board = boardsById.get(placedGaBoard.id);
+			if (!board) {
+				throw new Error(`No source board found for ${placedGaBoard.id}.`);
+			}
 
-	const result = runGA(gaBoards, {
-		kerf: 40,
-		generations: 10000,
-		populationSize: 400,
-		maxHeight: mmToMil(100),
-		maxWidth: mmToMil(100),
-	});
-	eda.sys_Message.showToastMessage(
-		'Placing the boards',
-		ESYS_ToastMessageType.INFO,
-	);
+			const offset: Vector2 = {
+				x: placedGaBoard.x - board.rect.position.x,
+				y: -placedGaBoard.y - board.rect.position.y,
+			};
+			return { board, offset, rotated: placedGaBoard.rotated };
+		});
+		if (boardMoves.length !== boards.length) {
+			throw new Error('The packing algorithm did not place every board.');
+		}
 
-	const boardsById = new Map<string, Board>();
-	boards.forEach((board) => {
-		boardsById.set(board.id, board);
-	});
-	const boardMoves = result.panel.boards.map((placedGaBoard) => {
-		const board = boardsById.get(placedGaBoard.id)!;
-		const offset: Vector2 = {
-			x: placedGaBoard.x - board.rect.position.x,
-			y: -placedGaBoard.y - board.rect.position.y,
-		};
-		return { board, offset, rotated: placedGaBoard.rotated };
-	});
+		changesStarted = true;
+		await removeBoardFromDesignators();
 
-	// const traceIds = await getTraceIds();
+		eda.sys_Message.showToastMessage(
+			'Fixed the designators',
+			ESYS_ToastMessageType.INFO,
+		);
+		eda.sys_Message.showToastMessage(
+			'Placing the boards',
+			ESYS_ToastMessageType.INFO,
+		);
 
-	let firstTraceIndex = 0;
-	await Promise.all(
-		boardMoves.map(({ board, offset, rotated }) => {
-			const traceIndex = firstTraceIndex;
-			firstTraceIndex += board.traceCount;
-			return board.prepareMove(offset, rotated, traceIndex);
-		}),
-	);
-	// assertTraceIdsUnchanged(traceIds, await getTraceIds(), "prepareMove");
+		// const traceIds = await getTraceIds();
 
-	await Promise.all(boardMoves.map(({ board }) => board.movePrimitives()));
-	// assertTraceIdsUnchanged(traceIds, await getTraceIds(), "move");
+		let firstTraceIndex = 0;
+		await Promise.all(
+			boardMoves.map(({ board, offset, rotated }) => {
+				const traceIndex = firstTraceIndex;
+				firstTraceIndex += board.traceCount;
+				return board.prepareMove(offset, rotated, traceIndex);
+			}),
+		);
+		// assertTraceIdsUnchanged(traceIds, await getTraceIds(), "prepareMove");
 
-	await Promise.all(boardMoves.map(({ board }) => board.completeMove()));
-	// assertTraceIdsUnchanged(traceIds, await getTraceIds(), "completeMove");
+		await Promise.all(boardMoves.map(({ board }) => board.movePrimitives()));
+		// assertTraceIdsUnchanged(traceIds, await getTraceIds(), "move");
 
-	await eda.pcb_Document.zoomToBoardOutline();
+		await Promise.all(boardMoves.map(({ board }) => board.completeMove()));
+		// assertTraceIdsUnchanged(traceIds, await getTraceIds(), "completeMove");
 
-	eda.sys_Message.showToastMessage(
-		'BoardCombine ran successfully',
-		ESYS_ToastMessageType.SUCCESS,
-	);
+		await removeInnerBoardOutlines();
+		await drawCutLines(result.panel);
+		await createPanelBoardOutline(result.panel);
+		await eda.pcb_Document.zoomToBoardOutline();
 
-	await removeInnerBoardOutlines();
+		eda.sys_Message.showToastMessage(
+			'BoardCombine ran successfully',
+			ESYS_ToastMessageType.SUCCESS,
+		);
 
-	await drawCutLines(result.panel);
-
-	await createPanelBoardOutline(result.panel);
-
-	// await rebuildAllPours();
+		// await rebuildAllPours();
+	}
+	catch (error) {
+		const detail = error instanceof Error ? error.message : String(error);
+		const recoveryMessage = changesStarted
+			? ' The PCB may be partially modified. Reopen a saved copy; no automatic rollback is available.'
+			: '';
+		eda.sys_Message.showToastMessage(
+			`Board Combine failed: ${detail}${recoveryMessage}`,
+			ESYS_ToastMessageType.ERROR,
+		);
+		throw error;
+	}
 }
