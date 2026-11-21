@@ -171,11 +171,7 @@ export async function openOptions(): Promise<void> {
 
 	const portal = eda.sys_Dialog.createDesignPortal();
 	const events = new DesignPortalEvents();
-	const { createComponent, cleanup } = createDesignPortalComponents(
-		portal,
-		events,
-		'board-combine-options',
-	);
+	const { createComponent, cleanup } = createDesignPortalComponents(portal, events);
 	let settled = false;
 	let saving = false;
 

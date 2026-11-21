@@ -42,7 +42,8 @@ EasyEDA Pro's display language.
 
 EasyEDA Pro intermittently failed to render controls when many design-portal
 components were created in a rapid sequence. Manual comparisons found that
-generated and named component handles both worked, while creating nine fields
+named and generated component handles both worked, so handle format did not
+explain the failures. Creating nine fields
 without pauses often omitted controls. Creating the same components with a
 50 ms interval was reliable; delaying only the initial child creation was not.
 The Options dialog now inserts a 10 ms interval between component creations.

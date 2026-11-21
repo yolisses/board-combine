@@ -5,12 +5,9 @@ const COMPONENT_CREATION_INTERVAL_MS = 10;
 export function createDesignPortalComponents(
 	portal: IDesignPortal,
 	events: DesignPortalEvents,
-	namespace: string,
 ) {
-	const prefix = `${namespace}-${crypto.randomUUID()}`;
-	const componentHandles = new Map<string, string>();
+	const componentNames = new Set<string>();
 	const createdHandles: string[] = [];
-	let nextId = 0;
 	let disposed = false;
 
 	const createComponent = async <T extends keyof ComponentPropsMap>(
@@ -22,24 +19,22 @@ export function createDesignPortalComponents(
 		if (disposed) {
 			return;
 		}
-		if (componentHandles.has(name)) {
+		if (componentNames.has(name)) {
 			throw new Error(`Duplicate design portal component name: ${name}`);
 		}
-		const parentHandle = parent ? componentHandles.get(parent) : undefined;
-		if (parent && !parentHandle) {
+		if (parent && !componentNames.has(parent)) {
 			throw new Error(`Unknown design portal parent component: ${parent}`);
 		}
 
-		const componentHandle = `${prefix}-${nextId++}-${name}`;
 		portal.createComponent(
-			componentHandle,
+			name,
 			type,
 			props,
 			events.dispatch,
-			parentHandle,
+			parent,
 		);
-		componentHandles.set(name, componentHandle);
-		createdHandles.push(componentHandle);
+		componentNames.add(name);
+		createdHandles.push(name);
 		await new Promise<void>(resolve => setTimeout(resolve, COMPONENT_CREATION_INTERVAL_MS));
 	};
 
