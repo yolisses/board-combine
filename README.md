@@ -49,6 +49,7 @@ Run each case on a copy of the PCB document and inspect the resulting layout:
 
 | Case | Verify |
 | --- | --- |
+| One rectangular board outline | The run completes and replaces the outline with a panel outline. |
 | Several rectangular boards, including a layout that rotates a board | Every board is present once, boards do not overlap, and rotated primitives remain aligned. |
 | No board outlines | An error is reported and the document is unchanged. |
 | A board or board set that cannot fit in the 100 x 100 mm limit | The plugin reports that no feasible layout was found and does not modify the document. |
