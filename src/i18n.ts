@@ -15,9 +15,6 @@ export function initializeI18n(): void {
 	}
 }
 
-export function t(
-	key: TranslationKey,
-	...args: Array<number | string>
-): string {
-	return eda.sys_I18n.text(key, NAMESPACE, undefined, ...args);
+export function t(key: TranslationKey): string {
+	return eda.sys_I18n.text(key, NAMESPACE);
 }

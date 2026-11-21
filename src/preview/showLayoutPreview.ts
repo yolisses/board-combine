@@ -2,30 +2,7 @@ import type { Panel } from '../pack/panelizer';
 import { t } from '../i18n';
 import { milToMm } from '../mmToMil';
 import { buildPanelPreviewSvg } from './buildPanelPreviewSvg';
-
-interface PortalEvent {
-	data: unknown;
-	eventId: string;
-}
-
-class DesignPortalEvents {
-	private nextId = 0;
-	private readonly callbacks = new Map<string, () => void>();
-
-	readonly dispatch = (event: PortalEvent): void => {
-		this.callbacks.get(event.eventId)?.();
-	};
-
-	register(eventName: string, callback: () => void): Record<string, true> {
-		const eventId = String(this.nextId++);
-		this.callbacks.set(eventId, callback);
-		return { [`__lc_event__${eventName}:${eventId}`]: true };
-	}
-
-	clear(): void {
-		this.callbacks.clear();
-	}
-}
+import { DesignPortalEvents } from './DesignPortalEvents';
 
 export function showLayoutPreview(
 	panel: Panel,
@@ -87,7 +64,7 @@ export function showLayoutPreview(
 				'Dialog',
 				{
 					title: t('Layout preview'),
-					width: 760,
+					width: 800,
 					height: 600,
 					modal: true,
 					resizeY: true,
@@ -104,13 +81,7 @@ export function showLayoutPreview(
 				'panel-size',
 				'Text',
 				{
-					value: t(
-						// EasyEDA's translation API uses ${1}-style substitution tokens.
-						// eslint-disable-next-line no-template-curly-in-string
-						'Panel preview: \${1} x \${2} mm',
-						milToMm(panel.width).toFixed(1),
-						milToMm(panel.height).toFixed(1),
-					),
+					value: `${t('Panel preview')}: ${milToMm(panel.width).toFixed(1)} x ${milToMm(panel.height).toFixed(1)} mm`,
 					fontSize: 14,
 				},
 				'preview-content',
@@ -127,15 +98,6 @@ export function showLayoutPreview(
 				);
 			}
 			createComponent(
-				'layout-image',
-				'Image',
-				{
-					src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildPanelPreviewSvg(panel))}`,
-					title: t('Panel layout preview'),
-				},
-				'preview-content',
-			);
-			createComponent(
 				'preview-note',
 				'Text',
 				{
@@ -145,9 +107,18 @@ export function showLayoutPreview(
 				'preview-content',
 			);
 			createComponent(
+				'layout-image',
+				'Image',
+				{
+					src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildPanelPreviewSvg(panel))}`,
+					title: t('Panel layout preview'),
+				},
+				'preview-content',
+			);
+			createComponent(
 				'preview-actions',
 				'Flex',
-				{ direction: 'row', alignX: 'end', gap: 8 },
+				{ direction: 'row', alignX: 'center', gap: 12, width: '100%' },
 				'preview-content',
 			);
 			createComponent(

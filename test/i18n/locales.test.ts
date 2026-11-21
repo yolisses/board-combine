@@ -10,8 +10,11 @@ test('runtime translations contain the same non-empty message keys', () => {
 		Object.keys(simplifiedChinese).sort(),
 		Object.keys(english).sort(),
 	);
-	for (const value of Object.values(simplifiedChinese)) {
-		assert.notEqual(value.trim(), '');
+	for (const translations of [english, simplifiedChinese]) {
+		for (const value of Object.values(translations)) {
+			assert.notEqual(value.trim(), '');
+			assert.doesNotMatch(value, /\$\{\d+\}/);
+		}
 	}
 });
 

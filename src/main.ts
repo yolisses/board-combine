@@ -6,8 +6,8 @@ import { createPanelBoardOutline } from './createPanelBoardOutline';
 import { removeBoardFromDesignators } from './designators/removeBoardFromDesignators';
 import { drawCutLines } from './drawCutLines';
 import { t } from './i18n';
-import { mmToMil } from './mmToMil';
-import { getAllowOverLimit } from './options';
+import { milToMm, mmToMil } from './mmToMil';
+import { getAllowOverLimit, getPreviewBeforeRun } from './options';
 import { runGA } from './pack/panelizer';
 import { showLayoutPreview } from './preview/showLayoutPreview';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
@@ -17,6 +17,7 @@ export async function main() {
 
 	try {
 		const allowOverLimit = getAllowOverLimit();
+		const previewBeforeRun = getPreviewBeforeRun();
 		eda.sys_Message.showToastMessage(
 			t('Starting genetic algorithmic search'),
 			ESYS_ToastMessageType.INFO,
@@ -49,7 +50,23 @@ export async function main() {
 			);
 		}
 
-		const shouldApply = await showLayoutPreview(result.panel, isOverLimit);
+		let shouldApply = true;
+		if (previewBeforeRun) {
+			shouldApply = await showLayoutPreview(result.panel, isOverLimit);
+		}
+		else if (isOverLimit) {
+			const widthMm = milToMm(result.panel.width).toFixed(1);
+			const heightMm = milToMm(result.panel.height).toFixed(1);
+			shouldApply = await new Promise<boolean>((resolve) => {
+				eda.sys_Dialog.showConfirmationMessage(
+					`${t('Best-fit panel dimensions')}: ${widthMm} x ${heightMm} mm.\n${t('This layout exceeds the configured 100 x 100 mm limit.')}`,
+					t('Over-limit panel warning'),
+					t('Continue'),
+					t('Cancel'),
+					resolve,
+				);
+			});
+		}
 		if (!shouldApply) {
 			eda.sys_Message.showToastMessage(
 				t('Board Combine cancelled; no changes were made.'),
@@ -132,9 +149,7 @@ export async function main() {
 			? t(' The PCB may be partially modified. Reopen a saved copy; no automatic rollback is available.')
 			: '';
 		eda.sys_Message.showToastMessage(
-			// EasyEDA's translation API uses ${1}-style substitution tokens.
-			// eslint-disable-next-line no-template-curly-in-string
-			t('Board Combine failed: \${1}\${2}', detail, recoveryMessage),
+			`${t('Board Combine failed:')} ${detail}${recoveryMessage}`,
 			ESYS_ToastMessageType.ERROR,
 		);
 		throw error;
