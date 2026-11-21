@@ -1,25 +1,25 @@
 {
 	"name": "board-combine",
 	"uuid": "42c0536a11704a9592426adfab27ca62",
-	"displayName": "BoardCombine",
-	"description": "",
+	"displayName": "Board Combine",
+	"description": "Automatically combine multiple PCB boards into a panel.",
 	"version": "1.0.0",
-	"publisher": "",
+	"publisher": "yolisses",
 	"engines": {
 		"eda": "^3.2.0"
 	},
 	"license": "Apache-2.0",
 	"repository": {
 		"type": "extension-store",
-		"url": ""
+		"url": "https://github.com/yolisses/board-combine"
 	},
 	"categories": "Other",
-	"keywords": ["Tool"],
+	"keywords": ["PCB", "Panelization", "EasyEDA Pro"],
 	"images": {
 		"logo": "./images/logo.png"
 	},
-	"homepage": "",
-	"bugs": "",
+	"homepage": "https://github.com/yolisses/board-combine",
+	"bugs": "https://github.com/yolisses/board-combine/issues",
 	"activationEvents": {},
 	"entry": "./dist/index",
 	"dependentExtensions": {},
@@ -27,17 +27,12 @@
 		"pcb": [
 			{
 				"id": "main",
-				"title": "BoardCombine",
+				"title": "Board Combine",
 				"menuItems": [
 					{
 						"id": "main",
 						"title": "Run",
 						"registerFn": "main"
-					},
-					{
-						"id": "test",
-						"title": "Test",
-						"registerFn": "test"
 					}
 				]
 			}

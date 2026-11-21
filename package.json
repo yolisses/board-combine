@@ -2,10 +2,10 @@
 	"name": "board-combine",
 	"type": "module",
 	"version": "1.6.31",
-	"description": "JLCEDA & EasyEDA Professional Extension API Development Toolkit",
+	"description": "EasyEDA Pro plugin for automatically combining multiple PCB boards into a panel",
 	"author": "yolisses <yolisses0@gmail.com>",
 	"license": "Apache-2.0",
-	"homepage": "https://pro.lceda.cn/",
+	"homepage": "https://github.com/yolisses/board-combine",
 	"bin": {
 		"create-easyeda-api-sdk": "./build/create.js"
 	},
