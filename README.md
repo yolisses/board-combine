@@ -9,8 +9,11 @@ boards into a single panel and draws cut lines and a panel outline.
 2. Choose **Board Combine → Run** from the PCB menu.
 3. Review the resulting panel, cut lines, and outer board outline.
 
-The plugin processes the board outlines in the active document. It currently
-uses fixed packing settings; there is no placement preview or settings menu.
+The plugin processes the board outlines in the active document. Packing
+parameters remain fixed; **Options** lets you choose whether the 100 x 100 mm
+limit is strict. Strict enforcement is the default and is saved as a preference.
+Allowing over-limit best-fit layouts requires confirmation before placement.
+There is no placement preview yet.
 
 ## Important limitations
 
@@ -24,7 +27,9 @@ uses fixed packing settings; there is no placement preview or settings menu.
   the error, but does not automatically roll back. The document may be partially
   modified; reopen a saved copy before continuing.
 - If no layout fits within the 100 x 100 mm limit, the plugin stops before
-  modifying the document.
+  modifying the document when strict enforcement is enabled. If over-limit
+  best-fit is enabled, it shows the proposed dimensions and asks for
+  confirmation before modifying the document.
 - Copper pours are not automatically rebuilt after placement. It is such because during tests it was too slow. You can use the ´Shift+B´ shortcut of the EDA to rebuild all copper pours.
 
 ## Install or build
@@ -59,7 +64,9 @@ Run each case on a copy of the PCB document and inspect the resulting layout:
 | One rectangular board outline | The run completes and replaces the outline with a panel outline. |
 | Several rectangular boards, including a layout that rotates a board | Every board is present once, boards do not overlap, and rotated primitives remain aligned. |
 | No board outlines | An error is reported and the document is unchanged. |
-| A board or board set that cannot fit in the 100 x 100 mm limit | The plugin reports that no feasible layout was found and does not modify the document. |
+| Options preference | The selected size-limit policy persists after closing and reopening the plugin. |
+| A board or board set that cannot fit in the 100 x 100 mm limit, with strict enforcement | The plugin reports that no feasible layout was found and does not modify the document. |
+| A board or board set that cannot fit in the 100 x 100 mm limit, with over-limit best-fit enabled | The proposed dimensions are shown; cancelling leaves the document unchanged, while confirming displays a warning before placement. |
 | Irregular board outlines | The rectangular-bound packing limitation is understood and the resulting panel is suitable before use. |
 | High primitive-count boards | Placement completes without dropped or duplicated primitives; record runtime. |
 | API failure during placement, if reproducible | The error and partial-edit warning appear; confirm recovery by reopening the saved copy. |

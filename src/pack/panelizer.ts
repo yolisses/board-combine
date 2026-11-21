@@ -66,6 +66,8 @@ export interface Panel {
 	cuts: CutLine[];
 }
 
+const EPS = 1e-9;
+
 // ---------------------------------------------------------------------------
 // Chromosome: a slicing tree
 // ---------------------------------------------------------------------------
@@ -307,8 +309,6 @@ export interface Limits {
 	maxHeight: number;
 }
 
-const EPS = 1e-9;
-
 export function isFeasible(panel: Panel, limits: Limits): boolean {
 	return (
 		panel.width <= limits.maxWidth + EPS
@@ -432,7 +432,7 @@ function orderCrossover(a: string[], b: string[]): string[] {
 	const j = randInt(n);
 	const lo = Math.min(i, j);
 	const hi = Math.max(i, j);
-	const child: (string | null)[] = new Array(n).fill(null);
+	const child: (string | null)[] = Array.from({ length: n }, () => null);
 	const used = new Set<string>();
 	for (let k = lo; k <= hi; k++) {
 		child[k] = a[k];

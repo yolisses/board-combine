@@ -2,9 +2,9 @@
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		"incremental": false,
-		"outDir": "./test-dist",
 		"rootDir": ".",
-		"types": ["node"]
+		"types": ["node"],
+		"outDir": "./test-dist"
 	},
 	"include": [
 		"./src/pack/panelizer.ts",

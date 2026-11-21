@@ -11,5 +11,5 @@ export function packBoards(realBoards: RealBoard[]) {
 			data: realBoard,
 		};
 	});
-	const result = runGA(gaBoards);
+	return runGA(gaBoards);
 }

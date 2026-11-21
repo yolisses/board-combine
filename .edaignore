@@ -2,6 +2,11 @@
 /.husky/
 /.vscode/
 /build/
+/dist/*.eext
+/dist/tsconfig.tsbuildinfo
+/test/
+/test-dist/
+/local/
 /config/
 /coverage/
 /node_modules/
@@ -13,6 +18,9 @@
 /eslint.config.mjs
 /package-lock.json
 /package.json
+/ROADMAP.md
 /tsconfig.json
+/tsconfig.test.json
+/.edaignore
 .eslintcache
 debug.log

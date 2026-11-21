@@ -18,7 +18,6 @@ export class Attribute extends Primitive {
 	}
 
 	async move(): Promise<void> {
-		const offset = this.getBoardOffset();
 		const position = this.transformBoardPoint({
 			x: this.initialPosition.x ?? this.initialBoardPosition.x,
 			y: this.initialPosition.y ?? this.initialBoardPosition.y,

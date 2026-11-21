@@ -33,6 +33,11 @@
 						"id": "main",
 						"title": "Run",
 						"registerFn": "main"
+					},
+					{
+						"id": "options",
+						"title": "Options",
+						"registerFn": "openOptions"
 					}
 				]
 			}

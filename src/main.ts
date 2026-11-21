@@ -5,7 +5,8 @@ import { createBoards } from './create/createBoards';
 import { createPanelBoardOutline } from './createPanelBoardOutline';
 import { removeBoardFromDesignators } from './designators/removeBoardFromDesignators';
 import { drawCutLines } from './drawCutLines';
-import { mmToMil } from './mmToMil';
+import { milToMm, mmToMil } from './mmToMil';
+import { getAllowOverLimit } from './options';
 import { runGA } from './pack/panelizer';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
 
@@ -13,6 +14,7 @@ export async function main() {
 	let changesStarted = false;
 
 	try {
+		const allowOverLimit = getAllowOverLimit();
 		eda.sys_Message.showToastMessage(
 			'Starting genetic algorithmic search',
 			ESYS_ToastMessageType.INFO,
@@ -39,8 +41,33 @@ export async function main() {
 			maxWidth: mmToMil(100),
 		});
 		if (!result.feasible) {
-			throw new Error(
-				'No feasible panel layout was found within the 100 x 100 mm limit. No changes were made.',
+			if (!allowOverLimit) {
+				throw new Error(
+					'No feasible panel layout was found within the 100 x 100 mm limit. No changes were made.',
+				);
+			}
+
+			const widthMm = milToMm(result.panel.width).toFixed(1);
+			const heightMm = milToMm(result.panel.height).toFixed(1);
+			const shouldContinue = await new Promise<boolean>((resolve) => {
+				eda.sys_Dialog.showConfirmationMessage(
+					`Best-fit layout is ${widthMm} x ${heightMm} mm, beyond the 100 x 100 mm limit. Continue?`,
+					'Over-limit panel warning',
+					'Continue',
+					'Cancel',
+					resolve,
+				);
+			});
+			if (!shouldContinue) {
+				eda.sys_Message.showToastMessage(
+					'Board Combine cancelled; no changes were made.',
+					ESYS_ToastMessageType.INFO,
+				);
+				return;
+			}
+			eda.sys_Message.showToastMessage(
+				'Warning: placing an over-limit best-fit panel.',
+				ESYS_ToastMessageType.WARNING,
 			);
 		}
 

@@ -21,14 +21,14 @@ export async function createBoards(): Promise<Board[]> {
 	const allBounds = boardData.map(({ bounds }) => bounds);
 	const stagingRect = new Rect(
 		{
-			x: Math.min(...allBounds.map(({ position, size }) => position.x)),
-			y: Math.max(...allBounds.map(({ position, size }) => position.y)),
+			x: Math.min(...allBounds.map(({ position }) => position.x)),
+			y: Math.max(...allBounds.map(({ position }) => position.y)),
 		},
 		{
 			x:
-        Math.max(
-        	...allBounds.map(({ position, size }) => position.x + size.x),
-        ) - Math.min(...allBounds.map(({ position }) => position.x)),
+				Math.max(
+					...allBounds.map(({ position, size }) => position.x + size.x),
+				) - Math.min(...allBounds.map(({ position }) => position.x)),
 			y: Math.max(...allBounds.map(({ position }) => position.y))
 				- Math.min(
 					...allBounds.map(({ position, size }) => position.y - size.y),

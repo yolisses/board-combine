@@ -27,9 +27,9 @@ export class StringPrimitive extends Primitive {
 			x: position.x,
 			y: position.y,
 			rotation:
-        (this.getBoardRotation(this.initialRotation)
-        	+ (this.boardRect.rotated && isBottomLayer ? 180 : 0))
-       	% 360,
+				(this.getBoardRotation(this.initialRotation)
+					+ (this.boardRect.rotated && isBottomLayer ? 180 : 0))
+				% 360,
 		});
 	}
 }
