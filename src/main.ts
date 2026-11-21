@@ -5,6 +5,7 @@ import { createBoards } from './create/createBoards';
 import { createPanelBoardOutline } from './createPanelBoardOutline';
 import { removeBoardFromDesignators } from './designators/removeBoardFromDesignators';
 import { drawCutLines } from './drawCutLines';
+import { t } from './i18n';
 import { milToMm, mmToMil } from './mmToMil';
 import { getAllowOverLimit } from './options';
 import { runGA } from './pack/panelizer';
@@ -16,13 +17,13 @@ export async function main() {
 	try {
 		const allowOverLimit = getAllowOverLimit();
 		eda.sys_Message.showToastMessage(
-			'Starting genetic algorithmic search',
+			t('Starting genetic algorithmic search'),
 			ESYS_ToastMessageType.INFO,
 		);
 
 		const boards = await createBoards();
 		if (boards.length === 0) {
-			throw new Error('No PCB board outlines were found in this document.');
+			throw new Error(t('No PCB board outlines were found in this document.'));
 		}
 
 		const gaBoards: GaBoard[] = boards.map((board) => {
@@ -43,7 +44,7 @@ export async function main() {
 		if (!result.feasible) {
 			if (!allowOverLimit) {
 				throw new Error(
-					'No feasible panel layout was found within the 100 x 100 mm limit. No changes were made.',
+					t('No feasible panel layout was found within the 100 x 100 mm limit. No changes were made.'),
 				);
 			}
 
@@ -51,22 +52,24 @@ export async function main() {
 			const heightMm = milToMm(result.panel.height).toFixed(1);
 			const shouldContinue = await new Promise<boolean>((resolve) => {
 				eda.sys_Dialog.showConfirmationMessage(
-					`Best-fit layout is ${widthMm} x ${heightMm} mm, beyond the 100 x 100 mm limit. Continue?`,
-					'Over-limit panel warning',
-					'Continue',
-					'Cancel',
+					// EasyEDA's translation API uses ${1}-style substitution tokens.
+					// eslint-disable-next-line no-template-curly-in-string
+					t('Best-fit layout is \${1} x \${2} mm, beyond the 100 x 100 mm limit. Continue?', widthMm, heightMm),
+					t('Over-limit panel warning'),
+					t('Continue'),
+					t('Cancel'),
 					resolve,
 				);
 			});
 			if (!shouldContinue) {
 				eda.sys_Message.showToastMessage(
-					'Board Combine cancelled; no changes were made.',
+					t('Board Combine cancelled; no changes were made.'),
 					ESYS_ToastMessageType.INFO,
 				);
 				return;
 			}
 			eda.sys_Message.showToastMessage(
-				'Warning: placing an over-limit best-fit panel.',
+				t('Warning: placing an over-limit best-fit panel.'),
 				ESYS_ToastMessageType.WARNING,
 			);
 		}
@@ -95,11 +98,11 @@ export async function main() {
 		await removeBoardFromDesignators();
 
 		eda.sys_Message.showToastMessage(
-			'Fixed the designators',
+			t('Fixed the designators'),
 			ESYS_ToastMessageType.INFO,
 		);
 		eda.sys_Message.showToastMessage(
-			'Placing the boards',
+			t('Placing the boards'),
 			ESYS_ToastMessageType.INFO,
 		);
 
@@ -127,7 +130,7 @@ export async function main() {
 		await eda.pcb_Document.zoomToBoardOutline();
 
 		eda.sys_Message.showToastMessage(
-			'BoardCombine ran successfully',
+			t('Board Combine ran successfully.'),
 			ESYS_ToastMessageType.SUCCESS,
 		);
 
@@ -136,10 +139,12 @@ export async function main() {
 	catch (error) {
 		const detail = error instanceof Error ? error.message : String(error);
 		const recoveryMessage = changesStarted
-			? ' The PCB may be partially modified. Reopen a saved copy; no automatic rollback is available.'
+			? t(' The PCB may be partially modified. Reopen a saved copy; no automatic rollback is available.')
 			: '';
 		eda.sys_Message.showToastMessage(
-			`Board Combine failed: ${detail}${recoveryMessage}`,
+			// EasyEDA's translation API uses ${1}-style substitution tokens.
+			// eslint-disable-next-line no-template-curly-in-string
+			t('Board Combine failed: \${1}\${2}', detail, recoveryMessage),
 			ESYS_ToastMessageType.ERROR,
 		);
 		throw error;

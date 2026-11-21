@@ -1,3 +1,5 @@
+import { t } from './i18n';
+
 const ALLOW_OVER_LIMIT_KEY = 'board-combine.allow-over-limit';
 
 export function getAllowOverLimit(): boolean {
@@ -8,7 +10,7 @@ export function getAllowOverLimit(): boolean {
 		return false;
 	}
 	if (typeof value !== 'boolean') {
-		throw new TypeError('Saved Board Combine options are invalid.');
+		throw new TypeError(t('Saved Board Combine options are invalid.'));
 	}
 	return value;
 }
@@ -21,16 +23,21 @@ export function openOptions(): void {
 	catch (error) {
 		const detail = error instanceof Error ? error.message : String(error);
 		eda.sys_Message.showToastMessage(
-			`Could not read Board Combine options: ${detail}`,
+			// EasyEDA's translation API uses ${1}-style substitution tokens.
+			// eslint-disable-next-line no-template-curly-in-string
+			t('Could not read Board Combine options: \${1}', detail),
 			ESYS_ToastMessageType.ERROR,
 		);
 	}
 
 	eda.sys_Dialog.showConfirmationMessage(
-		`${allowOverLimit ? 'Current setting: over-limit best-fit is allowed.' : 'Current setting: enforce the 100 x 100 mm limit.'}\nChoose whether to allow a best-fit layout beyond the limit.`,
-		'Board Combine Options',
-		'Allow best-fit',
-		'Enforce limit',
+		[
+			t(allowOverLimit ? 'Current setting: over-limit best-fit is allowed.' : 'Current setting: enforce the 100 x 100 mm limit.'),
+			t('Choose whether to allow a best-fit layout beyond the limit.'),
+		].join('\n'),
+		t('Board Combine Options'),
+		t('Allow best-fit'),
+		t('Enforce limit'),
 		(allow) => {
 			void saveAllowOverLimit(allow);
 		},
@@ -44,12 +51,12 @@ async function saveAllowOverLimit(allow: boolean): Promise<void> {
 			allow,
 		);
 		if (!saved) {
-			throw new Error('EasyEDA Pro did not save the setting.');
+			throw new Error(t('EasyEDA Pro did not save the setting.'));
 		}
 		eda.sys_Message.showToastMessage(
 			allow
-				? 'Over-limit best-fit layouts are enabled.'
-				: 'The 100 x 100 mm limit is enforced.',
+				? t('Over-limit best-fit layouts are enabled.')
+				: t('The 100 x 100 mm limit is enforced.'),
 			ESYS_ToastMessageType.SUCCESS,
 		);
 	}
@@ -57,7 +64,9 @@ async function saveAllowOverLimit(allow: boolean): Promise<void> {
 		const detail = error instanceof Error ? error.message : String(error);
 		console.error('Failed to save Board Combine options', error);
 		eda.sys_Message.showToastMessage(
-			`Could not save Board Combine options: ${detail}`,
+			// EasyEDA's translation API uses ${1}-style substitution tokens.
+			// eslint-disable-next-line no-template-curly-in-string
+			t('Could not save Board Combine options: \${1}', detail),
 			ESYS_ToastMessageType.ERROR,
 		);
 	}

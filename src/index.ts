@@ -17,10 +17,13 @@
  * https://prodocs.easyeda.com/en/api/guide/
  */
 
+import { initializeI18n } from './i18n';
 import { main } from './main';
 import { openOptions } from './options';
 
 // eslint-disable-next-line unused-imports/no-unused-vars
-export function activate(status?: 'onStartupFinished', arg?: string): void {}
+export function activate(status?: 'onStartupFinished', arg?: string): void {
+	initializeI18n();
+}
 
 export { main, openOptions };

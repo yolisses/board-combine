@@ -1,3 +1,6 @@
 {
-	"About...": "关于..."
+	"Board Combine": "PCB 拼板",
+	"Automatically combine multiple PCB boards into a panel.": "自动将多个 PCB 板拼合为一个拼板。",
+	"Run": "运行",
+	"Options": "选项"
 }

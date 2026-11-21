@@ -14,6 +14,8 @@ parameters remain fixed; **Options** lets you choose whether the 100 x 100 mm
 limit is strict. Strict enforcement is the default and is saved as a preference.
 Allowing over-limit best-fit layouts requires confirmation before placement.
 There is no placement preview yet.
+The plugin UI is available in English and Simplified Chinese and follows
+EasyEDA Pro's display language.
 
 ## Important limitations
 
