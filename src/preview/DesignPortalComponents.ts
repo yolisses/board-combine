@@ -81,3 +81,7 @@ export function createDesignPortalComponents(
 
 	return { createComponent, updateComponent, detachComponent, cleanup };
 }
+
+export type CreateDesignPortalComponent = ReturnType<
+	typeof createDesignPortalComponents
+>['createComponent'];

@@ -6,7 +6,10 @@ import type {
 import { t } from '../i18n';
 import { createDesignPortalComponents } from '../preview/DesignPortalComponents';
 import { DesignPortalEvents } from '../preview/DesignPortalEvents';
-import { getDisplayLengthUnit, getLengthSettingLabel } from './lengthUnits';
+import { addGeneticAlgorithmOptions } from './addGeneticAlgorithmOptions';
+import { addOutputBoardOptions } from './addOutputBoardOptions';
+import { addPackingSettingRow } from './addPackingSettingRow';
+import { getDisplayLengthUnit } from './lengthUnits';
 import { createOptionsPreview } from './optionsPreview';
 import {
 	DEFAULT_CUT_LINE_MODE,
@@ -183,98 +186,27 @@ export async function showOptionsMenu(): Promise<void> {
 			{ direction: 'column', gap: 8, width: 420, height: '100%' },
 			'content',
 		);
-		for (const { key, label } of PACKING_SETTING_FIELDS) {
-			if (key === 'populationSize') {
-				await createComponent(
-					'ga-settings-separator',
-					'Flex',
-					{ width: '100%', height: 1, backgroundColor: '#d1d5db' },
-					'settings-column',
-				);
-				await createComponent(
-					'ga-settings-title',
-					'Text',
-					{ value: t('Genetic algorithm parameters'), fontSize: 12 },
-					'settings-column',
-				);
-			}
-			await createComponent(
-				`setting-${key}-row`,
-				'Flex',
-				{ direction: 'row', alignY: 'center', gap: 8, width: '100%' },
-				'settings-column',
+		for (const key of ['kerfMm', 'paddingMm', 'maxWidthMm', 'maxHeightMm'] as const) {
+			await addPackingSettingRow(
+				createComponent,
+				key,
+				displayUnit,
+				getSettingInputProps,
 			);
-			await createComponent(
-				`setting-${key}-label`,
-				'Text',
-				{
-					value: key === 'kerfMm' || key === 'paddingMm'
-						? getLengthSettingLabel(label, displayUnit)
-						: t(label),
-					fontSize: 12,
-				},
-				`setting-${key}-row`,
-			);
-			await createComponent(
-				`setting-${key}-input-container`,
-				'FlexItem',
-				{ flexRatio: 1, width: '100%' },
-				`setting-${key}-row`,
-			);
-			await createComponent(
-				`setting-${key}-input`,
-				'Input',
-				getSettingInputProps(key),
-				`setting-${key}-input-container`,
-			);
-			if (key === 'maxHeightMm') {
-				await createComponent(
-					'cut-line-mode-title',
-					'Text',
-					{ value: t('Cut line output'), fontSize: 12 },
-					'settings-column',
-				);
-				await createComponent(
-					'cut-line-mode',
-					'RadioGroup',
-					{
-						group: [
-							{ value: 'disabled', text: t('Disabled') },
-							{ value: 'solder-mask', text: t('Solder mask') },
-							{ value: 'silkscreen', text: t('Silkscreen') },
-							{ value: 'v-cut', text: t('V-cut') },
-						],
-						selectedValue: cutLineMode,
-						gap: 8,
-						...events.register('onChange', (value) => {
-							if (
-								value === 'disabled'
-								|| value === 'solder-mask'
-								|| value === 'silkscreen'
-								|| value === 'v-cut'
-							) {
-								cutLineMode = value;
-							}
-						}),
-					},
-					'settings-column',
-				);
-				await createComponent(
-					'remove-board-affixes-option',
-					'CheckBox',
-					{
-						checked: removeBoardAffixes,
-						text: t('Remove board affixes from designators'),
-						...events.register('onChange', (value) => {
-							if (typeof value === 'boolean') {
-								removeBoardAffixes = value;
-							}
-						}),
-					},
-					'settings-column',
-				);
-			}
 		}
+		await addOutputBoardOptions(
+			createComponent,
+			events,
+			cutLineMode,
+			(value) => {
+				cutLineMode = value;
+			},
+			removeBoardAffixes,
+			(value) => {
+				removeBoardAffixes = value;
+			},
+		);
+		await addGeneticAlgorithmOptions(createComponent, displayUnit, getSettingInputProps);
 		await createComponent(
 			'over-limit-option',
 			'CheckBox',
