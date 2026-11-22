@@ -39,6 +39,9 @@ export function openMinimalModalTest(): void {
 		},
 		events.dispatch,
 	);
+	portal.createComponent('minimal-board', 'Board', {
+		title: 'Test 1',
+	}, events.dispatch, 'minimal-modal-test-dialog');
 	portal.createComponent(
 		'minimal-modal-test-input',
 		'Input',
@@ -47,7 +50,7 @@ export function openMinimalModalTest(): void {
 			value: 'Click here and try typing',
 		},
 		events.dispatch,
-		'minimal-modal-test-dialog',
+		'minimal-board',
 	);
 	portal.createComponent(
 		'minimal-modal-test-close',

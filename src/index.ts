@@ -19,7 +19,7 @@
 
 import { initializeI18n } from './i18n';
 import { main } from './main';
-import { openMinimalModalTest } from './minimalModalTest';
+import { openMinimalModalTest } from './openMinimalModalTest';
 import { showOptionsMenu } from './optionsMenu/showOptionsMenu';
 
 // eslint-disable-next-line unused-imports/no-unused-vars
