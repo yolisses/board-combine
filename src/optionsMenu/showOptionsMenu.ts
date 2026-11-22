@@ -1,3 +1,4 @@
+import type { TranslationKey } from '../i18n';
 import type { DisplayLengthUnit } from './lengthUnits';
 import type {
 	CutLineMode,
@@ -283,33 +284,22 @@ export async function showOptionsMenu(): Promise<void> {
 }
 
 function showReadError(error: unknown): void {
-	const detail = error instanceof Error ? error.message : String(error);
-	console.error('Failed to read Board Combine options', error);
-	eda.sys_Message.showToastMessage(
-		`${t('Could not read Board Combine options')}: ${detail}`,
-		ESYS_ToastMessageType.ERROR,
-	);
+	showOptionError('Could not read Board Combine options', error);
 }
 
 function showUnitReadError(error: unknown): void {
-	const detail = error instanceof Error ? error.message : String(error);
-	console.error('Failed to read the current display unit', error);
-	eda.sys_Message.showToastMessage(
-		`${t('Could not read the current display unit')}: ${detail}`,
-		ESYS_ToastMessageType.ERROR,
-	);
+	showOptionError('Could not read the current display unit', error);
 }
 
 function showSaveError(error: unknown): void {
-	const detail = error instanceof Error ? error.message : String(error);
-	console.error('Failed to save Board Combine options', error);
-	eda.sys_Message.showToastMessage(
-		`${t('Could not save Board Combine options')}: ${detail}`,
-		ESYS_ToastMessageType.ERROR,
-	);
+	showOptionError('Could not save Board Combine options', error);
 }
 
 function showPortalError(message: 'Could not close Board Combine options.' | 'Could not open Board Combine options.', error: unknown): void {
+	showOptionError(message, error);
+}
+
+function showOptionError(message: TranslationKey, error: unknown): void {
 	const detail = error instanceof Error ? error.message : String(error);
 	console.error(message, error);
 	eda.sys_Message.showToastMessage(
