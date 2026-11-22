@@ -20,11 +20,11 @@
 import { initializeI18n } from './i18n';
 import { main } from './main';
 import { openMinimalModalTest } from './minimalModalTest';
-import { openOptions } from './options';
+import { showOptionsMenu } from './optionsMenu/showOptionsMenu';
 
 // eslint-disable-next-line unused-imports/no-unused-vars
 export function activate(status?: 'onStartupFinished', arg?: string): void {
 	initializeI18n();
 }
 
-export { main, openMinimalModalTest, openOptions };
+export { main, openMinimalModalTest, showOptionsMenu };

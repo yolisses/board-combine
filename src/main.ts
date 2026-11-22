@@ -10,7 +10,7 @@ import { removeBoardFromDesignators } from './designators/removeBoardFromDesigna
 import { drawCutLines } from './drawCutLines';
 import { t } from './i18n';
 import { milToMm } from './mmToMil';
-import { getAllowOverLimit, getPackingOptions } from './options';
+import { getAllowOverLimit, getPackingOptions } from './optionsMenu/packingSettings';
 import { runGA } from './pack/panelizer';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
 

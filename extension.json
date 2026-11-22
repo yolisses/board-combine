@@ -37,7 +37,7 @@
 					{
 						"id": "options",
 						"title": "Options",
-						"registerFn": "openOptions"
+						"registerFn": "showOptionsMenu"
 					},
 					{
 						"id": "minimal-modal-test",
