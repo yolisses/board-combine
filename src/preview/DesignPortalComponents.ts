@@ -1,6 +1,6 @@
 import type { DesignPortalEvents } from './DesignPortalEvents';
 
-const COMPONENT_CREATION_INTERVAL_MS = 10;
+const COMPONENT_CREATION_INTERVAL_MS = 1;
 
 export function createDesignPortalComponents(
 	portal: IDesignPortal,
