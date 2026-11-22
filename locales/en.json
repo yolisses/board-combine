@@ -47,7 +47,7 @@
 	"Allow over-limit best-fit layouts": "Allow over-limit best-fit layouts",
 	"Preview layout before applying": "Preview layout before applying",
 	"Preview is off by default. When enabled, Run shows a layout preview before modifying the PCB.": "Preview is off by default. When enabled, Run shows a layout preview before modifying the PCB.",
-	"Save options": "Save options",
+	"Save": "Save",
 	"Options saved.": "Options saved.",
 	"EasyEDA Pro did not save the setting.": "EasyEDA Pro did not save the setting.",
 	"Could not open Board Combine options.": "Could not open Board Combine options.",

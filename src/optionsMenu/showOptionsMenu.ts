@@ -160,6 +160,7 @@ export async function showOptionsMenu(): Promise<void> {
 				title: t('Board Combine Options'),
 				modal: true,
 				maxDragY: 30,
+				height: 640,
 				...events.register('onClose', close),
 			},
 		);
@@ -259,7 +260,7 @@ export async function showOptionsMenu(): Promise<void> {
 			'save-button',
 			'Button',
 			{
-				text: t('Save options'),
+				text: t('Save'),
 				type: 'primary',
 				triggerEnter: true,
 				...events.register('onClick', () => {

@@ -47,7 +47,7 @@
 	"Allow over-limit best-fit layouts": "允许超出尺寸限制的最佳布局",
 	"Preview layout before applying": "应用前预览布局",
 	"Preview is off by default. When enabled, Run shows a layout preview before modifying the PCB.": "预览默认关闭。启用后，运行拼板前会显示布局预览，不会立即修改 PCB。",
-	"Save options": "保存选项",
+	"Save": "保存",
 	"Options saved.": "选项已保存。",
 	"EasyEDA Pro did not save the setting.": "EasyEDA Pro 未能保存设置。",
 	"Could not open Board Combine options.": "无法打开拼板选项。",
