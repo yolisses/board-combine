@@ -7,7 +7,7 @@ export function buildPanelPreviewSvg(panel: Panel): string {
 	const boardRects = panel.boards
 		.map((board, index) => {
 			const y = padding + board.y;
-			const label = `${index + 1}${board.rotated ? 'R' : ''}`;
+			const label = `${index + 1}`;
 			const fontSize = Math.min(board.w, board.h) * 0.3;
 			return `<g><rect x="${padding + board.x}" y="${y}" width="${board.w}" height="${board.h}" rx="${strokeWidth}" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="${strokeWidth * 0.65}"/><text x="${padding + board.x + board.w / 2}" y="${y + board.h / 2}" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="${fontSize}" fill="#172554">${label}</text></g>`;
 		})
@@ -15,6 +15,8 @@ export function buildPanelPreviewSvg(panel: Panel): string {
 	const cutLines = panel.cuts
 		.map(cut => `<line x1="${padding + cut.x1}" y1="${padding + cut.y1}" x2="${padding + cut.x2}" y2="${padding + cut.y2}" stroke="#dc2626" stroke-width="${strokeWidth * 0.5}" stroke-dasharray="${strokeWidth * 2} ${strokeWidth * 1.5}"/>`)
 		.join('');
+	const finalWidth = panel.width + 2 * padding;
+	const finalHeight = panel.height + 2 * padding;
 
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="-${visualPadding} -${visualPadding} ${panel.width + 2 * padding + visualPadding * 2} ${panel.height + 2 * padding + visualPadding * 2}" preserveAspectRatio="xMidYMid meet"><rect x="${padding}" y="${padding}" width="${panel.width}" height="${panel.height}" fill="#f8fafc" stroke="#0f172a" stroke-width="${strokeWidth}"/>${cutLines}${boardRects}</svg>`;
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="-${visualPadding} -${visualPadding} ${finalWidth + visualPadding * 2} ${finalHeight + visualPadding * 2}" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="${finalWidth}" height="${finalHeight}" fill="#e2e8f0" stroke="#0f172a" stroke-width="${strokeWidth}"/><rect x="${padding}" y="${padding}" width="${panel.width}" height="${panel.height}" fill="#f8fafc"/>${cutLines}${boardRects}</svg>`;
 }

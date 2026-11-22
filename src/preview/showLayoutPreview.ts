@@ -103,7 +103,7 @@ export function showLayoutPreview(
 				'preview-note',
 				'Text',
 				{
-					value: t('Each board is shown as a rectangle; irregular outline shapes are not represented. R marks a 90-degree rotation.'),
+					value: t('Each board is shown as a rectangle; irregular outlines and board rotations are not represented.'),
 					fontSize: 12,
 				},
 				'preview-content',

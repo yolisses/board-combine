@@ -1,31 +1,79 @@
-import type { PackingSettingKey } from './packingSettings';
+import type {
+	CutLineMode,
+	DisplayLengthUnit,
+	PackingSettingKey,
+} from './packingSettingTypes';
 import { t } from '../i18n';
 import { createDesignPortalComponents } from '../preview/DesignPortalComponents';
 import { DesignPortalEvents } from '../preview/DesignPortalEvents';
 import { createOptionsPreview } from './optionsPreview';
 import {
+	DEFAULT_CUT_LINE_MODE,
 	DEFAULT_PACKING_SETTINGS,
+	DEFAULT_REMOVE_BOARD_AFFIXES,
 	formatPackingSettings,
 	getAllowOverLimit,
+	getCutLineMode,
+	getRemoveBoardAffixes,
 	PACKING_SETTING_FIELDS,
 	parsePackingSettings,
 	readPackingSettings,
 	saveOptions,
 } from './packingSettings';
 
+const LENGTH_SETTING_LABELS: Record<DisplayLengthUnit, {
+	kerf: 'Kerf (mm)' | 'Kerf (mil)' | 'Kerf (cm)' | 'Kerf (dm)' | 'Kerf (m)' | 'Kerf (inch)' | 'Kerf (in)';
+	padding: 'Padding (mm)' | 'Padding (mil)' | 'Padding (cm)' | 'Padding (dm)' | 'Padding (m)' | 'Padding (inch)' | 'Padding (in)';
+}> = {
+	mm: { kerf: 'Kerf (mm)', padding: 'Padding (mm)' },
+	mil: { kerf: 'Kerf (mil)', padding: 'Padding (mil)' },
+	cm: { kerf: 'Kerf (cm)', padding: 'Padding (cm)' },
+	dm: { kerf: 'Kerf (dm)', padding: 'Padding (dm)' },
+	m: { kerf: 'Kerf (m)', padding: 'Padding (m)' },
+	inch: { kerf: 'Kerf (inch)', padding: 'Padding (inch)' },
+	in: { kerf: 'Kerf (in)', padding: 'Padding (in)' },
+};
+
 export async function showOptionsMenu(): Promise<void> {
 	let allowOverLimit = false;
+	let cutLineMode: CutLineMode = DEFAULT_CUT_LINE_MODE;
+	let removeBoardAffixes = DEFAULT_REMOVE_BOARD_AFFIXES;
+	let frontendUnit: ESYS_Unit | undefined;
+	try {
+		frontendUnit = await eda.sys_Unit.getFrontendDataUnit();
+	}
+	catch (error) {
+		showUnitReadError(error);
+		return;
+	}
+	const displayUnit: DisplayLengthUnit = frontendUnit === undefined
+		? 'mm'
+		: frontendUnit === ESYS_Unit.MIL
+			? 'mil'
+			: frontendUnit === ESYS_Unit.CENTIMETER
+				? 'cm'
+				: frontendUnit === ESYS_Unit.DECIMETER
+					? 'dm'
+					: frontendUnit === ESYS_Unit.METER
+						? 'm'
+						: frontendUnit === ESYS_Unit.INCH
+							? 'inch'
+							: frontendUnit === ESYS_Unit.IN
+								? 'in'
+								: 'mm';
 	let packingSettings = { ...DEFAULT_PACKING_SETTINGS };
-	let packingSettingsValues = formatPackingSettings(packingSettings);
+	let packingSettingsValues = formatPackingSettings(packingSettings, displayUnit);
 	try {
 		allowOverLimit = getAllowOverLimit();
+		cutLineMode = getCutLineMode();
+		removeBoardAffixes = getRemoveBoardAffixes();
 	}
 	catch (error) {
 		showReadError(error);
 	}
 	try {
 		packingSettings = readPackingSettings();
-		packingSettingsValues = formatPackingSettings(packingSettings);
+		packingSettingsValues = formatPackingSettings(packingSettings, displayUnit);
 	}
 	catch (error) {
 		showReadError(error);
@@ -44,6 +92,7 @@ export async function showOptionsMenu(): Promise<void> {
 	const settingInputEvents = new Map<PackingSettingKey, Record<string, true>>();
 	const preview = createOptionsPreview(
 		() => packingSettingsValues,
+		displayUnit,
 		createComponent,
 		detachComponent,
 	);
@@ -59,7 +108,10 @@ export async function showOptionsMenu(): Promise<void> {
 			});
 			const blurEvent = events.register('onBlur', (value) => {
 				if (typeof value === 'string' && value.trim() === '') {
-					packingSettingsValues[key] = String(DEFAULT_PACKING_SETTINGS[key]);
+					packingSettingsValues[key] = formatPackingSettings(
+						DEFAULT_PACKING_SETTINGS,
+						displayUnit,
+					)[key];
 					updateComponent(`setting-${key}-input`, 'Input', getSettingInputProps(key));
 					preview.schedule();
 				}
@@ -99,8 +151,13 @@ export async function showOptionsMenu(): Promise<void> {
 		}
 		saving = true;
 		try {
-			const validatedPackingSettings = parsePackingSettings(packingSettingsValues);
-			const saved = await saveOptions(allowOverLimit, validatedPackingSettings);
+			const validatedPackingSettings = parsePackingSettings(packingSettingsValues, displayUnit);
+			const saved = await saveOptions(
+				allowOverLimit,
+				validatedPackingSettings,
+				cutLineMode,
+				removeBoardAffixes,
+			);
 			if (!saved) {
 				throw new Error(t('EasyEDA Pro did not save the setting.'));
 			}
@@ -183,7 +240,16 @@ export async function showOptionsMenu(): Promise<void> {
 			await createComponent(
 				`setting-${key}-label`,
 				'Text',
-				{ value: t(label), fontSize: 12 },
+				{
+					value: t(
+						key === 'kerfMm'
+							? LENGTH_SETTING_LABELS[displayUnit].kerf
+							: key === 'paddingMm'
+								? LENGTH_SETTING_LABELS[displayUnit].padding
+								: label,
+					),
+					fontSize: 12,
+				},
 				`setting-${key}-row`,
 			);
 			await createComponent(
@@ -199,6 +265,51 @@ export async function showOptionsMenu(): Promise<void> {
 				`setting-${key}-input-container`,
 			);
 		}
+		await createComponent(
+			'cut-line-mode-title',
+			'Text',
+			{ value: t('Cut line output'), fontSize: 12 },
+			'settings-column',
+		);
+		await createComponent(
+			'cut-line-mode',
+			'RadioGroup',
+			{
+				group: [
+					{ value: 'disabled', text: t('Disabled') },
+					{ value: 'solder-mask', text: t('Solder mask') },
+					{ value: 'silkscreen', text: t('Silkscreen') },
+					{ value: 'v-cut', text: t('V-cut') },
+				],
+				selectedValue: cutLineMode,
+				gap: 8,
+				...events.register('onChange', (value) => {
+					if (
+						value === 'disabled'
+						|| value === 'solder-mask'
+						|| value === 'silkscreen'
+						|| value === 'v-cut'
+					) {
+						cutLineMode = value;
+					}
+				}),
+			},
+			'settings-column',
+		);
+		await createComponent(
+			'remove-board-affixes-option',
+			'CheckBox',
+			{
+				checked: removeBoardAffixes,
+				text: t('Remove board affixes from designators'),
+				...events.register('onChange', (value) => {
+					if (typeof value === 'boolean') {
+						removeBoardAffixes = value;
+					}
+				}),
+			},
+			'settings-column',
+		);
 		await createComponent(
 			'over-limit-option',
 			'CheckBox',
@@ -234,7 +345,7 @@ export async function showOptionsMenu(): Promise<void> {
 		await createComponent(
 			'cancel-button-container',
 			'FlexItem',
-			{ flexRatio: 0 },
+			{ flexRatio: 0, width: 84 },
 			'actions',
 		);
 		await createComponent(
@@ -249,7 +360,7 @@ export async function showOptionsMenu(): Promise<void> {
 		await createComponent(
 			'save-button-container',
 			'FlexItem',
-			{ flexRatio: 0 },
+			{ flexRatio: 0, width: 120 },
 			'actions',
 		);
 		await createComponent(
@@ -285,6 +396,15 @@ function showReadError(error: unknown): void {
 	console.error('Failed to read Board Combine options', error);
 	eda.sys_Message.showToastMessage(
 		`${t('Could not read Board Combine options')}: ${detail}`,
+		ESYS_ToastMessageType.ERROR,
+	);
+}
+
+function showUnitReadError(error: unknown): void {
+	const detail = error instanceof Error ? error.message : String(error);
+	console.error('Failed to read the current display unit', error);
+	eda.sys_Message.showToastMessage(
+		`${t('Could not read the current display unit')}: ${detail}`,
 		ESYS_ToastMessageType.ERROR,
 	);
 }

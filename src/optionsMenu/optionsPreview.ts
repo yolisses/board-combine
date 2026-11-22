@@ -1,4 +1,4 @@
-import type { PackingSettingKey } from './packingSettings';
+import type { DisplayLengthUnit, PackingSettingKey } from './packingSettingTypes';
 import { getBoardBounds } from '../create/createBoards';
 import { t } from '../i18n';
 import { milToMm, mmToMil } from '../mmToMil';
@@ -15,6 +15,7 @@ type CreateComponent = <T extends keyof ComponentPropsMap>(
 
 export function createOptionsPreview(
 	getValues: () => Record<PackingSettingKey, string>,
+	displayUnit: DisplayLengthUnit,
 	createComponent: CreateComponent,
 	detachComponent: (name: string) => void,
 ) {
@@ -27,7 +28,7 @@ export function createOptionsPreview(
 		detachComponent('preview-status');
 		detachComponent('preview-image');
 		try {
-			const settings = parsePackingSettings(getValues());
+			const settings = parsePackingSettings(getValues(), displayUnit);
 			await createComponent(
 				'preview-status',
 				'Text',

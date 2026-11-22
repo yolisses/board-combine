@@ -15,7 +15,7 @@
 	"scripts": {
 		"compile": "rimraf ./dist/ && ts-node ./config/esbuild.prod.ts",
 		"lint": "eslint",
-		"test": "rimraf ./test-dist && tsc --project tsconfig.test.json && node --test test-dist/test/pack/panelizer.test.js test-dist/test/i18n/locales.test.js test-dist/test/preview/buildPanelPreviewSvg.test.js",
+		"test": "rimraf ./test-dist && tsc --project tsconfig.test.json && node --test test-dist/test/pack/panelizer.test.js test-dist/test/i18n/locales.test.js test-dist/test/preview/buildPanelPreviewSvg.test.js test-dist/test/drawCutLines.test.js test-dist/test/optionsMenu/packingSettings.test.js test-dist/test/primitives/Dimension.test.js",
 		"fix": "eslint --fix",
 		"build": "npm run compile && ts-node ./build/packaged.ts",
 		"debug": "ts-node ./build/dev.ts",

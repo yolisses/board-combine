@@ -10,14 +10,16 @@ boards into a single panel and draws cut lines and a panel outline.
 3. Review the resulting panel, cut lines, and outer board outline.
 
 The plugin processes the board outlines in the active document. **Run** combines
-the boards directly. **Options** lets you configure the kerf, maximum panel
-width and height, and genetic algorithm parameters; these settings are saved
-between runs. It also lets you choose whether the size limit is strict and
-whether to preview the layout before applying it. Strict enforcement is the
-default; preview is off by default. Those preferences are saved too. When
-enabled, the preview shows board positions and rotations before any PCB edits.
-Boards are represented by rectangular bounds; irregular outline shapes are not
-shown. Over-limit best-fit layouts still require confirmation.
+the boards directly. **Options** lets you configure the kerf and padding in the
+EDA's current display unit, panel limits in mm, and genetic algorithm
+parameters. These settings persist between runs. You can also choose whether
+the size limit is strict, preview the layout before applying it, select cut-line
+output (disabled, solder mask, silkscreen, or connected V-cut), and enable or
+disable removal of board affixes from designators. Strict limit enforcement,
+solder-mask cut lines, and affix removal are the defaults; preview is off by
+default. The preview shows the final board outline and padding before any PCB
+edits. Boards are represented by rectangular bounds; irregular outline shapes
+are not shown. Over-limit best-fit layouts still require confirmation.
 The plugin UI is available in English and Simplified Chinese and follows
 EasyEDA Pro's display language.
 
@@ -71,8 +73,9 @@ environment to verify activation and a complete run on a copy of a PCB document.
 
 Run `npm test` to compile and run the regression tests with Node's built-in
 test runner. They cover panel coverage, non-overlap, rotation, infeasible and
-empty input, translation-file consistency, and preview SVG coordinates. They
-do not replace the EasyEDA Pro integration checks below.
+empty input, display-unit conversions, recursive cut gaps, translation-file
+consistency, and preview SVG coordinates. They do not replace the EasyEDA Pro
+integration checks below.
 
 ## Pre-release test matrix
 
@@ -83,10 +86,10 @@ Run each case on a copy of the PCB document and inspect the resulting layout:
 | One rectangular board outline | The run completes and replaces the outline with a panel outline. |
 | Several rectangular boards, including a layout that rotates a board | Every board is present once, boards do not overlap, and rotated primitives remain aligned. |
 | No board outlines | An error is reported and the document is unchanged. |
-| Options preferences | Packing settings, size-limit behavior, and preview choices persist after closing and reopening the plugin. |
+| Options preferences | Packing settings, size-limit behavior, preview choice, cut-line output, and designator-affix choice persist after closing and reopening the plugin. |
 | Preview disabled (default) | Run proceeds directly without opening a preview dialog. |
 | A board or board set that cannot fit within the configured panel-size limit, with strict enforcement | The plugin reports that no feasible layout was found and does not modify the document. |
-| Layout preview enabled in Options | Board positions, rotations, and panel dimensions are legible; cancelling leaves the document unchanged, and applying matches the preview. |
+| Layout preview enabled in Options | Board positions, padding, final outline, and panel dimensions are legible; cancelling leaves the document unchanged, and applying matches the preview. |
 | A board or board set that cannot fit within the configured panel-size limit, with over-limit best-fit enabled | The preview marks the limit violation; cancelling leaves the document unchanged, while applying displays a warning before placement. |
 | Irregular board outlines | The rectangular-bound packing limitation is understood and the resulting panel is suitable before use. |
 | High primitive-count boards | Placement completes without dropped or duplicated primitives; record runtime. |

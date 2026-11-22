@@ -8,6 +8,7 @@
 	},
 	"include": [
 		"./src/pack/panelizer.ts",
+		"./node_modules/@jlceda/pro-api-types/index.d.ts",
 		"./test/**/*.test.ts"
 	]
 }

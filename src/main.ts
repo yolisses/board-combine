@@ -10,7 +10,12 @@ import { removeBoardFromDesignators } from './designators/removeBoardFromDesigna
 import { drawCutLines } from './drawCutLines';
 import { t } from './i18n';
 import { milToMm } from './mmToMil';
-import { getAllowOverLimit, getPackingOptions } from './optionsMenu/packingSettings';
+import {
+	getAllowOverLimit,
+	getCutLineMode,
+	getPackingOptions,
+	getRemoveBoardAffixes,
+} from './optionsMenu/packingSettings';
 import { runGA } from './pack/panelizer';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
 
@@ -19,6 +24,8 @@ export async function main() {
 
 	try {
 		const allowOverLimit = getAllowOverLimit();
+		const cutLineMode = getCutLineMode();
+		const removeBoardAffixes = getRemoveBoardAffixes();
 		const packingOptions = getPackingOptions();
 		eda.sys_Message.showToastMessage(
 			t('Starting genetic algorithmic search'),
@@ -103,12 +110,13 @@ export async function main() {
 		}
 
 		changesStarted = true;
-		await removeBoardFromDesignators();
-
-		eda.sys_Message.showToastMessage(
-			t('Fixed the designators'),
-			ESYS_ToastMessageType.INFO,
-		);
+		if (removeBoardAffixes) {
+			await removeBoardFromDesignators();
+			eda.sys_Message.showToastMessage(
+				t('Fixed the designators'),
+				ESYS_ToastMessageType.INFO,
+			);
+		}
 		eda.sys_Message.showToastMessage(
 			t('Placing the boards'),
 			ESYS_ToastMessageType.INFO,
@@ -130,7 +138,7 @@ export async function main() {
 		// assertTraceIdsUnchanged(traceIds, await getTraceIds(), "completeMove");
 
 		await removeInnerBoardOutlines();
-		await drawCutLines(result.panel);
+		await drawCutLines(result.panel, cutLineMode, packingOptions.kerf);
 		await createPanelBoardOutline(result.panel);
 		await eda.pcb_Document.zoomToBoardOutline();
 
