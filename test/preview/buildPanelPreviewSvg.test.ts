@@ -41,10 +41,13 @@ test('renders placed boards, rotations, cuts, and panel bounds in SVG coordinate
 	assert.match(svg, />Connector BR19LC_1 &amp; &lt;rev&gt;<\/text>/);
 	assert.match(svg, />2<\/text>/);
 	assert.match(svg, /<line x1="20" y1="50" x2="120" y2="50"/);
-	assert.match(svg, /fill="#000000"/);
-	assert.match(svg, /fill="#AAEEFF"/);
-	assert.match(svg, /stroke="#00ccff"/);
-	assert.match(svg, /font-size=".*" fill="#000000"/);
+	assert.match(svg, /fill="#e2e8f0"/);
+	assert.match(svg, /fill="#f8fafc"/);
+	assert.match(svg, /fill="#bfdbfe"/);
+	assert.match(svg, /stroke="#1d4ed8"/);
+	assert.match(svg, /font-size=".*" fill="#172554"/);
+	assert.match(svg, /stroke="#0f172a"/);
+	assert.match(svg, /stroke="#dc2626"/);
 });
 
 test('uses the selected cut line mode for preview cut colors', () => {
@@ -56,9 +59,9 @@ test('uses the selected cut line mode for preview cut colors', () => {
 		cuts: [{ x1: 0, y1: 30, x2: 100, y2: 30 }],
 	};
 
-	assert.match(buildPanelPreviewSvg(panel, 'v-cut'), /stroke="#ff00ff"/);
-	assert.match(buildPanelPreviewSvg(panel, 'silkscreen'), /stroke="#ffcc00"/);
-	assert.match(buildPanelPreviewSvg(panel, 'solder-mask'), /stroke="#800080"/);
+	assert.match(buildPanelPreviewSvg(panel, 'v-cut'), /stroke="#dc2626"/);
+	assert.match(buildPanelPreviewSvg(panel, 'silkscreen'), /stroke="#dc2626"/);
+	assert.match(buildPanelPreviewSvg(panel, 'solder-mask'), /stroke="#dc2626"/);
 	assert.doesNotMatch(buildPanelPreviewSvg(panel, 'disabled'), /<line /);
 });
 

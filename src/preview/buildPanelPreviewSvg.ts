@@ -3,14 +3,13 @@ import type { CutLine, Panel, PlacedBoard } from '../pack/panelizer.js';
 import { getPanelDimensions } from '../pack/panelizer.js';
 
 export const PANEL_PREVIEW_COLORS = {
-	boardOutline: '#ff00ff',
-	vCut: '#ff00ff',
-	silkscreen: '#ffcc00',
-	background: '#000000',
-	solderMask: '#800080',
-	board: '#000080',
-	boardBorder: '#000080',
-	text: '#ffffff',
+	panelOutline: '#0f172a',
+	panelBackground: '#e2e8f0',
+	packingArea: '#f8fafc',
+	board: '#bfdbfe',
+	boardBorder: '#1d4ed8',
+	text: '#172554',
+	cutLine: '#dc2626',
 } as const;
 
 export function buildPanelPreviewSvg(
@@ -21,7 +20,9 @@ export function buildPanelPreviewSvg(
 	const padding = panel.padding ?? 20;
 	const visualPadding = strokeWidth * 2;
 	const { width: finalWidth, height: finalHeight } = getPanelDimensions(panel);
-	const cutLineColor = getCutLineColor(cutLineMode);
+	const cutLineColor = cutLineMode === 'disabled'
+		? undefined
+		: PANEL_PREVIEW_COLORS.cutLine;
 
 	const boardRects = panel.boards
 		.map((board, index) => buildBoardSvg(board, index, padding, strokeWidth))
@@ -41,19 +42,6 @@ export function buildPanelPreviewSvg(
 	].join('');
 }
 
-function getCutLineColor(cutLineMode: CutLineMode): string | undefined {
-	if (cutLineMode === 'silkscreen') {
-		return PANEL_PREVIEW_COLORS.silkscreen;
-	}
-	if (cutLineMode === 'v-cut') {
-		return PANEL_PREVIEW_COLORS.vCut;
-	}
-	if (cutLineMode === 'solder-mask') {
-		return PANEL_PREVIEW_COLORS.solderMask;
-	}
-	return undefined;
-}
-
 function buildPanelBoundsSvg(
 	panel: Panel,
 	padding: number,
@@ -63,10 +51,10 @@ function buildPanelBoundsSvg(
 
 	return [
 		`<rect x="0" y="0" width="${finalWidth}" height="${finalHeight}"`,
-		` fill="${PANEL_PREVIEW_COLORS.background}"`,
-		` stroke="${PANEL_PREVIEW_COLORS.boardOutline}" stroke-width="${strokeWidth}"/>`,
+		` fill="${PANEL_PREVIEW_COLORS.panelBackground}"`,
+		` stroke="${PANEL_PREVIEW_COLORS.panelOutline}" stroke-width="${strokeWidth}"/>`,
 		`<rect x="${padding}" y="${padding}" width="${panel.width}" height="${panel.height}"`,
-		` fill="${PANEL_PREVIEW_COLORS.background}"/>`,
+		` fill="${PANEL_PREVIEW_COLORS.packingArea}"/>`,
 	].join('');
 }
 
