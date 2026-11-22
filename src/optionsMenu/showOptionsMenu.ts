@@ -183,12 +183,6 @@ export async function showOptionsMenu(): Promise<void> {
 			{ direction: 'column', gap: 8, width: 420, height: '100%' },
 			'content',
 		);
-		await createComponent(
-			'packing-settings-title',
-			'Text',
-			{ value: t('Packing settings'), fontSize: 14 },
-			'settings-column',
-		);
 		for (const { key, label } of PACKING_SETTING_FIELDS) {
 			if (key === 'populationSize') {
 				await createComponent(
@@ -294,12 +288,6 @@ export async function showOptionsMenu(): Promise<void> {
 				}),
 			},
 			'settings-column',
-		);
-		await createComponent(
-			'preview-title',
-			'Text',
-			{ value: t('Layout preview'), fontSize: 14 },
-			'preview-column',
 		);
 		await createComponent(
 			'preview-content',
