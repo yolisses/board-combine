@@ -8,8 +8,16 @@ export function buildPanelPreviewSvg(panel: Panel): string {
 	const boardRects = panel.boards
 		.map((board, index) => {
 			const y = padding + board.y;
-			const label = `${index + 1}`;
-			const fontSize = Math.min(board.w, board.h) * 0.3;
+			const label = (board.label || `${index + 1}`)
+				.replace(/[&<>]/g, character => ({
+					'&': '&amp;',
+					'<': '&lt;',
+					'>': '&gt;',
+				})[character]!);
+			const fontSize = Math.min(
+				Math.min(board.w, board.h) * 0.3,
+				(board.w * 1.5) / label.length,
+			);
 			return `<g><rect x="${padding + board.x}" y="${y}" width="${board.w}" height="${board.h}" rx="${strokeWidth}" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="${strokeWidth * 0.65}"/><text x="${padding + board.x + board.w / 2}" y="${y + board.h / 2}" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="${fontSize}" fill="#172554">${label}</text></g>`;
 		})
 		.join('');

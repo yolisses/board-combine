@@ -17,6 +17,7 @@ test('renders placed boards, rotations, cuts, and panel bounds in SVG coordinate
 				x: 10,
 				y: 15,
 				rotated: false,
+				label: 'Connector BR19LC_1 & <rev>',
 			},
 			{
 				id: 'board-2',
@@ -37,6 +38,7 @@ test('renders placed boards, rotations, cuts, and panel bounds in SVG coordinate
 	assert.match(svg, /<rect x="0" y="0" width="140" height="120"/);
 	assert.match(svg, /<rect x="30" y="35" width="20" height="10"/);
 	assert.match(svg, /<rect x="60" y="40" width="10" height="20"/);
+	assert.match(svg, />Connector BR19LC_1 &amp; &lt;rev&gt;<\/text>/);
 	assert.match(svg, />2<\/text>/);
 	assert.match(svg, /<line x1="20" y1="50" x2="120" y2="50"/);
 });

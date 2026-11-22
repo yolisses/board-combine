@@ -1,5 +1,5 @@
-import { PANEL_PADDING, type Panel } from './pack/panelizer';
-import { getPanelBoardOutlineSource } from './pack/panelizer';
+import type { Panel } from './pack/panelizer';
+import { getPanelBoardOutlineSource, PANEL_PADDING } from './pack/panelizer';
 
 export function getPanelPadding(panel: Panel): number {
 	return panel.padding ?? PANEL_PADDING;

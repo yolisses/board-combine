@@ -37,11 +37,12 @@ export async function main() {
 			throw new Error(t('No PCB board outlines were found in this document.'));
 		}
 
-		const gaBoards: GaBoard[] = boardBounds.map(({ id, rect }) => {
+		const gaBoards: GaBoard[] = boardBounds.map(({ id, rect, label }) => {
 			return {
 				id,
 				w: rect.size.x,
 				h: rect.size.y,
+				label,
 			};
 		});
 

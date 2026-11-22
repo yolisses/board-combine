@@ -45,10 +45,11 @@ export function createOptionsPreview(
 				throw new Error(t('No PCB board outlines were found in this document.'));
 			}
 			const result = runGA(
-				boardBounds.map(({ id, rect }) => ({
+				boardBounds.map(({ id, rect, label }) => ({
 					id,
 					w: rect.size.x,
 					h: rect.size.y,
+					label,
 				})),
 				{
 					kerf: mmToMil(settings.kerfMm),

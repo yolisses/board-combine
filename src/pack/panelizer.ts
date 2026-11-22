@@ -32,6 +32,8 @@ export interface Board {
 	w: number;
 	/** height in mm */
 	h: number;
+	/** Optional label shown in the panel preview. */
+	label?: string;
 }
 
 export interface PlacedBoard extends Board {
