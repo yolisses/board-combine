@@ -16,7 +16,7 @@ import {
 	getPackingOptions,
 	getRemoveBoardAffixes,
 } from './optionsMenu/packingSettings';
-import { runGA } from './pack/panelizer';
+import { getPanelDimensions, runGA } from './pack/panelizer';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
 
 export async function main() {
@@ -55,8 +55,9 @@ export async function main() {
 
 		let shouldApply = true;
 		if (isOverLimit) {
-			const widthMm = milToMm(result.panel.width).toFixed(1);
-			const heightMm = milToMm(result.panel.height).toFixed(1);
+			const { width, height } = getPanelDimensions(result.panel);
+			const widthMm = milToMm(width).toFixed(1);
+			const heightMm = milToMm(height).toFixed(1);
 			const limitWidthMm = milToMm(packingOptions.maxWidth).toFixed(1);
 			const limitHeightMm = milToMm(packingOptions.maxHeight).toFixed(1);
 			shouldApply = await new Promise<boolean>((resolve) => {

@@ -1,13 +1,14 @@
 import type { Board, Chromosome } from '../../src/pack/panelizer.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { runGA } from '../../src/pack/panelizer.js';
+import { getPanelDimensions, runGA } from '../../src/pack/panelizer.js';
 
 const smallRun = {
 	populationSize: 24,
 	generations: 20,
 	stagnationLimit: 5,
 	kerf: 2,
+	padding: 0,
 };
 
 test('places each board once without overlap', () => {
@@ -112,4 +113,15 @@ test('uses the configured panel padding', () => {
 	);
 
 	assert.equal(result.panel.padding, 8);
+});
+
+test('includes padding in panel-size feasibility', () => {
+	const result = runGA(
+		[{ id: 'a', w: 85, h: 20 }],
+		{ ...smallRun, padding: 8, maxWidth: 100, maxHeight: 100 },
+	);
+
+	assert.equal(result.feasible, false);
+	const dimensions = getPanelDimensions(result.panel);
+	assert.ok(dimensions.width > 100 || dimensions.height > 100);
 });

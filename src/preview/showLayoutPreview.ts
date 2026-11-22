@@ -1,6 +1,7 @@
-import type { Panel } from '../pack/panelizer';
+import type { Panel } from '../pack/panelizer.js';
 import { t } from '../i18n';
 import { milToMm } from '../mmToMil';
+import { getPanelDimensions } from '../pack/panelizer.js';
 import { buildPanelPreviewSvg } from './buildPanelPreviewSvg';
 import { DesignPortalEvents } from './DesignPortalEvents';
 
@@ -17,6 +18,7 @@ export function showLayoutPreview(
 	return new Promise<boolean>((resolve, reject) => {
 		const handles: string[] = [];
 		let settled = false;
+		const { width, height } = getPanelDimensions(panel);
 
 		const cleanup = () => {
 			try {
@@ -83,7 +85,7 @@ export function showLayoutPreview(
 				'panel-size',
 				'Text',
 				{
-					value: `${t('Panel preview')}: ${milToMm(panel.width).toFixed(1)} x ${milToMm(panel.height).toFixed(1)} mm`,
+					value: `${t('Panel preview')}: ${milToMm(width).toFixed(1)} x ${milToMm(height).toFixed(1)} mm`,
 					fontSize: 14,
 				},
 				'preview-content',

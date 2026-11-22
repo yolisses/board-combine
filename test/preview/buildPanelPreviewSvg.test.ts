@@ -1,7 +1,7 @@
 import type { Panel } from '../../src/pack/panelizer.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getPanelBoardOutlineSource } from '../../src/pack/panelizer.js';
+import { getPanelBoardOutlineSource, getPanelDimensions } from '../../src/pack/panelizer.js';
 import { buildPanelPreviewSvg } from '../../src/preview/buildPanelPreviewSvg.js';
 
 test('renders placed boards, rotations, cuts, and panel bounds in SVG coordinates', () => {
@@ -32,6 +32,7 @@ test('renders placed boards, rotations, cuts, and panel bounds in SVG coordinate
 
 	const svg = buildPanelPreviewSvg(panel);
 
+	assert.deepEqual(getPanelDimensions(panel), { width: 140, height: 120 });
 	assert.match(svg, /viewBox="-0\.8 -0\.8 141\.6 121\.6"/);
 	assert.match(svg, /<rect x="0" y="0" width="140" height="120"/);
 	assert.match(svg, /<rect x="30" y="35" width="20" height="10"/);

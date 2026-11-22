@@ -56,6 +56,7 @@ export interface CutLine {
 }
 
 export interface Panel {
+	/** Packed region dimensions; the final outline also includes padding. */
 	width: number;
 	height: number;
 	/** Padding between the packed boards and the combined board outline, in mm. */
@@ -69,6 +70,16 @@ export interface Panel {
 }
 
 export const PANEL_PADDING = 20;
+
+export function getPanelDimensions(
+	panel: Panel,
+): { width: number; height: number } {
+	const padding = panel.padding ?? PANEL_PADDING;
+	return {
+		width: panel.width + 2 * padding,
+		height: panel.height + 2 * padding,
+	};
+}
 
 export function getPanelBoardOutlineSource(
 	panel: Panel,
@@ -336,9 +347,10 @@ export interface Limits {
 }
 
 export function isFeasible(panel: Panel, limits: Limits): boolean {
+	const { width, height } = getPanelDimensions(panel);
 	return (
-		panel.width <= limits.maxWidth + EPS
-		&& panel.height <= limits.maxHeight + EPS
+		width <= limits.maxWidth + EPS
+		&& height <= limits.maxHeight + EPS
 	);
 }
 
@@ -354,15 +366,16 @@ export function isFeasible(panel: Panel, limits: Limits): boolean {
  *    collapses into a single strip whenever it can't reach feasibility.
  */
 export function fitness(panel: Panel, limits: Limits): number {
+	const { width, height } = getPanelDimensions(panel);
 	let result = 0;
 
-	result += panel.width;
-	result += panel.height;
+	result += width;
+	result += height;
 
-	if (panel.width > limits.maxWidth) {
+	if (width > limits.maxWidth) {
 		result += 1e6;
 	}
-	if (panel.height > limits.maxHeight) {
+	if (height > limits.maxHeight) {
 		result += 1e6;
 	}
 
@@ -658,10 +671,12 @@ function adaptSeed(
 	seed: Chromosome,
 	boards: Board[],
 	kerf: number,
+	padding: number,
 	limits: Limits,
 ): Chromosome {
 	const ids = new Set(boards.map(b => b.id));
-	const evaluate = (t: TreeNode) => fitness(decode(t, boards, kerf), limits);
+	const evaluate = (t: TreeNode) =>
+		fitness(decode(t, boards, kerf, padding), limits);
 
 	let tree = pruneLeaves(cloneTree(seed), id => !ids.has(id));
 	const present = new Set(tree ? leafIds(tree) : []);
@@ -737,7 +752,7 @@ export const DEFAULT_GA_OPTIONS: GAOptions = {
 
 export interface GAResult {
 	panel: Panel;
-	/** true if the panel fits inside maxWidth x maxHeight. */
+	/** true if the final panel, including padding, fits inside the limits. */
 	feasible: boolean;
 	/** total board area / panel area, 0..1. Lower = more room for changes. */
 	utilization: number;
@@ -753,20 +768,21 @@ export interface GAResult {
 
 function preflight(boards: Board[], opts: GAOptions): string[] {
 	const warnings: string[] = [];
-	const { maxWidth: W, maxHeight: H } = opts;
+	const W = Math.max(0, opts.maxWidth - 2 * opts.padding);
+	const H = Math.max(0, opts.maxHeight - 2 * opts.padding);
 	let area = 0;
 	for (const b of boards) {
 		area += b.w * b.h;
 		const fits = (b.w <= W && b.h <= H) || (b.h <= W && b.w <= H);
 		if (!fits) {
 			warnings.push(
-				`Board ${b.id} (${b.w}x${b.h} mm) cannot fit within ${W}x${H} mm in any orientation.`,
+				`Board ${b.id} (${b.w}x${b.h} mm) cannot fit within the ${W}x${H} mm usable area after padding in any orientation.`,
 			);
 		}
 	}
 	if (area > W * H) {
 		warnings.push(
-			`Boards total ${area.toFixed(0)} mm², more than the ${W * H} mm² limit; no layout can fit.`,
+			`Boards total ${area.toFixed(0)} mm², more than the ${W * H} mm² usable area after padding; no layout can fit.`,
 		);
 	}
 	return warnings;
@@ -804,7 +820,7 @@ export function runGA(
 	// --- initial population ---------------------------------------------------
 	const population: Chromosome[] = [];
 	if (seed) {
-		const adapted = adaptSeed(seed, boards, opts.kerf, limits);
+		const adapted = adaptSeed(seed, boards, opts.kerf, opts.padding, limits);
 		population.push(adapted);
 		const seededCount = Math.floor(opts.populationSize * 0.3);
 		while (population.length < seededCount)
@@ -812,11 +828,12 @@ export function runGA(
 	}
 
 	const totalArea = boards.reduce((s, b) => s + b.w * b.h, 0);
+	const usableWidth = Math.max(0, opts.maxWidth - 2 * opts.padding);
 	const targetWidths = [
-		opts.maxWidth,
-		opts.maxWidth * 0.9,
-		opts.maxWidth * 0.8,
-		opts.maxWidth * 0.7,
+		usableWidth,
+		usableWidth * 0.9,
+		usableWidth * 0.8,
+		usableWidth * 0.7,
 		Math.sqrt(totalArea * 1.15),
 	];
 	for (const tw of targetWidths) {
@@ -867,15 +884,17 @@ export function runGA(
 	const panel = decode(bestChromosome, boards, opts.kerf, opts.padding);
 	const feasible = isFeasible(panel, limits);
 	if (!feasible && !warnings.length) {
+		const { width, height } = getPanelDimensions(panel);
 		warnings.push(
-			`Best layout found is ${panel.width.toFixed(1)}x${panel.height.toFixed(1)} mm, over the ${opts.maxWidth}x${opts.maxHeight} mm limit.`,
+			`Best layout found is ${width.toFixed(1)}x${height.toFixed(1)} mm, over the ${opts.maxWidth}x${opts.maxHeight} mm limit.`,
 		);
 	}
 
+	const { width, height } = getPanelDimensions(panel);
 	return {
 		panel,
 		feasible,
-		utilization: totalArea / (panel.width * panel.height),
+		utilization: totalArea / (width * height),
 		warnings,
 		fitnessHistory,
 		bestChromosome,

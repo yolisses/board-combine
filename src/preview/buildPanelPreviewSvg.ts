@@ -1,4 +1,5 @@
-import type { Panel } from '../pack/panelizer';
+import type { Panel } from '../pack/panelizer.js';
+import { getPanelDimensions } from '../pack/panelizer.js';
 
 export function buildPanelPreviewSvg(panel: Panel): string {
 	const strokeWidth = Math.min(panel.width, panel.height) * 0.005;
@@ -15,8 +16,7 @@ export function buildPanelPreviewSvg(panel: Panel): string {
 	const cutLines = panel.cuts
 		.map(cut => `<line x1="${padding + cut.x1}" y1="${padding + cut.y1}" x2="${padding + cut.x2}" y2="${padding + cut.y2}" stroke="#dc2626" stroke-width="${strokeWidth * 0.5}" stroke-dasharray="${strokeWidth * 2} ${strokeWidth * 1.5}"/>`)
 		.join('');
-	const finalWidth = panel.width + 2 * padding;
-	const finalHeight = panel.height + 2 * padding;
+	const { width: finalWidth, height: finalHeight } = getPanelDimensions(panel);
 
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="-${visualPadding} -${visualPadding} ${finalWidth + visualPadding * 2} ${finalHeight + visualPadding * 2}" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="${finalWidth}" height="${finalHeight}" fill="#e2e8f0" stroke="#0f172a" stroke-width="${strokeWidth}"/><rect x="${padding}" y="${padding}" width="${panel.width}" height="${panel.height}" fill="#f8fafc"/>${cutLines}${boardRects}</svg>`;
 }

@@ -3,7 +3,7 @@ import type { PackingSettingKey } from './packingSettingTypes';
 import { getBoardBounds } from '../create/createBoards';
 import { t } from '../i18n';
 import { milToMm, mmToMil } from '../mmToMil';
-import { runGA } from '../pack/panelizer';
+import { getPanelDimensions, runGA } from '../pack/panelizer';
 import { buildPanelPreviewSvg } from '../preview/buildPanelPreviewSvg';
 import { parsePackingSettings } from './packingSettings';
 
@@ -66,11 +66,12 @@ export function createOptionsPreview(
 			);
 
 			detachComponent('preview-status');
+			const { width, height } = getPanelDimensions(result.panel);
 			await createComponent(
 				'preview-status',
 				'Text',
 				{
-					value: `${t('Panel preview')}: ${milToMm(result.panel.width).toFixed(1)} x ${milToMm(result.panel.height).toFixed(1)} mm${result.feasible ? '' : ` - ${t('This layout exceeds the configured panel-size limit.')}`}`,
+					value: `${t('Panel preview')}: ${milToMm(width).toFixed(1)} x ${milToMm(height).toFixed(1)} mm${result.feasible ? '' : ` - ${t('This layout exceeds the configured panel-size limit.')}`}`,
 					fontSize: 12,
 					color: result.feasible ? undefined : '#b91c1c',
 				},
