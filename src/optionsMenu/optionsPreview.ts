@@ -1,4 +1,5 @@
-import type { DisplayLengthUnit, PackingSettingKey } from './packingSettingTypes';
+import type { DisplayLengthUnit } from './lengthUnits';
+import type { PackingSettingKey } from './packingSettingTypes';
 import { getBoardBounds } from '../create/createBoards';
 import { t } from '../i18n';
 import { milToMm, mmToMil } from '../mmToMil';

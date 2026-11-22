@@ -1,18 +1,19 @@
 import type { TranslationKey } from '../i18n';
 import type { GAOptions } from '../pack/panelizer';
+import type { DisplayLengthUnit } from './lengthUnits';
 import type {
 	CutLineMode,
-	DisplayLengthUnit,
 	PackingSettingKey,
 	PackingSettings,
 } from './packingSettingTypes';
 import { t } from '../i18n.js';
 import { milToMm, mmToMil } from '../mmToMil.js';
 import { PANEL_PADDING } from '../pack/panelizer.js';
+import { displayLengthToMm, mmToDisplayLength } from './lengthUnits.js';
 
+export type { DisplayLengthUnit } from './lengthUnits';
 export type {
 	CutLineMode,
-	DisplayLengthUnit,
 	PackingSettingKey,
 	PackingSettings,
 } from './packingSettingTypes';
@@ -45,8 +46,8 @@ export const PACKING_SETTING_FIELDS: {
 	step: string;
 	min: string;
 }[] = [
-	{ key: 'kerfMm', label: 'Kerf (mm)', step: 'any', min: '0' },
-	{ key: 'paddingMm', label: 'Padding (mm)', step: 'any', min: '0' },
+	{ key: 'kerfMm', label: 'Kerf', step: 'any', min: '0' },
+	{ key: 'paddingMm', label: 'Padding', step: 'any', min: '0' },
 	{ key: 'maxWidthMm', label: 'Maximum panel width (mm)', step: 'any', min: '0.001' },
 	{ key: 'maxHeightMm', label: 'Maximum panel height (mm)', step: 'any', min: '0.001' },
 	{ key: 'populationSize', label: 'Population size', step: '1', min: '2' },
@@ -152,7 +153,7 @@ export function parsePackingSettings(
 			throw new TypeError(t('Enter valid values for all packing settings.'));
 		}
 		settings[key] = (key === 'kerfMm' || key === 'paddingMm')
-			? toMm(value, displayUnit)
+			? displayLengthToMm(value, displayUnit)
 			: value;
 	}
 	validatePackingSettings(settings);
@@ -195,47 +196,11 @@ export function formatPackingSettings(
 			key,
 			String(
 				(key === 'kerfMm' || key === 'paddingMm')
-					? fromMm(settings[key], displayUnit)
+					? mmToDisplayLength(settings[key], displayUnit)
 					: settings[key],
 			),
 		]),
 	) as Record<PackingSettingKey, string>;
-}
-
-function toMm(value: number, unit: DisplayLengthUnit): number {
-	switch (unit) {
-		case 'mm':
-			return value;
-		case 'mil':
-			return milToMm(value);
-		case 'cm':
-			return value * 10;
-		case 'dm':
-			return value * 100;
-		case 'm':
-			return value * 1000;
-		case 'inch':
-		case 'in':
-			return value * 25.4;
-	}
-}
-
-function fromMm(value: number, unit: DisplayLengthUnit): number {
-	switch (unit) {
-		case 'mm':
-			return value;
-		case 'mil':
-			return mmToMil(value);
-		case 'cm':
-			return value / 10;
-		case 'dm':
-			return value / 100;
-		case 'm':
-			return value / 1000;
-		case 'inch':
-		case 'in':
-			return value / 25.4;
-	}
 }
 
 export async function saveOptions(

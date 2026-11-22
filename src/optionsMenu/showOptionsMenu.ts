@@ -1,11 +1,12 @@
+import type { DisplayLengthUnit } from './lengthUnits';
 import type {
 	CutLineMode,
-	DisplayLengthUnit,
 	PackingSettingKey,
 } from './packingSettingTypes';
 import { t } from '../i18n';
 import { createDesignPortalComponents } from '../preview/DesignPortalComponents';
 import { DesignPortalEvents } from '../preview/DesignPortalEvents';
+import { getDisplayLengthUnit, getLengthSettingLabel } from './lengthUnits';
 import { createOptionsPreview } from './optionsPreview';
 import {
 	DEFAULT_CUT_LINE_MODE,
@@ -21,46 +22,18 @@ import {
 	saveOptions,
 } from './packingSettings';
 
-const LENGTH_SETTING_LABELS: Record<DisplayLengthUnit, {
-	kerf: 'Kerf (mm)' | 'Kerf (mil)' | 'Kerf (cm)' | 'Kerf (dm)' | 'Kerf (m)' | 'Kerf (inch)' | 'Kerf (in)';
-	padding: 'Padding (mm)' | 'Padding (mil)' | 'Padding (cm)' | 'Padding (dm)' | 'Padding (m)' | 'Padding (inch)' | 'Padding (in)';
-}> = {
-	mm: { kerf: 'Kerf (mm)', padding: 'Padding (mm)' },
-	mil: { kerf: 'Kerf (mil)', padding: 'Padding (mil)' },
-	cm: { kerf: 'Kerf (cm)', padding: 'Padding (cm)' },
-	dm: { kerf: 'Kerf (dm)', padding: 'Padding (dm)' },
-	m: { kerf: 'Kerf (m)', padding: 'Padding (m)' },
-	inch: { kerf: 'Kerf (inch)', padding: 'Padding (inch)' },
-	in: { kerf: 'Kerf (in)', padding: 'Padding (in)' },
-};
-
 export async function showOptionsMenu(): Promise<void> {
 	let allowOverLimit = false;
 	let cutLineMode: CutLineMode = DEFAULT_CUT_LINE_MODE;
 	let removeBoardAffixes = DEFAULT_REMOVE_BOARD_AFFIXES;
-	let frontendUnit: ESYS_Unit | undefined;
+	let displayUnit: DisplayLengthUnit;
 	try {
-		frontendUnit = await eda.sys_Unit.getFrontendDataUnit();
+		displayUnit = await getDisplayLengthUnit();
 	}
 	catch (error) {
 		showUnitReadError(error);
 		return;
 	}
-	const displayUnit: DisplayLengthUnit = frontendUnit === undefined
-		? 'mm'
-		: frontendUnit === ESYS_Unit.MIL
-			? 'mil'
-			: frontendUnit === ESYS_Unit.CENTIMETER
-				? 'cm'
-				: frontendUnit === ESYS_Unit.DECIMETER
-					? 'dm'
-					: frontendUnit === ESYS_Unit.METER
-						? 'm'
-						: frontendUnit === ESYS_Unit.INCH
-							? 'inch'
-							: frontendUnit === ESYS_Unit.IN
-								? 'in'
-								: 'mm';
 	let packingSettings = { ...DEFAULT_PACKING_SETTINGS };
 	let packingSettingsValues = formatPackingSettings(packingSettings, displayUnit);
 	try {
@@ -241,13 +214,9 @@ export async function showOptionsMenu(): Promise<void> {
 				`setting-${key}-label`,
 				'Text',
 				{
-					value: t(
-						key === 'kerfMm'
-							? LENGTH_SETTING_LABELS[displayUnit].kerf
-							: key === 'paddingMm'
-								? LENGTH_SETTING_LABELS[displayUnit].padding
-								: label,
-					),
+					value: key === 'kerfMm' || key === 'paddingMm'
+						? getLengthSettingLabel(label, displayUnit)
+						: t(label),
 					fontSize: 12,
 				},
 				`setting-${key}-row`,

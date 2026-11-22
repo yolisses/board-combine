@@ -1,4 +1,3 @@
-export type DisplayLengthUnit = 'mm' | 'mil' | 'cm' | 'dm' | 'm' | 'inch' | 'in';
 export type CutLineMode = 'disabled' | 'solder-mask' | 'silkscreen' | 'v-cut';
 
 export interface PackingSettings {
