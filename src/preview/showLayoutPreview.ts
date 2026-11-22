@@ -1,6 +1,7 @@
 import type { Panel } from '../pack/panelizer.js';
 import { t } from '../i18n';
 import { milToMm } from '../mmToMil';
+import { getCutLineMode } from '../optionsMenu/packingSettings';
 import { getPanelDimensions } from '../pack/panelizer.js';
 import { buildPanelPreviewSvg } from './buildPanelPreviewSvg';
 import { DesignPortalEvents } from './DesignPortalEvents';
@@ -114,7 +115,7 @@ export function showLayoutPreview(
 				'layout-image',
 				'Image',
 				{
-					src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildPanelPreviewSvg(panel))}`,
+					src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildPanelPreviewSvg(panel, getCutLineMode()))}`,
 					title: t('Panel layout preview'),
 				},
 				'preview-content',

@@ -69,6 +69,7 @@ export async function showOptionsMenu(): Promise<void> {
 	const settingInputEvents = new Map<PackingSettingKey, Record<string, true>>();
 	const preview = createOptionsPreview(
 		() => packingSettingsValues,
+		() => cutLineMode,
 		displayUnit,
 		createComponent,
 		detachComponent,
@@ -202,6 +203,7 @@ export async function showOptionsMenu(): Promise<void> {
 			cutLineMode,
 			(value) => {
 				cutLineMode = value;
+				preview.schedule();
 			},
 			removeBoardAffixes,
 			(value) => {

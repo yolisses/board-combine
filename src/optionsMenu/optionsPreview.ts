@@ -1,5 +1,5 @@
 import type { DisplayLengthUnit } from './lengthUnits';
-import type { PackingSettingKey } from './packingSettingTypes';
+import type { CutLineMode, PackingSettingKey } from './packingSettingTypes';
 import { getBoardBounds } from '../create/createBoards';
 import { t } from '../i18n';
 import { milToMm, mmToMil } from '../mmToMil';
@@ -16,6 +16,7 @@ type CreateComponent = <T extends keyof ComponentPropsMap>(
 
 export function createOptionsPreview(
 	getValues: () => Record<PackingSettingKey, string>,
+	getCutLineMode: () => CutLineMode,
 	displayUnit: DisplayLengthUnit,
 	createComponent: CreateComponent,
 	detachComponent: (name: string) => void,
@@ -82,7 +83,7 @@ export function createOptionsPreview(
 				'preview-image',
 				'Image',
 				{
-					src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildPanelPreviewSvg(result.panel))}`,
+					src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(buildPanelPreviewSvg(result.panel, getCutLineMode()))}`,
 					title: t('Panel layout preview'),
 				},
 				'preview-content',

@@ -31,7 +31,7 @@ test('renders placed boards, rotations, cuts, and panel bounds in SVG coordinate
 		cuts: [{ x1: 0, y1: 30, x2: 100, y2: 30 }],
 	};
 
-	const svg = buildPanelPreviewSvg(panel);
+	const svg = buildPanelPreviewSvg(panel, 'solder-mask');
 
 	assert.deepEqual(getPanelDimensions(panel), { width: 140, height: 120 });
 	assert.match(svg, /viewBox="-0\.8 -0\.8 141\.6 121\.6"/);
@@ -41,6 +41,25 @@ test('renders placed boards, rotations, cuts, and panel bounds in SVG coordinate
 	assert.match(svg, />Connector BR19LC_1 &amp; &lt;rev&gt;<\/text>/);
 	assert.match(svg, />2<\/text>/);
 	assert.match(svg, /<line x1="20" y1="50" x2="120" y2="50"/);
+	assert.match(svg, /fill="#000000"/);
+	assert.match(svg, /fill="#AAEEFF"/);
+	assert.match(svg, /stroke="#00ccff"/);
+	assert.match(svg, /font-size=".*" fill="#000000"/);
+});
+
+test('uses the selected cut line mode for preview cut colors', () => {
+	const panel: Panel = {
+		width: 100,
+		height: 80,
+		padding: 20,
+		boards: [],
+		cuts: [{ x1: 0, y1: 30, x2: 100, y2: 30 }],
+	};
+
+	assert.match(buildPanelPreviewSvg(panel, 'v-cut'), /stroke="#ff00ff"/);
+	assert.match(buildPanelPreviewSvg(panel, 'silkscreen'), /stroke="#ffcc00"/);
+	assert.match(buildPanelPreviewSvg(panel, 'solder-mask'), /stroke="#800080"/);
+	assert.doesNotMatch(buildPanelPreviewSvg(panel, 'disabled'), /<line /);
 });
 
 test('creates the outline in the positive PCB quadrant using the R polygon origin', () => {
