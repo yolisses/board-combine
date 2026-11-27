@@ -20,8 +20,6 @@ export class Board {
 		this.rect.size.x = rotated ? this.initialSize.y : this.initialSize.x;
 		this.rect.size.y = rotated ? this.initialSize.x : this.initialSize.y;
 
-		for (const primitive of this.primitives) {
-			await primitive.move();
-		}
+		await Promise.all(this.primitives.map(primitive => primitive.move()));
 	}
 }

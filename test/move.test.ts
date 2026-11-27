@@ -5,7 +5,7 @@ import { Board } from '../src/Board.js';
 import { Line } from '../src/primitives/Line.js';
 import { Primitive } from '../src/primitives/Primitive.js';
 
-test('moves board primitives sequentially', async () => {
+test('moves board primitives concurrently', async () => {
 	const calls: string[] = [];
 	class TestPrimitive extends Primitive {
 		constructor(rect: Rect, private readonly name: string) {
@@ -36,8 +36,8 @@ test('moves board primitives sequentially', async () => {
 
 	assert.deepEqual(calls, [
 		'start first',
-		'end first',
 		'start second',
+		'end first',
 		'end second',
 	]);
 });

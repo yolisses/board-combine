@@ -120,16 +120,6 @@ export async function main() {
 			ESYS_ToastMessageType.INFO,
 		);
 
-		// for (const { board, targetPosition, rotated } of boardMoves) {
-		// 	await board.move(
-		// 		{
-		// 			x: targetPosition.x - board.rect.position.x,
-		// 			y: targetPosition.y - board.rect.position.y,
-		// 		},
-		// 		rotated,
-		// 	);
-		// }
-
 		await Promise.all(boardMoves.map(({ board, targetPosition, rotated }) => {
 			return board.move(
 				{
