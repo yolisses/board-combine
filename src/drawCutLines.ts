@@ -20,14 +20,12 @@ export async function drawCutLines(
 			? [EPCB_LayerId.BOARD_OUTLINE] as const
 			: [EPCB_LayerId.TOP_SOLDER_MASK, EPCB_LayerId.BOTTOM_SOLDER_MASK] as const;
 
-	for (let index = 0; index < panel.cuts.length; index++) {
-		const cut = panel.cuts[index];
+	const creations = panel.cuts.flatMap((cut, index) => {
 		const segments = mode === 'v-cut'
 			? [connectCutLineSegments(cut, panel.cuts, kerf / 2)]
 			: getCutLineSegments(cut, panel.cuts.slice(0, index));
-		for (const segment of segments) {
-			const { x1, x2, y1, y2 } = segment;
-			for (const layerId of layerIds) {
+		return segments.flatMap(({ x1, x2, y1, y2 }) => {
+			return layerIds.map(async (layerId) => {
 				const source: TPCB_PolygonSourceArray = [
 					x1 + padding,
 					panel.height - y1 + padding,
@@ -48,7 +46,9 @@ export async function drawCutLines(
 				if (!created) {
 					throw new Error('Failed to create cut line primitive');
 				}
-			}
-		}
-	}
+			});
+		});
+	});
+
+	await Promise.all(creations);
 }
