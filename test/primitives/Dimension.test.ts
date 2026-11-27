@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Dimension } from '../../src/primitives/Dimension.js';
 
-test('moves dimension coordinates during the board completion phase', async () => {
+test('moves dimension coordinates with the other board primitives', async () => {
 	let modifiedCoordinates: TPCB_PrimitiveDimensionCoordinateSet | undefined;
 	const previousEda = Object.getOwnPropertyDescriptor(globalThis, 'eda');
 	Object.defineProperty(globalThis, 'eda', {
@@ -36,8 +36,6 @@ test('moves dimension coordinates during the board completion phase', async () =
 		boardRect.position = { x: 50, y: 70 };
 
 		await dimension.move();
-		assert.equal(modifiedCoordinates, undefined);
-		await dimension.completeMove();
 
 		assert.deepEqual(modifiedCoordinates, [55, 75, 70, 90, 85, 105]);
 	}

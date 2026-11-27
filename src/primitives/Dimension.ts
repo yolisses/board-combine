@@ -15,10 +15,6 @@ export class Dimension extends Primitive {
 	}
 
 	async move(): Promise<void> {
-		// Commit dimensions after the rest of the board primitives have moved.
-	}
-
-	async completeMove(): Promise<void> {
 		const coordinates = [...this.initialCoordinateSet];
 		for (let index = 0; index < coordinates.length; index += 2) {
 			const point = this.transformBoardPoint({
@@ -28,9 +24,10 @@ export class Dimension extends Primitive {
 			coordinates[index] = point.x;
 			coordinates[index + 1] = point.y;
 		}
-		const moved = await eda.pcb_PrimitiveDimension.modify(this.raw.getState_PrimitiveId(), {
-			coordinateSet: coordinates as TPCB_PrimitiveDimensionCoordinateSet,
-		});
+		const moved = await eda.pcb_PrimitiveDimension.modify(
+			this.raw.getState_PrimitiveId(),
+			{ coordinateSet: coordinates as TPCB_PrimitiveDimensionCoordinateSet },
+		);
 		if (!moved) {
 			throw new Error(`Failed to move dimension ${this.raw.getState_PrimitiveId()}.`);
 		}

@@ -42,8 +42,4 @@ export abstract class Primitive {
 	protected getBoardRotation(initialRotation = 0): number {
 		return (initialRotation + (this.boardRect.rotated ? 270 : 0)) % 360;
 	}
-
-	async completeMove(): Promise<void> {}
-
-	async prepareMove(_stageIndex?: number): Promise<void> {}
 }

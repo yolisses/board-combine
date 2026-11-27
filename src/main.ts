@@ -97,15 +97,11 @@ export async function main() {
 			}
 
 			const padding = getPanelPadding(result.panel);
-			const offset: Vector2 = {
-				x: padding + placedGaBoard.x - board.rect.position.x,
-				y:
-					padding
-					+ result.panel.height
-					- placedGaBoard.y
-					- board.rect.position.y,
+			const targetPosition: Vector2 = {
+				x: padding + placedGaBoard.x,
+				y: padding + result.panel.height - placedGaBoard.y,
 			};
-			return { board, offset, rotated: placedGaBoard.rotated };
+			return { board, targetPosition, rotated: placedGaBoard.rotated };
 		});
 		if (boardMoves.length !== boards.length) {
 			throw new Error('The packing algorithm did not place every board.');
@@ -124,20 +120,25 @@ export async function main() {
 			ESYS_ToastMessageType.INFO,
 		);
 
-		// const traceIds = await getTraceIds();
+		// for (const { board, targetPosition, rotated } of boardMoves) {
+		// 	await board.move(
+		// 		{
+		// 			x: targetPosition.x - board.rect.position.x,
+		// 			y: targetPosition.y - board.rect.position.y,
+		// 		},
+		// 		rotated,
+		// 	);
+		// }
 
-		await Promise.all(
-			boardMoves.map(({ board, offset, rotated }) => {
-				return board.prepareMove(offset, rotated);
-			}),
-		);
-		// assertTraceIdsUnchanged(traceIds, await getTraceIds(), "prepareMove");
-
-		await Promise.all(boardMoves.map(({ board }) => board.movePrimitives()));
-		// assertTraceIdsUnchanged(traceIds, await getTraceIds(), "move");
-
-		await Promise.all(boardMoves.map(({ board }) => board.completeMove()));
-		// assertTraceIdsUnchanged(traceIds, await getTraceIds(), "completeMove");
+		await Promise.all(boardMoves.map(({ board, targetPosition, rotated }) => {
+			return board.move(
+				{
+					x: targetPosition.x - board.rect.position.x,
+					y: targetPosition.y - board.rect.position.y,
+				},
+				rotated,
+			);
+		}));
 
 		await removeInnerBoardOutlines();
 		await drawCutLines(result.panel, cutLineMode, packingOptions.kerf);

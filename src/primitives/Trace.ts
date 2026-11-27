@@ -1,6 +1,6 @@
 import type { Rect } from '../geometry/Rect';
 import type { Vector2 } from '../geometry/Vector2';
-import { Primitive } from './Primitive';
+import { Primitive } from './Primitive.js';
 
 export abstract class Trace extends Primitive {
 	constructor(boardRect: Rect) {
@@ -12,9 +12,7 @@ export abstract class Trace extends Primitive {
 		toBoardPosition?: boolean,
 	): Promise<void>;
 
-	async move(): Promise<void> {}
-
-	async completeMove(): Promise<void> {
-		await this.moveDirect({ x: 0, y: 0 }, true);
+	async move(): Promise<void> {
+		await this.moveDirect(this.getBoardOffset(), this.boardRect.rotated);
 	}
 }

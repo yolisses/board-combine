@@ -1,6 +1,6 @@
 import type { Rect } from '../geometry/Rect';
 import type { Vector2 } from '../geometry/Vector2';
-import { Trace } from './Trace';
+import { Trace } from './Trace.js';
 
 export class Line extends Trace {
 	private readonly initialCoordinates: [number, number, number, number];
