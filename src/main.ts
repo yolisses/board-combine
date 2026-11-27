@@ -21,18 +21,42 @@ import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
 
 export async function main() {
 	let changesStarted = false;
+	const startedAt = performance.now();
+	const timings: { name: string; durationMs: number }[] = [];
+	const measureStep = async <T>(
+		name: string,
+		operation: () => T | Promise<T>,
+	): Promise<T> => {
+		const stepStartedAt = performance.now();
+		try {
+			return await operation();
+		}
+		finally {
+			timings.push({
+				name,
+				durationMs: performance.now() - stepStartedAt,
+			});
+		}
+	};
 
 	try {
-		const allowOverLimit = getAllowOverLimit();
-		const cutLineMode = getCutLineMode();
-		const removeBoardAffixes = getRemoveBoardAffixes();
-		const packingOptions = getPackingOptions();
+		const {
+			allowOverLimit,
+			cutLineMode,
+			removeBoardAffixes,
+			packingOptions,
+		} = await measureStep('Read settings', () => ({
+			allowOverLimit: getAllowOverLimit(),
+			cutLineMode: getCutLineMode(),
+			removeBoardAffixes: getRemoveBoardAffixes(),
+			packingOptions: getPackingOptions(),
+		}));
 		eda.sys_Message.showToastMessage(
 			t('Starting genetic algorithmic search'),
 			ESYS_ToastMessageType.INFO,
 		);
 
-		const boardBounds = await getBoardBounds();
+		const boardBounds = await measureStep('Read board bounds', getBoardBounds);
 		if (boardBounds.length === 0) {
 			throw new Error(t('No PCB board outlines were found in this document.'));
 		}
@@ -46,7 +70,10 @@ export async function main() {
 			};
 		});
 
-		const result = runGA(gaBoards, packingOptions);
+		const result = await measureStep(
+			'Run packing algorithm',
+			() => runGA(gaBoards, packingOptions),
+		);
 		const isOverLimit = !result.feasible;
 		if (isOverLimit && !allowOverLimit) {
 			throw new Error(
@@ -61,15 +88,18 @@ export async function main() {
 			const heightMm = milToMm(height).toFixed(1);
 			const limitWidthMm = milToMm(packingOptions.maxWidth).toFixed(1);
 			const limitHeightMm = milToMm(packingOptions.maxHeight).toFixed(1);
-			shouldApply = await new Promise<boolean>((resolve) => {
-				eda.sys_Dialog.showConfirmationMessage(
-					`${t('Best-fit panel dimensions')}: ${widthMm} x ${heightMm} mm.\n${t('This layout exceeds the configured panel-size limit.')}: ${limitWidthMm} x ${limitHeightMm} mm.`,
-					t('Over-limit panel warning'),
-					t('Continue'),
-					t('Cancel'),
-					resolve,
-				);
-			});
+			shouldApply = await measureStep(
+				'Wait for over-limit confirmation',
+				() => new Promise<boolean>((resolve) => {
+					eda.sys_Dialog.showConfirmationMessage(
+						`${t('Best-fit panel dimensions')}: ${widthMm} x ${heightMm} mm.\n${t('This layout exceeds the configured panel-size limit.')}: ${limitWidthMm} x ${limitHeightMm} mm.`,
+						t('Over-limit panel warning'),
+						t('Continue'),
+						t('Cancel'),
+						resolve,
+					);
+				}),
+			);
 		}
 		if (!shouldApply) {
 			eda.sys_Message.showToastMessage(
@@ -85,7 +115,10 @@ export async function main() {
 			);
 		}
 
-		const boards = await createBoards(boardBounds);
+		const boards = await measureStep(
+			'Create board primitives',
+			() => createBoards(boardBounds),
+		);
 		const boardsById = new Map<string, Board>();
 		boards.forEach((board) => {
 			boardsById.set(board.id, board);
@@ -109,7 +142,7 @@ export async function main() {
 
 		changesStarted = true;
 		if (removeBoardAffixes) {
-			await removeBoardFromDesignators();
+			await measureStep('Remove board affixes', removeBoardFromDesignators);
 			eda.sys_Message.showToastMessage(
 				t('Fixed the designators'),
 				ESYS_ToastMessageType.INFO,
@@ -120,20 +153,32 @@ export async function main() {
 			ESYS_ToastMessageType.INFO,
 		);
 
-		await Promise.all(boardMoves.map(({ board, targetPosition, rotated }) => {
-			return board.move(
-				{
-					x: targetPosition.x - board.rect.position.x,
-					y: targetPosition.y - board.rect.position.y,
-				},
-				rotated,
-			);
-		}));
+		await measureStep(
+			'Move boards',
+			() => Promise.all(boardMoves.map(({ board, targetPosition, rotated }) => {
+				return board.move(
+					{
+						x: targetPosition.x - board.rect.position.x,
+						y: targetPosition.y - board.rect.position.y,
+					},
+					rotated,
+				);
+			})),
+		);
 
-		await removeInnerBoardOutlines();
-		await drawCutLines(result.panel, cutLineMode, packingOptions.kerf);
-		await createPanelBoardOutline(result.panel);
-		await eda.pcb_Document.zoomToBoardOutline();
+		await measureStep('Remove inner board outlines', removeInnerBoardOutlines);
+		await measureStep(
+			'Draw cut lines',
+			() => drawCutLines(result.panel, cutLineMode, packingOptions.kerf),
+		);
+		await measureStep(
+			'Create panel board outline',
+			() => createPanelBoardOutline(result.panel),
+		);
+		await measureStep(
+			'Zoom to board outline',
+			() => eda.pcb_Document.zoomToBoardOutline(),
+		);
 
 		eda.sys_Message.showToastMessage(
 			t('Board Combine ran successfully.'),
@@ -152,5 +197,15 @@ export async function main() {
 			ESYS_ToastMessageType.ERROR,
 		);
 		throw error;
+	}
+	finally {
+		const totalDuration = performance.now() - startedAt;
+		const timingSummary = [
+			...timings.map(
+				({ name, durationMs }) => `${name}: ${durationMs.toFixed(1)} ms`,
+			),
+			`Total: ${totalDuration.toFixed(1)} ms`,
+		].join('\n');
+		console.log(`[Board Combine] Timings\n${timingSummary}`);
 	}
 }

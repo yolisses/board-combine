@@ -5,6 +5,11 @@ import { createPrimitive } from './createPrimitive';
 
 type Region = [number, number, number, number];
 
+export interface PrimitiveWithBounds {
+	rawPrimitive: RawPrimitive;
+	bounds: { minX: number; minY: number; maxX: number; maxY: number } | undefined;
+}
+
 export async function getBoardPrimitives(): Promise<RawPrimitive[]> {
 	return (
 		await Promise.all([
@@ -26,10 +31,20 @@ export async function getBoardPrimitives(): Promise<RawPrimitive[]> {
 	).flat();
 }
 
-export async function createBoardPrimitives(
+export async function getBoardPrimitivesWithBounds(): Promise<PrimitiveWithBounds[]> {
+	const rawPrimitives = await getBoardPrimitives();
+	return Promise.all(
+		rawPrimitives.map(async rawPrimitive => ({
+			rawPrimitive,
+			bounds: await eda.pcb_Primitive.getPrimitivesBBox([rawPrimitive]),
+		})),
+	);
+}
+
+export function createBoardPrimitives(
 	rect: Rect,
-	rawPrimitives: RawPrimitive[],
-): Promise<Primitive[]> {
+	primitivesWithBounds: PrimitiveWithBounds[],
+): Primitive[] {
 	const { position, size } = rect;
 
 	const region: Region = [
@@ -38,13 +53,6 @@ export async function createBoardPrimitives(
 		Math.max(position.y, position.y - size.y),
 		Math.min(position.y, position.y - size.y),
 	];
-
-	const primitivesWithBounds = await Promise.all(
-		rawPrimitives.map(async (rawPrimitive) => {
-			const bounds = await eda.pcb_Primitive.getPrimitivesBBox([rawPrimitive]);
-			return { rawPrimitive, bounds };
-		}),
-	);
 
 	const primitivesInRegion = primitivesWithBounds.filter(({ bounds }) => {
 		if (!bounds) {

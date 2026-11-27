@@ -1,6 +1,9 @@
 import type { Rect } from '../geometry/Rect';
 import { Board } from '../Board';
-import { createBoardPrimitives, getBoardPrimitives } from './createBoardPrimitives';
+import {
+	createBoardPrimitives,
+	getBoardPrimitivesWithBounds,
+} from './createBoardPrimitives';
 import { getBoardOutlines } from './getBoardOutlines';
 import { getBoardReuseBlockLabel } from './getBoardReuseBlockLabel';
 import { getOutlineBoundingRect } from './getOutlineBoundingRect';
@@ -40,11 +43,9 @@ export async function createBoards(boardBounds: BoardBounds[]): Promise<Board[]>
 	if (boardBounds.length === 0) {
 		return [];
 	}
-	const rawPrimitives = await getBoardPrimitives();
-	return Promise.all(
-		boardBounds.map(async ({ id, rect }) => {
-			const primitives = await createBoardPrimitives(rect, rawPrimitives);
-			return new Board(rect, primitives, id);
-		}),
-	);
+	const primitivesWithBounds = await getBoardPrimitivesWithBounds();
+	return boardBounds.map(({ id, rect }) => {
+		const primitives = createBoardPrimitives(rect, primitivesWithBounds);
+		return new Board(rect, primitives, id);
+	});
 }
