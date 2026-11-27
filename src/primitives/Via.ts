@@ -1,8 +1,8 @@
 import type { Rect } from '../geometry/Rect';
 import type { Vector2 } from '../geometry/Vector2';
-import { Trace } from './Trace';
+import { Primitive } from './Primitive.js';
 
-export class Via extends Trace {
+export class Via extends Primitive {
 	private readonly initialPosition: Vector2;
 
 	constructor(
@@ -13,11 +13,9 @@ export class Via extends Trace {
 		this.initialPosition = { x: raw.getState_X(), y: raw.getState_Y() };
 	}
 
-	protected async moveDirect(
-		offset: Vector2,
-		toBoardPosition = false,
-	): Promise<void> {
-		const position = toBoardPosition
+	async move(): Promise<void> {
+		const offset = this.getBoardOffset();
+		const position = this.boardRect.rotated
 			? this.transformBoardPoint(this.initialPosition)
 			: {
 					x: this.initialPosition.x + offset.x,

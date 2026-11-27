@@ -1,5 +1,4 @@
 import type { Rect } from '../geometry/Rect';
-import { movePolygonSource } from './movePolygon';
 import { Primitive } from './Primitive';
 
 export class Polyline extends Primitive {
@@ -15,13 +14,7 @@ export class Polyline extends Primitive {
 
 	async move(): Promise<void> {
 		await eda.pcb_PrimitivePolyline.modify(this.raw.getState_PrimitiveId(), {
-			polygon: movePolygonSource(
-				this.initialPolygonSource,
-				this.boardRect.rotated ? { x: 0, y: 0 } : this.getBoardOffset(),
-				this.boardRect.rotated
-					? point => this.transformBoardPoint(point)
-					: undefined,
-			),
+			polygon: this.movePolygonSource(this.initialPolygonSource),
 		});
 	}
 }

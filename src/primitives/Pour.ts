@@ -1,5 +1,4 @@
 import type { Rect } from '../geometry/Rect';
-import { movePolygonSource } from './movePolygon';
 import { Primitive } from './Primitive';
 
 export class Pour extends Primitive {
@@ -15,13 +14,7 @@ export class Pour extends Primitive {
 
 	async move(): Promise<void> {
 		await eda.pcb_PrimitivePour.modify(this.raw.getState_PrimitiveId(), {
-			complexPolygon: movePolygonSource(
-				this.initialPolygonSource,
-				this.boardRect.rotated ? { x: 0, y: 0 } : this.getBoardOffset(),
-				this.boardRect.rotated
-					? point => this.transformBoardPoint(point)
-					: undefined,
-			),
+			complexPolygon: this.movePolygonSource(this.initialPolygonSource),
 		});
 	}
 }

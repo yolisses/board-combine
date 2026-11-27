@@ -1,8 +1,7 @@
 import type { Rect } from '../geometry/Rect';
-import type { Vector2 } from '../geometry/Vector2';
-import { Trace } from './Trace';
+import { Primitive } from './Primitive.js';
 
-export class Arc extends Trace {
+export class Arc extends Primitive {
 	private readonly initialCoordinates: [number, number, number, number];
 
 	constructor(
@@ -18,28 +17,8 @@ export class Arc extends Trace {
 		];
 	}
 
-	protected async moveDirect(
-		offset: Vector2,
-		toBoardPosition = false,
-	): Promise<void> {
-		const start = toBoardPosition
-			? this.transformBoardPoint({
-					x: this.initialCoordinates[0],
-					y: this.initialCoordinates[1],
-				})
-			: {
-					x: this.initialCoordinates[0] + offset.x,
-					y: this.initialCoordinates[1] + offset.y,
-				};
-		const end = toBoardPosition
-			? this.transformBoardPoint({
-					x: this.initialCoordinates[2],
-					y: this.initialCoordinates[3],
-				})
-			: {
-					x: this.initialCoordinates[2] + offset.x,
-					y: this.initialCoordinates[3] + offset.y,
-				};
+	async move(): Promise<void> {
+		const [start, end] = this.transformBoardEndpoints(this.initialCoordinates);
 		await eda.pcb_PrimitiveArc.modify(this.raw.getState_PrimitiveId(), {
 			startX: start.x,
 			startY: start.y,

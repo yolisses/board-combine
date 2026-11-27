@@ -1,5 +1,6 @@
 import type { Rect } from '../geometry/Rect';
 import type { Vector2 } from '../geometry/Vector2';
+import { movePolygonSource } from './movePolygon.js';
 
 /**
  Unfortunately, the extension API doesn't expose a simple `move` method for
@@ -37,6 +38,34 @@ export abstract class Primitive {
 			x: this.boardRect.position.x + relativeX,
 			y: this.boardRect.position.y + relativeY,
 		};
+	}
+
+	protected transformBoardEndpoints(
+		coordinates: readonly [number, number, number, number],
+	): [Vector2, Vector2] {
+		const offset = this.getBoardOffset();
+		const transformPoint = (x: number, y: number): Vector2 => {
+			return this.boardRect.rotated
+				? this.transformBoardPoint({ x, y })
+				: { x: x + offset.x, y: y + offset.y };
+		};
+
+		return [
+			transformPoint(coordinates[0], coordinates[1]),
+			transformPoint(coordinates[2], coordinates[3]),
+		];
+	}
+
+	protected movePolygonSource(
+		initialSource: TPCB_PolygonSourceArray,
+	): IPCB_Polygon {
+		return movePolygonSource(
+			initialSource,
+			this.boardRect.rotated ? { x: 0, y: 0 } : this.getBoardOffset(),
+			this.boardRect.rotated
+				? point => this.transformBoardPoint(point)
+				: undefined,
+		);
 	}
 
 	protected getBoardRotation(initialRotation = 0): number {
