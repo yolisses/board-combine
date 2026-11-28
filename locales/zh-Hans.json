@@ -44,7 +44,7 @@
 	"V-cut": "V-cut",
 	"Remove board affixes from designators": "移除位号中的板编号后缀",
 	"Apply layout": "应用布局",
-	"Allow over-limit best-fit layouts": "允许超出尺寸限制的最佳布局",
+	"Allow over-limit best-fit layout": "允许超出尺寸限制的最佳布局",
 	"Preview layout before applying": "应用前预览布局",
 	"Preview is off by default. When enabled, Run shows a layout preview before modifying the PCB.": "预览默认关闭。启用后，运行拼板前会显示布局预览，不会立即修改 PCB。",
 	"Save": "保存",

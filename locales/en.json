@@ -44,7 +44,7 @@
 	"V-cut": "V-cut",
 	"Remove board affixes from designators": "Remove board affixes from designators",
 	"Apply layout": "Apply layout",
-	"Allow over-limit best-fit layouts": "Allow over-limit best-fit layouts",
+	"Allow over-limit best-fit layout": "Allow over-limit best-fit layout",
 	"Preview layout before applying": "Preview layout before applying",
 	"Preview is off by default. When enabled, Run shows a layout preview before modifying the PCB.": "Preview is off by default. When enabled, Run shows a layout preview before modifying the PCB.",
 	"Save": "Save",

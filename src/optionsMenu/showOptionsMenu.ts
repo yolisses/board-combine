@@ -216,7 +216,7 @@ export async function showOptionsMenu(): Promise<void> {
 			'CheckBox',
 			{
 				checked: allowOverLimit,
-				text: t('Allow over-limit best-fit layouts'),
+				text: t('Allow over-limit best-fit layout'),
 				...events.register('onChange', (value) => {
 					if (typeof value === 'boolean') {
 						allowOverLimit = value;
