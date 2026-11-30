@@ -36,10 +36,6 @@ export async function main() {
 			removeBoardAffixes: getRemoveBoardAffixes(),
 			packingOptions: getPackingOptions(),
 		}));
-		eda.sys_Message.showToastMessage(
-			t('Starting genetic algorithmic search'),
-			ESYS_ToastMessageType.INFO,
-		);
 
 		const boardBounds = await timer.add('Read board bounds', getBoardBounds);
 		if (boardBounds.length === 0) {
@@ -126,17 +122,6 @@ export async function main() {
 		}
 
 		changesStarted = true;
-		if (removeBoardAffixes) {
-			await timer.add('Remove board affixes', removeBoardFromDesignators);
-			eda.sys_Message.showToastMessage(
-				t('Fixed the designators'),
-				ESYS_ToastMessageType.INFO,
-			);
-		}
-		eda.sys_Message.showToastMessage(
-			t('Placing the boards'),
-			ESYS_ToastMessageType.INFO,
-		);
 
 		await timer.add(
 			'Move boards',
@@ -151,15 +136,23 @@ export async function main() {
 			})),
 		);
 
-		await timer.add('Remove inner board outlines', removeInnerBoardOutlines);
-		await timer.add(
-			'Draw cut lines',
-			() => drawCutLines(result.panel, cutLineMode, packingOptions.kerf),
-		);
-		await timer.add(
-			'Create panel board outline',
-			() => createPanelBoardOutline(result.panel),
-		);
+		await Promise.all([
+			(async () => {
+				if (removeBoardAffixes) {
+					await timer.add('Remove board affixes', removeBoardFromDesignators);
+				}
+			})(),
+			timer.add('Remove inner board outlines', removeInnerBoardOutlines),
+			timer.add(
+				'Draw cut lines',
+				() => drawCutLines(result.panel, cutLineMode, packingOptions.kerf),
+			),
+			timer.add(
+				'Create panel board outline',
+				() => createPanelBoardOutline(result.panel),
+			),
+		]);
+
 		await timer.add(
 			'Zoom to board outline',
 			() => eda.pcb_Document.zoomToBoardOutline(),
@@ -169,8 +162,6 @@ export async function main() {
 			t('Board Combine ran successfully.'),
 			ESYS_ToastMessageType.SUCCESS,
 		);
-
-		// await rebuildAllPours();
 	}
 	catch (error) {
 		const detail = error instanceof Error ? error.message : String(error);
