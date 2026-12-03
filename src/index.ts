@@ -18,13 +18,13 @@
  */
 
 import { initializeI18n } from './i18n';
-import { main } from './main';
 import { openMinimalModalTest } from './openMinimalModalTest';
 import { showOptionsMenu } from './optionsMenu/showOptionsMenu';
+import { run } from './run';
 
 // eslint-disable-next-line unused-imports/no-unused-vars
 export function activate(status?: 'onStartupFinished', arg?: string): void {
 	initializeI18n();
 }
 
-export { main, openMinimalModalTest, showOptionsMenu };
+export { openMinimalModalTest, run, showOptionsMenu };

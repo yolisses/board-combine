@@ -30,9 +30,9 @@
 				"title": "Board Combine",
 				"menuItems": [
 					{
-						"id": "main",
+						"id": "run",
 						"title": "Run",
-						"registerFn": "main"
+						"registerFn": "run"
 					},
 					{
 						"id": "options",

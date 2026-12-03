@@ -20,7 +20,7 @@ import { getPanelDimensions, runGA } from './pack/panelizer';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
 import { Timer } from './Timer';
 
-export async function main() {
+export async function run() {
 	let changesStarted = false;
 	const timer = new Timer();
 
