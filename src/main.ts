@@ -123,20 +123,19 @@ export async function main() {
 
 		changesStarted = true;
 
-		await timer.add(
-			'Move boards',
-			() => Promise.all(boardMoves.map(({ board, targetPosition, rotated }) => {
-				return board.move(
-					{
-						x: targetPosition.x - board.rect.position.x,
-						y: targetPosition.y - board.rect.position.y,
-					},
-					rotated,
-				);
-			})),
-		);
-
 		await Promise.all([
+			timer.add(
+				'Move boards',
+				() => Promise.all(boardMoves.map(({ board, targetPosition, rotated }) => {
+					return board.move(
+						{
+							x: targetPosition.x - board.rect.position.x,
+							y: targetPosition.y - board.rect.position.y,
+						},
+						rotated,
+					);
+				})),
+			),
 			(async () => {
 				if (removeBoardAffixes) {
 					await timer.add('Remove board affixes', removeBoardFromDesignators);
