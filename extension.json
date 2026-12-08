@@ -2,7 +2,7 @@
 	"name": "board-combine",
 	"uuid": "42c0536a11704a9592426adfab27ca62",
 	"displayName": "Board Combine",
-	"description": "Automatically combine multiple PCB boards into a panel.",
+	"description": "Join multiple boards into a single PCB to cut costs.",
 	"version": "1.0.0",
 	"publisher": "yolisses",
 	"engines": {

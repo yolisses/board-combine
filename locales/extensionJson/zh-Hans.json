@@ -1,6 +1,6 @@
 {
 	"Board Combine": "PCB 拼板",
-	"Automatically combine multiple PCB boards into a panel.": "自动将多个 PCB 板拼合为一个拼板。",
+	"Join multiple boards into a single PCB to cut costs.": "将多块电路板合并为一块 PCB，以降低成本。",
 	"Run": "运行",
 	"Options": "选项",
 	"Bare API Modal Test": "原生 API 模态窗口测试"
