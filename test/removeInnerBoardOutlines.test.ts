@@ -8,7 +8,7 @@ function installEdaMock(
 ) {
 	const previousEda = Object.getOwnPropertyDescriptor(globalThis, 'eda');
 	const previousLayerId = Object.getOwnPropertyDescriptor(globalThis, 'EPCB_LayerId');
-	let deletedOutlines: IPCB_PrimitivePolyline[] | undefined;
+	let deletedOutlineIds: string[] | undefined;
 	let deleteCalls = 0;
 
 	Object.defineProperty(globalThis, 'EPCB_LayerId', {
@@ -20,9 +20,9 @@ function installEdaMock(
 		value: {
 			pcb_PrimitivePolyline: {
 				getAll: async () => outlines,
-				delete: async (items: IPCB_PrimitivePolyline[]) => {
+				delete: async (ids: string[]) => {
 					deleteCalls++;
-					deletedOutlines = items;
+					deletedOutlineIds = ids;
 					return deleteResult;
 				},
 			},
@@ -30,8 +30,8 @@ function installEdaMock(
 	});
 
 	return {
-		get deletedOutlines() {
-			return deletedOutlines;
+		get deletedOutlineIds() {
+			return deletedOutlineIds;
 		},
 		get deleteCalls() {
 			return deleteCalls;
@@ -55,14 +55,20 @@ function installEdaMock(
 
 test('deletes all board outlines in one batch', async () => {
 	const outlines = [
-		{ getState_Layer: () => 1 } as IPCB_PrimitivePolyline,
-		{ getState_Layer: () => 1 } as IPCB_PrimitivePolyline,
+		{
+			getState_Layer: () => 1,
+			getState_PrimitiveId: () => 'outline-1',
+		} as IPCB_PrimitivePolyline,
+		{
+			getState_Layer: () => 1,
+			getState_PrimitiveId: () => 'outline-2',
+		} as IPCB_PrimitivePolyline,
 	];
 	const mock = installEdaMock(outlines, true);
 
 	try {
 		await removeInnerBoardOutlines();
-		assert.deepEqual(mock.deletedOutlines, outlines);
+		assert.deepEqual(mock.deletedOutlineIds, ['outline-1', 'outline-2']);
 		assert.equal(mock.deleteCalls, 1);
 	}
 	finally {
@@ -71,7 +77,12 @@ test('deletes all board outlines in one batch', async () => {
 });
 
 test('throws when batch deletion of board outlines fails', async () => {
-	const outlines = [{ getState_Layer: () => 1 } as IPCB_PrimitivePolyline];
+	const outlines = [
+		{
+			getState_Layer: () => 1,
+			getState_PrimitiveId: () => 'outline-1',
+		} as IPCB_PrimitivePolyline,
+	];
 	const mock = installEdaMock(outlines, false);
 
 	try {

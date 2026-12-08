@@ -44,6 +44,7 @@ export async function getBoardPrimitivesWithBounds(): Promise<PrimitiveWithBound
 export function createBoardPrimitives(
 	rect: Rect,
 	primitivesWithBounds: PrimitiveWithBounds[],
+	removeBoardAffixes = false,
 ): Primitive[] {
 	const { position, size } = rect;
 
@@ -68,6 +69,6 @@ export function createBoardPrimitives(
 	});
 
 	return primitivesInRegion.map(({ rawPrimitive }) =>
-		createPrimitive(rawPrimitive, rect),
+		createPrimitive(rawPrimitive, rect, removeBoardAffixes),
 	);
 }

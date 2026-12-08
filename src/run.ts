@@ -17,8 +17,11 @@ import {
 	getRemoveBoardAffixes,
 } from './optionsMenu/packingSettings';
 import { getPanelDimensions, runGA } from './pack/panelizer';
+import { Component } from './primitives/Component';
 import { removeInnerBoardOutlines } from './removeInnerBoardOutlines';
 import { Timer } from './Timer';
+import { withCanvasUpdatesPaused } from './withCanvasUpdatesPaused';
+import { withRatlineCalculationPaused } from './withRatlineCalculationPaused';
 
 export async function run() {
 	let changesStarted = false;
@@ -98,7 +101,16 @@ export async function run() {
 
 		const boards = await timer.add(
 			'Create board primitives',
-			() => createBoards(boardBounds),
+			() => createBoards(boardBounds, removeBoardAffixes),
+		);
+		const designatorsHandledByMove = new Set(
+			boards
+				.flatMap(({ primitives }) => primitives)
+				.filter(
+					(primitive): primitive is Component => primitive instanceof Component,
+				)
+				.filter(primitive => primitive.getCleanedDesignator() !== undefined)
+				.map(primitive => primitive.raw.getState_PrimitiveId()),
 		);
 		const boardsById = new Map<string, Board>();
 		boards.forEach((board) => {
@@ -123,34 +135,39 @@ export async function run() {
 
 		changesStarted = true;
 
-		await Promise.all([
-			timer.add(
-				'Move boards',
-				() => Promise.all(boardMoves.map(({ board, targetPosition, rotated }) => {
-					return board.move(
-						{
-							x: targetPosition.x - board.rect.position.x,
-							y: targetPosition.y - board.rect.position.y,
-						},
-						rotated,
-					);
-				})),
-			),
-			(async () => {
-				if (removeBoardAffixes) {
-					await timer.add('Remove board affixes', removeBoardFromDesignators);
-				}
-			})(),
-			timer.add('Remove inner board outlines', removeInnerBoardOutlines),
-			timer.add(
-				'Draw cut lines',
-				() => drawCutLines(result.panel, cutLineMode, packingOptions.kerf),
-			),
-			timer.add(
-				'Create panel board outline',
-				() => createPanelBoardOutline(result.panel),
-			),
-		]);
+		await withRatlineCalculationPaused(() =>
+			withCanvasUpdatesPaused(() => Promise.all([
+				timer.add(
+					'Move boards',
+					() => Promise.all(boardMoves.map(({ board, targetPosition, rotated }) => {
+						return board.move(
+							{
+								x: targetPosition.x - board.rect.position.x,
+								y: targetPosition.y - board.rect.position.y,
+							},
+							rotated,
+						);
+					})),
+				),
+				(async () => {
+					if (removeBoardAffixes) {
+						await timer.add(
+							'Remove board affixes',
+							() => removeBoardFromDesignators(designatorsHandledByMove),
+						);
+					}
+				})(),
+				timer.add('Remove inner board outlines', removeInnerBoardOutlines),
+				timer.add(
+					'Draw cut lines',
+					() => drawCutLines(result.panel, cutLineMode, packingOptions.kerf),
+				),
+				timer.add(
+					'Create panel board outline',
+					() => createPanelBoardOutline(result.panel),
+				),
+			])),
+		);
 
 		await timer.add(
 			'Zoom to board outline',

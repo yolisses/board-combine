@@ -37,7 +37,7 @@ This plugin is compatible with EasyEDA V4.
 
 ## Limitations
 
-This plugin is fast for small projects, but not for big ones. The EasyEDA plugin API doesn't have a general `movePrimitives` method, nor does it allow batching changes without triggering recalculations between them. This may change by using `stopCanvasUpdateCalculation` once EasyEDA V4.2 is released.
+Large projects can take longer because the EasyEDA plugin API has no general `movePrimitives` method. For components that move, BoardCombine combines affix removal with the move to avoid a second edit. It pauses ratline calculation during panel edits and restarts it once afterward. EasyEDA V4.2 and later also supports pausing canvas update calculations during the edits; older versions may be slower.
 
 If you need to update the boards after combining them, you must manually delete the final board, import the changes from the schematic, and run the plugin again. I tried integrating this into the plugin, but it was slow and unintuitive. Future solutions may include an opt-in option for doing it.
 

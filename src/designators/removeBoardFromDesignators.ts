@@ -1,11 +1,14 @@
-export async function removeBoardFromDesignators() {
+export async function removeBoardFromDesignators(
+	handledPrimitiveIds: ReadonlySet<string> = new Set(),
+) {
 	const all = await eda.pcb_PrimitiveComponent.getAll();
 
 	// Only real parts have a designator — skip sheet symbols, netports, etc.
-	const parts = all.filter(
-		c =>
-			c.getState_PrimitiveType() === 'Component' && c.getState_Designator(),
-	);
+	const parts = all.filter((component) => {
+		return component.getState_PrimitiveType() === 'Component'
+			&& !handledPrimitiveIds.has(component.getState_PrimitiveId())
+			&& component.getState_Designator();
+	});
 
 	await Promise.all(
 		parts.map(async (comp) => {

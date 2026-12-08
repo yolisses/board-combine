@@ -19,6 +19,7 @@ import { Via } from '../primitives/Via';
 export function createPrimitive(
 	rawPrimitive: RawPrimitive,
 	boardRect: Rect,
+	removeBoardAffixes = false,
 ): Primitive {
 	const type = rawPrimitive.getState_PrimitiveType();
 	switch (type) {
@@ -27,7 +28,11 @@ export function createPrimitive(
 		case EPCB_PrimitiveType.ATTRIBUTE:
 			return new Attribute(rawPrimitive as IPCB_PrimitiveAttribute, boardRect);
 		case EPCB_PrimitiveType.COMPONENT:
-			return new Component(rawPrimitive as IPCB_PrimitiveComponent, boardRect);
+			return new Component(
+				rawPrimitive as IPCB_PrimitiveComponent,
+				boardRect,
+				removeBoardAffixes,
+			);
 		case EPCB_PrimitiveType.DIMENSION:
 			return new Dimension(rawPrimitive as IPCB_PrimitiveDimension, boardRect);
 		case EPCB_PrimitiveType.FILL:

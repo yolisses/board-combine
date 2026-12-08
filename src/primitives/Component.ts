@@ -1,6 +1,6 @@
 import type { Rect } from '../geometry/Rect';
 import type { Vector2 } from '../geometry/Vector2';
-import { Primitive } from './Primitive';
+import { Primitive } from './Primitive.js';
 
 export class Component extends Primitive {
 	private readonly relativePosition: Vector2;
@@ -9,6 +9,7 @@ export class Component extends Primitive {
 	constructor(
 		public raw: IPCB_PrimitiveComponent,
 		boardRect: Rect,
+		private readonly removeBoardAffix = false,
 	) {
 		super(boardRect);
 		this.initialRotation = raw.getState_Rotation();
@@ -24,10 +25,20 @@ export class Component extends Primitive {
 			x: this.initialBoardPosition.x + this.relativePosition.x,
 			y: this.initialBoardPosition.y + this.relativePosition.y,
 		});
+		const designator = this.getCleanedDesignator();
 		await eda.pcb_PrimitiveComponent.modify(this.raw.getState_PrimitiveId(), {
 			x: position.x,
 			y: position.y,
 			rotation: this.getBoardRotation(this.initialRotation),
+			...(designator !== undefined ? { designator } : {}),
 		});
+	}
+
+	getCleanedDesignator(): string | undefined {
+		const original = this.removeBoardAffix
+			? this.raw.getState_Designator()
+			: undefined;
+		const cleaned = original?.split('$')[0];
+		return cleaned !== original ? cleaned : undefined;
 	}
 }

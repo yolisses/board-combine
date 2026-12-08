@@ -39,13 +39,20 @@ export async function getBoardBounds(): Promise<BoardBounds[]> {
 	});
 }
 
-export async function createBoards(boardBounds: BoardBounds[]): Promise<Board[]> {
+export async function createBoards(
+	boardBounds: BoardBounds[],
+	removeBoardAffixes = false,
+): Promise<Board[]> {
 	if (boardBounds.length === 0) {
 		return [];
 	}
 	const primitivesWithBounds = await getBoardPrimitivesWithBounds();
 	return boardBounds.map(({ id, rect }) => {
-		const primitives = createBoardPrimitives(rect, primitivesWithBounds);
+		const primitives = createBoardPrimitives(
+			rect,
+			primitivesWithBounds,
+			removeBoardAffixes,
+		);
 		return new Board(rect, primitives, id);
 	});
 }
