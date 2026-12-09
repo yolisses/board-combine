@@ -19,20 +19,11 @@ const ROOT_DIR = path.join(__dirname, '../');
 
 // 处理 extension.json，确保 UUID 合法（只在启动时修复一次）
 function resolveExtensionConfig() {
-	const extensionConfig = { ...rawExtensionConfig } as Record<
-		string,
-		unknown
-	>;
+	const extensionConfig = { ...rawExtensionConfig } as Record<string, unknown>;
 	if (!testUuid(extensionConfig.uuid as string | undefined)) {
 		delete extensionConfig.default;
-		extensionConfig.uuid = fixUuid(
-			extensionConfig.uuid as string | undefined,
-		);
-		fs.writeJsonSync(
-			path.join(__dirname, '../extension.json'),
-			extensionConfig,
-			{ spaces: '\t', EOL: '\n', encoding: 'utf-8' },
-		);
+		extensionConfig.uuid = fixUuid(extensionConfig.uuid as string | undefined);
+		fs.writeJsonSync(path.join(__dirname, '../extension.json'), extensionConfig, { spaces: '\t', EOL: '\n', encoding: 'utf-8' });
 		console.log('[Dev Mode] Fixed UUID in extension.json');
 	}
 	return extensionConfig;
@@ -78,9 +69,7 @@ async function broadcastEext(wss: WebSocketServer): Promise<void> {
 			clientCount++;
 		}
 	});
-	console.log(
-		`[Dev Mode] Pushed update to ${clientCount} client(s): ${EEXT_FILENAME}`,
-	);
+	console.log(`[Dev Mode] Pushed update to ${clientCount} client(s): ${EEXT_FILENAME}`);
 }
 
 /**
@@ -92,9 +81,7 @@ async function main() {
 
 	// 启动 WebSocket 服务器
 	const wss = new WebSocketServer({ port: WEBSOCKET_PORT });
-	console.log(
-		`[Dev Mode] WebSocket server started: ws://localhost:${WEBSOCKET_PORT}`,
-	);
+	console.log(`[Dev Mode] WebSocket server started: ws://localhost:${WEBSOCKET_PORT}`);
 
 	wss.on('connection', async (ws) => {
 		console.log('[Dev Mode] New client connected');
@@ -110,9 +97,7 @@ async function main() {
 				fileMimeType: 'application/octet-stream',
 			});
 			ws.send(message);
-			console.log(
-				`[Dev Mode] Sent current version to new client: ${EEXT_FILENAME}`,
-			);
+			console.log(`[Dev Mode] Sent current version to new client: ${EEXT_FILENAME}`);
 		}
 		catch (err) {
 			console.error('[Dev Mode] Failed to send initial eext:', err);
@@ -135,19 +120,14 @@ async function main() {
 						clearTimeout(buildTimeout);
 					}
 					buildTimeout = setTimeout(async () => {
-						console.log(
-							'[Dev Mode] Change detected, repackaging...',
-						);
+						console.log('[Dev Mode] Change detected, repackaging...');
 						try {
 							await packageExtension(ROOT_DIR, EEXT_PATH);
 							console.log('[Dev Mode] Repackaging complete');
 							await broadcastEext(wss);
 						}
 						catch (err) {
-							console.error(
-								'[Dev Mode] Repackaging failed:',
-								err,
-							);
+							console.error('[Dev Mode] Repackaging failed:', err);
 						}
 					}, 300);
 				}

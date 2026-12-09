@@ -20,10 +20,7 @@ const GITEE_BASE_URL = `https://raw.giteeusercontent.com/${GITEE_OWNER}/${GITEE_
 /**
  * 获取本地 manifest
  */
-function getLocalManifest(): {
-	version: string;
-	frameworkFiles: string[];
-} | null {
+function getLocalManifest(): { version: string; frameworkFiles: string[] } | null {
 	const manifestPath = path.join(__dirname, '../.sdk-manifest.json');
 	if (!fs.existsSync(manifestPath)) {
 		return null;
@@ -66,16 +63,10 @@ async function fetchText(url: string): Promise<string | null> {
 /**
  * 获取远程 manifest（带回退）
  */
-async function getRemoteManifest(): Promise<{
-	version: string;
-	frameworkFiles: string[];
-} | null> {
+async function getRemoteManifest(): Promise<{ version: string; frameworkFiles: string[] } | null> {
 	// 先尝试 GitHub
 	const githubUrl = `${GITHUB_BASE_URL}/.sdk-manifest.json`;
-	let manifest = await fetchJson<{
-		version: string;
-		frameworkFiles: string[];
-	}>(githubUrl);
+	let manifest = await fetchJson<{ version: string; frameworkFiles: string[] }>(githubUrl);
 
 	if (manifest) {
 		console.log('[GitHub] Manifest fetched successfully');
@@ -85,9 +76,7 @@ async function getRemoteManifest(): Promise<{
 	// GitHub 失败，回退到 Gitee
 	console.log('[GitHub] Failed to fetch manifest, trying Gitee...');
 	const giteeUrl = `${GITEE_BASE_URL}/.sdk-manifest.json`;
-	manifest = await fetchJson<{ version: string; frameworkFiles: string[] }>(
-		giteeUrl,
-	);
+	manifest = await fetchJson<{ version: string; frameworkFiles: string[] }>(giteeUrl);
 
 	if (manifest) {
 		console.log('[Gitee] Manifest fetched successfully');
@@ -169,21 +158,13 @@ async function downloadFile(filePath: string): Promise<boolean> {
 /**
  * 检查更新
  */
-async function checkUpdate(): Promise<{
-	hasUpdate: boolean;
-	localVersion: string | null;
-	remoteVersion: string | null;
-}> {
+async function checkUpdate(): Promise<{ hasUpdate: boolean; localVersion: string | null; remoteVersion: string | null }> {
 	const localManifest = getLocalManifest();
 	const remoteManifest = await getRemoteManifest();
 
 	if (!remoteManifest) {
 		console.log('Unable to fetch remote manifest');
-		return {
-			hasUpdate: false,
-			localVersion: localManifest?.version ?? null,
-			remoteVersion: null,
-		};
+		return { hasUpdate: false, localVersion: localManifest?.version ?? null, remoteVersion: null };
 	}
 
 	const localVersion = localManifest?.version ?? null;
@@ -221,16 +202,11 @@ async function performUpdate() {
 		return true;
 	}
 
-	console.log(
-		`Starting update: ${localManifest?.version ?? 'unknown'} → ${remoteManifest.version}`,
-	);
+	console.log(`Starting update: ${localManifest?.version ?? 'unknown'} → ${remoteManifest.version}`);
 
 	// 备份 package.json
 	const packageJsonPath = path.join(__dirname, '../package.json');
-	const packageJsonBackupPath = path.join(
-		__dirname,
-		'../package.json.backup',
-	);
+	const packageJsonBackupPath = path.join(__dirname, '../package.json.backup');
 	fs.copySync(packageJsonPath, packageJsonBackupPath);
 	console.log('Backed up package.json → package.json.backup');
 
@@ -238,14 +214,10 @@ async function performUpdate() {
 	const localPackageJson = fs.readJsonSync(packageJsonPath);
 
 	// 先尝试 GitHub 获取 package.json
-	let remotePackageJson = await fetchJson<any>(
-		`${GITHUB_BASE_URL}/package.json`,
-	);
+	let remotePackageJson = await fetchJson<any>(`${GITHUB_BASE_URL}/package.json`);
 	if (!remotePackageJson) {
 		console.log('[GitHub] Failed to fetch package.json, trying Gitee...');
-		remotePackageJson = await fetchJson<any>(
-			`${GITEE_BASE_URL}/package.json`,
-		);
+		remotePackageJson = await fetchJson<any>(`${GITEE_BASE_URL}/package.json`);
 	}
 
 	if (!remotePackageJson) {
@@ -253,14 +225,8 @@ async function performUpdate() {
 		return false;
 	}
 
-	const mergedPackageJson = mergePackageJson(
-		localPackageJson,
-		remotePackageJson,
-	);
-	fs.writeJsonSync(packageJsonPath, mergedPackageJson, {
-		spaces: '\t',
-		EOL: '\n',
-	});
+	const mergedPackageJson = mergePackageJson(localPackageJson, remotePackageJson);
+	fs.writeJsonSync(packageJsonPath, mergedPackageJson, { spaces: '\t', EOL: '\n' });
 	console.log('Merged package.json');
 
 	// 下载框架文件
@@ -273,11 +239,7 @@ async function performUpdate() {
 	}
 
 	// 更新 manifest
-	fs.writeJsonSync(
-		path.join(__dirname, '../.sdk-manifest.json'),
-		remoteManifest,
-		{ spaces: '\t', EOL: '\n' },
-	);
+	fs.writeJsonSync(path.join(__dirname, '../.sdk-manifest.json'), remoteManifest, { spaces: '\t', EOL: '\n' });
 	console.log('Updated .sdk-manifest.json');
 
 	console.log('Update complete!');

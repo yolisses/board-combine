@@ -40,30 +40,19 @@ export function fixUuid(uuid?: string): string {
  * 获取要打包的文件列表
  */
 export function getPackageFileList(rootDir: string): Array<string> {
-	const filepathListWithoutFilter = fs.readdirSync(rootDir, {
-		encoding: 'utf-8',
-		recursive: true,
-	});
-	const edaignoreListWithoutResolve = multiLineStrToArray(
-		fs.readFileSync(path.join(rootDir, '.edaignore'), {
-			encoding: 'utf-8',
-		}),
-	);
+	const filepathListWithoutFilter = fs.readdirSync(rootDir, { encoding: 'utf-8', recursive: true });
+	const edaignoreListWithoutResolve = multiLineStrToArray(fs.readFileSync(path.join(rootDir, '.edaignore'), { encoding: 'utf-8' }));
 	const edaignoreList: Array<string> = [];
 	for (const edaignoreLine of edaignoreListWithoutResolve) {
 		if (edaignoreLine.endsWith('/') || edaignoreLine.endsWith('\\')) {
-			edaignoreList.push(
-				edaignoreLine.slice(0, edaignoreLine.length - 1),
-			);
+			edaignoreList.push(edaignoreLine.slice(0, edaignoreLine.length - 1));
 		}
 		else {
 			edaignoreList.push(edaignoreLine);
 		}
 	}
 	const edaignore = ignore().add(edaignoreList);
-	const filepathListWithoutResolve = edaignore.filter(
-		filepathListWithoutFilter,
-	);
+	const filepathListWithoutResolve = edaignore.filter(filepathListWithoutFilter);
 	const fileList: Array<string> = [];
 	for (const filepath of filepathListWithoutResolve) {
 		if (fs.lstatSync(path.join(rootDir, filepath)).isFile()) {
@@ -76,10 +65,7 @@ export function getPackageFileList(rootDir: string): Array<string> {
 /**
  * 打包扩展为 eext 文件
  */
-export async function packageExtension(
-	rootDir: string,
-	outputPath: string,
-): Promise<void> {
+export async function packageExtension(rootDir: string, outputPath: string): Promise<void> {
 	const fileList = getPackageFileList(rootDir);
 
 	const zip = new JSZip();
@@ -87,12 +73,7 @@ export async function packageExtension(
 		zip.file(file, fs.createReadStream(path.join(rootDir, file)));
 	}
 
-	const nodeStream = zip.generateNodeStream({
-		type: 'nodebuffer',
-		streamFiles: true,
-		compression: 'DEFLATE',
-		compressionOptions: { level: 9 },
-	});
+	const nodeStream = zip.generateNodeStream({ type: 'nodebuffer', streamFiles: true, compression: 'DEFLATE', compressionOptions: { level: 9 } });
 	const writeStream = fs.createWriteStream(outputPath);
 
 	return new Promise((resolve, reject) => {

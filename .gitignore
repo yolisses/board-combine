@@ -3,10 +3,6 @@
 !/.vscode/settings.json
 /coverage/
 /dist/
-/test-dist/
 /node_modules/
 /.eslintcache
 debug.log
-/ROADMAP.md
-local
-sketch
