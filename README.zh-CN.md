@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-![](images/demo.gif)
+![BoardCombine 在 EasyEDA Pro 中的演示：项目中的多块独立电路板被自动紧凑排布到一块 PCB 上，随后在 3D 视图中展示。](images/demo.gif)
 
 BoardCombine 是一款免费的 EasyEDA Pro 插件，用于将多块电路板合并为一块 PCB。它的目标是让模块化项目更便宜、更易于维护。
 

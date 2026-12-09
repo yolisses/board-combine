@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-![](images/demo.gif)
+![Demo of BoardCombine in EasyEDA Pro: many separate boards in a project are automatically packed into a compact layout on a single PCB, then shown in the 3D view.](images/demo.gif)
 
 BoardCombine is a free EasyEDA Pro plugin for joining multiple boards into a single PCB. It was created to make modular projects cheaper and easier to maintain.
 
